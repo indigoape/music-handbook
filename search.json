@@ -1,0 +1,211 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Same place, new key",
+    "section": "",
+    "text": "Preface\nOn the fretboard, A minor pentatonic shape 1 (frets 5–8) and E minor pentatonic shape 3 sit in almost the same place; only three dots move, each by one fret. This book explains why. Writing pitches as integers mod 12 and changing coordinates with the map \\(x \\mapsto 7x\\) turns every pentatonic scale into five consecutive integers. Transposition becomes translation, and the whole phenomenon follows from one identity: \\(5 \\times 7 = 35 \\equiv -1 \\pmod{12}\\), i.e. five fifths up is one semitone down. We derive the key change for every pair of shapes played at one spot, the cost of each change, and why walking round the circle of fifths drifts your hand down exactly one fret per lap.\nThe figures and the tables of key changes are drawn at build time by the small fretboard Python package that comes with this book, and its tests check every fact the text states.",
+    "crumbs": [
+      "Preface"
+    ]
+  },
+  {
+    "objectID": "chapters/observation.html",
+    "href": "chapters/observation.html",
+    "title": "1  The observation",
+    "section": "",
+    "text": "Figure 1.1: Frets 4–9. White: notes common to A minor pentatonic shape 1 and E minor pentatonic shape 3. Grey: C (0), in A minor only. Blue: B (11), in E minor only. Each C moves down one fret to B. Strings drawn high E at the top; numbers are pitch classes with C \\(=0\\).\n\n\n\n\n\nHold your hand over frets 5–8 and play A minor pentatonic shape 1. Now lower the three C’s (low E string fret 8, G string fret 5, high E string fret 8) by one fret each. Every other note stays. What you are now playing is E minor pentatonic shape 3 (Figure 1.1). The key went up a fifth, the shape number went up by two, and the hand barely moved. The questions are: why, what happens for other pairs of shapes, and what is the general law?",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>The observation</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/set-up.html",
+    "href": "chapters/set-up.html",
+    "title": "2  Set-up",
+    "section": "",
+    "text": "2.1 The key change at a fixed spot\nIf these numbers are not yet automatic, Appendix B (Integer pitch notation: a primer) drills them.\nNote that \\(\\Delta\\) depends on both \\(i\\) and \\(j\\), not just on how many shapes you move. For example \\(\\Delta_{1\\to3} = 0-5 \\equiv 7\\) (up a fifth), but \\(\\Delta_{2\\to4} = 3-7 \\equiv 8\\) (up a minor sixth). It is tempting to say that the change depends only on the number of shapes moved; that is wrong, and the rest of this book replaces it. The pattern only becomes clean in the right coordinates.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Set-up</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/set-up.html#sec-key-change",
+    "href": "chapters/set-up.html#sec-key-change",
+    "title": "2  Set-up",
+    "section": "",
+    "text": "Proposition 2.1 At a fixed anchor \\(p\\), shape \\(s\\) belongs to the key \\(r = p - D_s\\). Moving from shape \\(i\\) to shape \\(j\\) at the same spot changes the key by \\[\n\\Delta_{i\\to j} \\;=\\; D_i - D_j \\pmod{12}.\n\\]\n\n\nProof. Immediate from \\(p = r + D_s\\) with \\(p\\) held fixed.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Set-up</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/fifths-coordinates.html",
+    "href": "chapters/fifths-coordinates.html",
+    "title": "3  Fifths coordinates",
+    "section": "",
+    "text": "Definition 3.1 Let \\(\\varphi:\\mathbb{Z}_{12}\\to\\mathbb{Z}_{12}\\), \\(\\varphi(x) = 7x \\bmod 12\\).\n\n\nProposition 3.1 \\(\\varphi\\) is a group automorphism of \\((\\mathbb{Z}_{12},+)\\) and is its own inverse.\n\n\nProof. It is linear, and \\(7\\cdot7 = 49 \\equiv 1\\), so \\(\\varphi\\circ\\varphi=\\mathrm{id}\\).\n\n\\(\\varphi\\) relabels the chromatic circle as the circle of fifths: pitches one fifth apart get \\(\\varphi\\)-values one apart, since \\(\\varphi(x+7) = \\varphi(x) + 49 \\equiv \\varphi(x)+1\\). (Figure 3.1.)\n\nProposition 3.2 (A pentatonic scale is an interval) In fifths coordinates every minor pentatonic scale is five consecutive integers: \\[\n\\varphi\\big(P(r)\\big) = \\{\\,7r-3,\\; 7r-2,\\; 7r-1,\\; 7r,\\; 7r+1\\,\\}.\n\\]\n\n\nProof. \\(\\varphi(D) = \\{0,21,35,49,70\\} \\equiv \\{0,9,11,1,10\\} \\equiv \\{-3,-2,-1,0,1\\}\\), and \\(\\varphi(r+D) = 7r + \\varphi(D)\\).\n\nSo \\(P(9)\\) (A minor) is the window \\(\\{0,1,2,3,4\\}\\) = C G D A E, five neighbours on the circle of fifths. Transposing by \\(t\\) semitones translates the window by \\[\nk \\;=\\; 7t \\pmod{12},\n\\] taking the representative \\(k \\in \\{-6,\\dots,6\\}\\). We call \\(k\\) the number of fifths moved: \\(k=+1\\) is up a fifth, \\(k=-1\\) up a fourth, \\(k=\\pm2\\) a whole step, \\(k=\\pm3\\) a minor third, \\(k=\\pm4\\) a major third.\n\n\n\n\n\n\n\n\nFigure 3.1: The circle of fifths. Orange arc: A minor pentatonic, C G D A E. Dashed blue arc: E minor pentatonic, G D A E B. Up a fifth slides the window one step clockwise: C (grey) is dropped, B (blue) is added.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Fifths coordinates</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/cost.html",
+    "href": "chapters/cost.html",
+    "title": "4  What a key change costs",
+    "section": "",
+    "text": "Proposition 4.1 (One fifth, one note, one semitone) Transposing a pentatonic scale by \\(k\\) fifths, \\(1\\le |k|\\le 5\\):\n\nthe two scales share \\(5-|k|\\) notes;\nexactly \\(|k|\\) notes change, and each moves by one semitone: down if \\(k&gt;0\\), up if \\(k&lt;0\\);\nthis is the smallest possible total movement: \\(|k|\\) semitones.\n\n\n\nProof. Take \\(k&gt;0\\) and window \\(\\{a,\\dots,a+4\\}\\). Translating by \\(k\\) removes \\(y\\in\\{a,\\dots,a+k-1\\}\\) and adds \\(y+5\\) for each, which gives (a). Pair each removed \\(y\\) with the added \\(y+5\\) and map back to pitch with \\(\\varphi^{-1}=\\varphi\\): \\[\n\\varphi(y+5) = 7y + 35 \\equiv 7y - 1 = \\varphi(y) - 1 .\n\\] So every changed note goes down one semitone, giving (b). Any note that changes must move at least one semitone, so \\(|k|\\) is a lower bound, which gives (c). The case \\(k&lt;0\\) is the same with signs reversed.\n\n\nThe whole effect is the identity \\(\\quad 5 \\times 7 = 35 \\equiv -1 \\pmod{12}\\quad\\): five fifths up is one semitone down.\n\nA window of length 5 shifted by one step drops its first element and gains the element five fifths further on, which is one semitone below what it dropped. For a seven-note (diatonic) scale the identity is \\(7\\times7=49\\equiv+1\\): going up a fifth raises one note a semitone (C major \\(\\to\\) G major: F \\(\\to\\) F♯). Same mechanism, opposite sign.\n\n\n\nTable 4.1: Cost of transposing a pentatonic scale by \\(k\\) fifths. “Motion” is the minimum total number of semitones moved, checked by brute force over all pairings.\n\n\n\n\n\n\\(k\\)\ninterval\nfrom A minor\nshared\nchanged\nmotion\n\n\n\n\n\\(0\\)\nunison\nA minor\n5\n0\n0\n\n\n\\(+1\\) / \\(-1\\)\nup a fifth / up a fourth\nE / D minor\n4\n1\n1\n\n\n\\(+2\\) / \\(-2\\)\nup / down a whole step\nB / G minor\n3\n2\n2\n\n\n\\(+3\\) / \\(-3\\)\ndown / up a minor third\nF♯ / C minor\n2\n3\n3\n\n\n\\(+4\\) / \\(-4\\)\nup / down a major third\nC♯ / F minor\n1\n4\n4\n\n\n\\(\\pm5\\)\ndown / up a semitone\nG♯ / B♭ minor\n0\n5\n5",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>What a key change costs</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/five-shapes.html",
+    "href": "chapters/five-shapes.html",
+    "title": "5  The five shapes at one spot",
+    "section": "",
+    "text": "Every pair of shapes\nEquivalently (Figure 5.1): the keys whose pentatonic contains the anchor are exactly the windows that cover the anchor’s column. There are five of them, and the shape number is just which of its five notes the anchor is.\nTable 5.1 lists the key change, in fifths, for every move from shape \\(i\\) (row) to shape \\(j\\) (column) at a fixed spot. The interval is shown beside it: P5\\(\\uparrow\\) = up a fifth, P4\\(\\uparrow\\) = up a fourth, M2 = whole step, m3 = minor third, M3 = major third. Combined with Table 4.1, the magnitude also tells you how many notes change.\nTable 5.1: Key change in fifths, \\(k = c_i - c_j\\), for moving from shape \\(i\\) to shape \\(j\\) with the anchor fixed. Check: A minor shape 1 \\(\\to\\) 3 is \\(+1\\), up a fifth to E minor; shape 2 \\(\\to\\) 4 is \\(-4\\), a major third down.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nfrom \\ to\n1\n2\n3\n4\n5\n\n\n\n\n1\n\\(\\cdot\\)\n\\(+3\\) m3\\(\\downarrow\\)\n\\(+1\\) P5\\(\\uparrow\\)\n\\(-1\\) P4\\(\\uparrow\\)\n\\(+2\\) M2\\(\\uparrow\\)\n\n\n2\n\\(-3\\) m3\\(\\uparrow\\)\n\\(\\cdot\\)\n\\(-2\\) M2\\(\\downarrow\\)\n\\(-4\\) M3\\(\\downarrow\\)\n\\(-1\\) P4\\(\\uparrow\\)\n\n\n3\n\\(-1\\) P4\\(\\uparrow\\)\n\\(+2\\) M2\\(\\uparrow\\)\n\\(\\cdot\\)\n\\(-2\\) M2\\(\\downarrow\\)\n\\(+1\\) P5\\(\\uparrow\\)\n\n\n4\n\\(+1\\) P5\\(\\uparrow\\)\n\\(+4\\) M3\\(\\uparrow\\)\n\\(+2\\) M2\\(\\uparrow\\)\n\\(\\cdot\\)\n\\(+3\\) m3\\(\\downarrow\\)\n\n\n5\n\\(-2\\) M2\\(\\downarrow\\)\n\\(+1\\) P5\\(\\uparrow\\)\n\\(-1\\) P4\\(\\uparrow\\)\n\\(-3\\) m3\\(\\uparrow\\)\n\\(\\cdot\\)",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>The five shapes at one spot</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/seam.html",
+    "href": "chapters/seam.html",
+    "title": "6  The seam, and why your hand drifts",
+    "section": "",
+    "text": "“Up two shapes” is up a fifth for \\(1\\to3\\), \\(3\\to5\\), \\(5\\to2\\) and \\(4\\to1\\) (all \\(k=+1\\) in Table 5.1). The fifth pair, \\(2\\to4\\), is not: it is \\(k=-4\\). Proposition 5.1 says why. The five shapes at one spot form a line in fifths, \\(4,1,3,5,2\\), not a loop; \\(2\\to4\\) jumps from one end back to the other.\nSo what happens if you keep going up in fifths past F♯ minor? C♯ minor does not contain A, so it cannot be played at this spot. Its shape 4 (the next “up two”) is anchored one fret lower, on G♯ at fret 4. Walking the full circle:\n\n\n\n\n\nkey (minor)\nA\nE\nB\nF♯\nC♯\nG♯\nE♭\n\n\n\n\nshape\n1\n3\n5\n2\n4\n1\n3\n\n\nanchor fret (low E)\n5\n5\n5\n5\n4\n4\n4\n\n\n\n\n\n\nProposition 6.1 Moving up a fifth and up two shapes each time, the hand stays in place for four steps and drops exactly one fret at the seam. After a full lap of five shapes, the key has risen five fifths and the hand has moved down one fret.\n\n\nProof. Five fifths up is \\(35 \\equiv -1\\) semitones: the same key as one semitone down. The shape number has gone round once (\\(+2\\times5 = 10 \\equiv 0 \\bmod 5\\)), so it is the same box one fret lower.\n\nThe seam is where the mismatch between 5 (notes in the scale) and 12 (notes in the octave) shows up, as a one-fret slip. It is the same identity as before, seen globally rather than locally.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>The seam, and why your hand drifts</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/on-the-guitar.html",
+    "href": "chapters/on-the-guitar.html",
+    "title": "7  On the guitar",
+    "section": "",
+    "text": "To the chord a fifth up (e.g. Am \\(\\to\\) Em): stay in A minor shape 1 and lower every C one fret to B (low E 8 \\(\\to\\) 7, G string 5 \\(\\to\\) 4, high E 8 \\(\\to\\) 7). You are now in E minor shape 3.\nTo the chord a fourth up (e.g. Am \\(\\to\\) Dm, or the IV in an A blues): stay in shape 1 and raise every E one fret to F (A string 7 \\(\\to\\) 8, B string 5 \\(\\to\\) 6). You are now in D minor shape 4.\nA whole step (\\(k=\\pm2\\)) costs two notes, a minor third three, a major third four. The further apart on the circle of fifths, the more of the box has to change, by exactly one semitone per fifth.\nPractice: loop four bars of Am and four of Em; solo in one box, changing only C \\(\\leftrightarrow\\) B. Then Am \\(\\leftrightarrow\\) Dm with E \\(\\leftrightarrow\\) F. Then walk D, A, E, B, F♯ minor at fret 5, shapes 4, 1, 3, 5, 2.\n\n\nRemark. The same economy runs through harmony: one chord turns into another by moving one note a half step (lower any note of a diminished seventh chord a semitone and you have a dominant seventh). Here the same idea works at the level of a whole scale: one key turns into its neighbour by moving one note a half step.",
+    "crumbs": [
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>On the guitar</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/exercises.html",
+    "href": "chapters/exercises.html",
+    "title": "8  Exercises",
+    "section": "",
+    "text": "Answers\nExercise 8.1. \\(5\\cdot5=25\\equiv1\\), so it is its own inverse. It maps pitches a fourth apart to neighbours: it is the circle of fourths, the circle of fifths run backwards (\\(5\\equiv-7\\)).\nExercise 8.2. Keys \\(r = 7 - D_s\\): G (shape 1), E (2), D (3), C (4), A (5). In fifths order: C, G, D, A, E, i.e. shapes 4, 1, 3, 5, 2 again.\nExercise 8.3. \\(|k|=3\\): \\(1\\to2\\), \\(2\\to1\\), \\(4\\to5\\), \\(5\\to4\\).\nExercise 8.4. A diatonic scale is seven consecutive values in fifths coordinates. For \\(|k|\\le 5\\), \\(|k|\\) notes change, each by one semitone, up for \\(k&gt;0\\), because \\(7\\times7=49\\equiv+1\\).",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Exercises</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/exercises.html#further-reading",
+    "href": "chapters/exercises.html#further-reading",
+    "title": "8  Exercises",
+    "section": "Further reading",
+    "text": "Further reading\nDmitri Tymoczko, A Geometry of Music (Oxford University Press, 2011), on scales as points in a space and voice leading as distance. John Clough and Jack Douthett, “Maximally even sets”, Journal of Music Theory 35 (1991), on why the pentatonic and diatonic scales are the evenly spread subsets of the 12 notes.",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Exercises</span>"
+    ]
+  },
+  {
+    "objectID": "appendices/all-fourths.html",
+    "href": "appendices/all-fourths.html",
+    "title": "Appendix A — All-fourths tuning",
+    "section": "",
+    "text": "The fretboard as a lattice\nNumber the strings \\(s=0,\\dots,5\\) from low E and the frets \\(f=0,1,\\dots\\). In standard tuning (E A D G B E) the pitch at \\((s,f)\\) is \\[\n\\pi_{\\text{std}}(s,f) \\;=\\; 4 + 5s + f - [\\,s\\ge 4\\,] \\pmod{12},\n\\] where \\([\\,s\\ge4\\,]\\) is 1 on the B and high E strings and 0 elsewhere. Every string is a fourth above the last except G \\(\\to\\) B, which is a major third. In all-fourths tuning (E A D G C F) the correction term disappears: \\[\n\\pi_{4}(s,f) \\;=\\; 4 + 5s + f \\pmod{12},\n\\] a linear map \\(\\mathbb{Z}^2\\to\\mathbb{Z}_{12}\\). The neck is then an isomorphic layout: a shape is a set of lattice offsets, and its musical meaning is the same wherever you put it. Moving any shape across one string at the same frets transposes it up a fourth (\\(k=-1\\) fifths); moving it along the neck by \\(f\\) frets transposes it by \\(f\\) semitones. The equal-note vectors are \\((1,-5)\\) (one string up, five frets down) and \\((0,12)\\).\nStandard tuning is the same lattice with one shear: crossing from G to B costs one extra fret. That single defect is why every scale and chord shape bends by one fret at the G–B boundary.\nWhy have the defect at all? Five fourths make \\(25 \\equiv 1\\) semitones: two octaves and a semitone. Swapping one fourth for a major third makes the span exactly 24, so both outer strings are E, and it keeps the open chords comfortable. In all-fourths the top string is F, a semitone above standard.\nRetuning: raise the B string a semitone to C, and the high E string a semitone to F. The other four strings stay.\nDoes the main text change? No. The anchor sits on the low E string, which is the same in both tunings, so the propositions of the main text (Proposition 2.1 to Proposition 6.1) and both tables hold as written. Only the fingering of the top two strings differs.\nFigure A.1: A minor pentatonic shape 1, frets 4–9. Grey (left): the four notes on the top two strings that sit one fret higher in standard tuning because of the G–B third. Blue (right): the same notes in all-fourths, now in line with the rest of the box.\nFigure A.2: The five A minor pentatonic shapes in all-fourths tuning. Orange: A (9), the root. Each box is two notes per string, as in standard tuning, but nothing bends at the third string.\nFigure A.3: A minor pentatonic over frets 0–17 in all-fourths tuning, with the five shapes outlined. Compared with standard tuning, the pattern no longer shifts by a fret at the third string.",
+    "crumbs": [
+      "Appendices",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>All-fourths tuning</span>"
+    ]
+  },
+  {
+    "objectID": "appendices/all-fourths.html#further-reading-for-the-appendix",
+    "href": "appendices/all-fourths.html#further-reading-for-the-appendix",
+    "title": "Appendix A — All-fourths tuning",
+    "section": "Further reading for the appendix",
+    "text": "Further reading for the appendix\nIsomorphic layouts are discussed for keyboards (the Wicki–Hayden and Jankó layouts) and in music theory as pitch lattices such as the Tonnetz. On guitar, all-fourths tuning is associated with Stanley Jordan, among others.",
+    "crumbs": [
+      "Appendices",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>All-fourths tuning</span>"
+    ]
+  },
+  {
+    "objectID": "appendices/pitch-notation.html",
+    "href": "appendices/pitch-notation.html",
+    "title": "Appendix B — Integer pitch notation: a primer",
+    "section": "",
+    "text": "The twelve numbers\nThe whole book runs on one convention: a note is a number from 0 to 11. This appendix drills it until you can read 9 as A without thinking.\nA sharp and a flat that sound the same share a number: C♯ and D♭ are both 1. The number names the sound, not the spelling. That is the point. Spelling matters for reading music; for the fretboard and for arithmetic it does not.\nThe white keys are \\[\n\\text{C D E F G A B} \\;=\\; 0\\;\\,2\\;\\,4\\;\\,5\\;\\,7\\;\\,9\\;\\,11 .\n\\] The gaps are \\(2,2,1,2,2,2,1\\): the major scale. The two gaps of 1 are E–F (4–5) and B–C (11–0). Every black key is a white key \\(\\pm1\\).\nMemory hooks.",
+    "crumbs": [
+      "Appendices",
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>Integer pitch notation: a primer</span>"
+    ]
+  },
+  {
+    "objectID": "appendices/pitch-notation.html#the-twelve-numbers",
+    "href": "appendices/pitch-notation.html#the-twelve-numbers",
+    "title": "Appendix B — Integer pitch notation: a primer",
+    "section": "",
+    "text": "Definition B.1 (Integer pitch notation) Count semitones up from C. C \\(=0\\), C♯ \\(=1\\), D \\(=2\\), and so on up to B \\(=11\\). The next C up is 12, which we call 0 again.\n\n\n\n\nnumber\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n\n\n\n\nsharp name\nC\nC♯\nD\nD♯\nE\nF\nF♯\nG\nG♯\nA\nA♯\nB\n\n\nflat name\nC\nD♭\nD\nE♭\nE\nF\nG♭\nG\nA♭\nA\nB♭\nB\n\n\n\n\n\n\n\nG \\(=7\\): G is a fifth above C, and a fifth is 7 semitones.\nE \\(=4\\): E is a major third above C, 4 semitones.\nA \\(=9\\): A is a minor third below C, so \\(12-3=9\\). A minor is C major’s relative minor.\nB \\(=11\\): one below C \\(=12\\). F \\(=5\\): one above E, and a fourth above C.\nThe open strings: standard tuning E A D G B E is \\[\n4\\quad 9\\quad 2\\quad 7\\quad 11\\quad 4 .\n\\] Say it aloud: “four, nine, two, seven, eleven, four”. Each string is the last plus 5, except G to B, which is plus 4.",
+    "crumbs": [
+      "Appendices",
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>Integer pitch notation: a primer</span>"
+    ]
+  },
+  {
+    "objectID": "appendices/pitch-notation.html#arithmetic-mod-12",
+    "href": "appendices/pitch-notation.html#arithmetic-mod-12",
+    "title": "Appendix B — Integer pitch notation: a primer",
+    "section": "Arithmetic mod 12",
+    "text": "Arithmetic mod 12\n\nDefinition B.2 (Intervals as numbers) An interval is the number of semitones it spans. The ones this book uses:\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ninterval\nsemitone\nwhole step\nminor 3rd\nmajor 3rd\n4th\n5th\nminor 7th\noctave\n\n\n\n\nnumber\n1\n2\n3\n4\n5\n7\n10\n\\(12\\equiv0\\)\n\n\n\n\nThree rules cover everything.\n\nTransposing is adding. Up \\(t\\) semitones is \\(x\\mapsto x+t \\pmod{12}\\). A up a fifth is \\(9+7=16\\equiv4\\), which is E.\nAn octave is nothing. \\(12\\equiv0\\), so any note plus 12 is the same note. Reduce by taking away 12 whenever you pass 11.\nGoing down is subtracting. Down \\(t\\) is \\(x\\mapsto x-t\\). If the answer is negative, add 12. D down a fourth is \\(2-5=-3\\equiv9\\), which is A.\n\nGoing down \\(t\\) is the same as going up \\(12-t\\). So down a fourth (\\(-5\\)) is up a fifth (\\(+7\\)), and down a whole step (\\(-2\\)) is up a minor seventh (\\(+10\\)). Same note, other octave.\nThe interval from \\(x\\) to \\(y\\) is \\(y-x \\pmod{12}\\). From A to E: \\(4-9=-5\\equiv7\\), a fifth up. From E to A: \\(9-4=5\\), a fourth up.",
+    "crumbs": [
+      "Appendices",
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>Integer pitch notation: a primer</span>"
+    ]
+  },
+  {
+    "objectID": "appendices/pitch-notation.html#on-the-guitar",
+    "href": "appendices/pitch-notation.html#on-the-guitar",
+    "title": "Appendix B — Integer pitch notation: a primer",
+    "section": "On the guitar",
+    "text": "On the guitar\nEach fret is one semitone. So:\n\nProposition B.1 (Fret arithmetic) On a string whose open note is \\(o\\), fret \\(n\\) sounds \\[\no + n \\pmod{12}.\n\\] Fret \\(n+12\\) sounds the same note as fret \\(n\\), an octave up. To find note \\(x\\) on that string, play fret \\(x - o \\pmod{12}\\), or that plus 12.\n\nStandard tuning, strings \\(4,9,2,7,11,4\\) from low E. Low E fret 5 is \\(4+5=9\\), A: the anchor of Figure 1.1. G string fret 5 is \\(7+5=12\\equiv0\\), C: one of the three C’s that the opening drops to B.\nAll-fourths tuning, as in Appendix A: strings \\[\n4\\quad 9\\quad 2\\quad 7\\quad 0\\quad 5 \\qquad(\\text{E A D G C F}).\n\\] Each string is exactly the one below it plus 5. So the note at string \\(s\\) (low E \\(=0\\)), fret \\(f\\) is \\(4+5s+f\\), the formula \\(\\pi_4\\) of Appendix A. The top two strings are one more than in standard tuning (C \\(=0\\) is \\(11+1\\); F \\(=5\\) is \\(4+1\\)). That is why every note on them sits one fret lower than in standard.",
+    "crumbs": [
+      "Appendices",
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>Integer pitch notation: a primer</span>"
+    ]
+  },
+  {
+    "objectID": "appendices/pitch-notation.html#back-to-the-scales",
+    "href": "appendices/pitch-notation.html#back-to-the-scales",
+    "title": "Appendix B — Integer pitch notation: a primer",
+    "section": "Back to the scales",
+    "text": "Back to the scales\nThe minor pentatonic on root \\(r\\) is \\(P(r)=r+D\\) with \\(D=\\{0,3,5,7,10\\}\\): root, minor third, fourth, fifth, minor seventh. Add \\(r\\) to each and reduce.\nWorked example. A minor is \\(r=9\\): \\[\nP(9) = \\{9,\\,12,\\,14,\\,16,\\,19\\} \\equiv \\{9,\\,0,\\,2,\\,4,\\,7\\} = \\text{A C D E G}.\n\\] E minor is \\(r=4\\): \\[\nP(4) = \\{4,\\,7,\\,9,\\,11,\\,14\\} \\equiv \\{4,\\,7,\\,9,\\,11,\\,2\\} = \\text{E G A B D}.\n\\] They share \\(\\{2,4,7,9\\}\\), D E G A. A minor has 0 (C); E minor has 11 (B) instead. That is the one-note change of the opening section, \\(0\\to11\\), one semitone down. And \\(4 - 9 \\equiv 7\\): E minor is a fifth above A minor, \\(k=+1\\).",
+    "crumbs": [
+      "Appendices",
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>Integer pitch notation: a primer</span>"
+    ]
+  },
+  {
+    "objectID": "appendices/pitch-notation.html#drills",
+    "href": "appendices/pitch-notation.html#drills",
+    "title": "Appendix B — Integer pitch notation: a primer",
+    "section": "Drills",
+    "text": "Drills\nDo them in your head first, then on the guitar. Say the number aloud as you play the note.\n\nExercise B.1 (Name the number) F♯, B♭, E, A♭, D♯, G, B, F, C♯, A.\n\n\nExercise B.2 (Number to note) 9, 2, 11, 1, 8, 5, 10, 3, 6, 4. Give both names where there are two.\n\n\nExercise B.3 (Quick adds) Work mod 12 and name the note: \\(9+7\\), \\(4+5\\), \\(11+3\\), \\(7+10\\), \\(2-5\\), \\(0-1\\), \\(9+9\\), \\(4+12\\).\n\n\nExercise B.4 (Intervals) Give the interval up, as a number and a name: A to E, E to A, B to D, G to F, C to A, F to C.\n\n\nExercise B.5 (Standard tuning, fret to note) Low E fret 5; A string fret 7; D string fret 3; G string fret 4; B string fret 8; high E fret 8; A string fret 12.\n\n\nExercise B.6 (Standard tuning, note to fret) Find the fret, from 0 to 11: C on the D string; B on the G string; E on the B string; G on the low E string; F♯ on the A string.\n\n\nExercise B.7 (All-fourths) (a) Low E fret 5 is A. Read the same fret, fret 5, up all six strings. (b) On the top string (F), which frets give A and C? (c) A minor shape 1 uses E and G on the fifth string. Find their frets in standard tuning (B string) and in all-fourths (C string).\n\n\nExercise B.8 (Scales) Write \\(P(2)\\), D minor pentatonic, as numbers and names. Compare it with \\(P(9)\\): which note changes, and by how much?",
+    "crumbs": [
+      "Appendices",
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>Integer pitch notation: a primer</span>"
+    ]
+  },
+  {
+    "objectID": "appendices/pitch-notation.html#answers",
+    "href": "appendices/pitch-notation.html#answers",
+    "title": "Appendix B — Integer pitch notation: a primer",
+    "section": "Answers",
+    "text": "Answers\nExercise B.1. 6, 10, 4, 8, 3, 7, 11, 5, 1, 9.\nExercise B.2. A, D, B, C♯/D♭, G♯/A♭, F, A♯/B♭, D♯/E♭, F♯/G♭, E.\nExercise B.3. \\(16\\equiv4\\) E; \\(9\\) A; \\(14\\equiv2\\) D; \\(17\\equiv5\\) F; \\(-3\\equiv9\\) A; \\(-1\\equiv11\\) B; \\(18\\equiv6\\) F♯; \\(16\\equiv4\\) E (the octave changes nothing).\nExercise B.4. A to E: \\(4-9\\equiv7\\), fifth. E to A: 5, fourth. B to D: \\(2-11\\equiv3\\), minor third. G to F: \\(5-7\\equiv10\\), minor seventh. C to A: 9, major sixth. F to C: \\(0-5\\equiv7\\), fifth.\nExercise B.5. \\(4+5=9\\) A; \\(9+7\\equiv4\\) E; \\(2+3=5\\) F; \\(7+4=11\\) B; \\(11+8\\equiv7\\) G; \\(4+8\\equiv0\\) C; \\(9+12\\equiv9\\) A, the open string an octave up.\nExercise B.6. C on D: \\(0-2\\equiv10\\), fret 10. B on G: \\(11-7=4\\), fret 4. E on B: \\(4-11\\equiv5\\), fret 5. G on low E: \\(7-4=3\\), fret 3. F♯ on A: \\(6-9\\equiv9\\), fret 9.\nExercise B.7. (a) Each string adds 5: 9, 2, 7, 0, 5, 10, so A D G C F B♭. (b) A: \\(9-5=4\\), fret 4. C: \\(0-5\\equiv7\\), fret 7. In standard tuning they are frets 5 and 8. (c) Standard, B string: E at \\(4-11\\equiv5\\), G at \\(7-11\\equiv8\\). All-fourths, C string: E at \\(4-0=4\\), G at \\(7\\). One fret lower, as Figure A.1 shows.\nExercise B.8. \\(P(2)=\\{2,5,7,9,12\\}\\equiv\\{2,5,7,9,0\\}\\), D F G A C. Against \\(P(9)=\\{9,0,2,4,7\\}\\) the only change is \\(4\\to5\\), E up to F, one semitone. D minor is a fourth above A minor (\\(k=-1\\)), so one note goes up: the “raise every E to F” move from Chapter 7.",
+    "crumbs": [
+      "Appendices",
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>Integer pitch notation: a primer</span>"
+    ]
+  }
+]
