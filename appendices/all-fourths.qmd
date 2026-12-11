@@ -1,0 +1,66 @@
+# All-fourths tuning {#sec-all-fourths}
+
+```{python}
+#| include: false
+from fretboard import figures
+from fretboard.display import show
+```
+
+## The fretboard as a lattice {.unnumbered}
+
+Number the strings $s=0,\dots,5$ from low E and the frets $f=0,1,\dots$. In standard tuning
+(E A D G B E) the pitch at $(s,f)$ is
+$$
+\pi_{\text{std}}(s,f) \;=\; 4 + 5s + f - [\,s\ge 4\,] \pmod{12},
+$$
+where $[\,s\ge4\,]$ is 1 on the B and high E strings and 0 elsewhere. Every string is a fourth
+above the last except G $\to$ B, which is a major third. In all-fourths tuning (E A D G C F) the
+correction term disappears:
+$$
+\pi_{4}(s,f) \;=\; 4 + 5s + f \pmod{12},
+$$
+a linear map $\mathbb{Z}^2\to\mathbb{Z}_{12}$. The neck is then an *isomorphic layout*: a shape is
+a set of lattice offsets, and its musical meaning is the same wherever you put it. Moving any
+shape across one string at the same frets transposes it up a fourth ($k=-1$ fifths); moving it
+along the neck by $f$ frets transposes it by $f$ semitones. The equal-note vectors are $(1,-5)$
+(one string up, five frets down) and $(0,12)$.
+
+Standard tuning is the same lattice with one shear: crossing from G to B costs one extra fret.
+That single defect is why every scale and chord shape bends by one fret at the G–B boundary.
+
+Why have the defect at all? Five fourths make $25 \equiv 1$ semitones: two octaves and a
+semitone. Swapping one fourth for a major third makes the span exactly 24, so both outer strings
+are E, and it keeps the open chords comfortable. In all-fourths the top string is F, a semitone
+above standard.
+
+**Retuning:** raise the B string a semitone to C, and the high E string a semitone to F. The other
+four strings stay.
+
+**Does the main text change?** No. The anchor sits on the low E string, which is the same in both
+tunings, so the propositions of the main text (@prp-delta to @prp-seam) and both tables hold as
+written. Only
+the fingering of the top two strings differs.
+
+```{python}
+#| label: fig-af1
+#| fig-cap: "A minor pentatonic shape 1, frets 4–9. Grey (left): the four notes on the top two strings that sit one fret higher in standard tuning because of the G–B third. Blue (right): the same notes in all-fourths, now in line with the rest of the box."
+show(figures.standard_vs_all_fourths())
+```
+
+```{python}
+#| label: fig-af5
+#| fig-cap: "The five A minor pentatonic shapes in all-fourths tuning. Orange: A (9), the root. Each box is two notes per string, as in standard tuning, but nothing bends at the third string."
+show(figures.all_fourths_shapes())
+```
+
+```{python}
+#| label: fig-afneck
+#| fig-cap: "A minor pentatonic over frets 0–17 in all-fourths tuning, with the five shapes outlined. Compared with standard tuning, the pattern no longer shifts by a fret at the third string."
+show(figures.all_fourths_neck())
+```
+
+## Further reading for the appendix {.unnumbered}
+
+Isomorphic layouts are discussed for keyboards (the Wicki–Hayden and Jankó layouts) and in music
+theory as pitch lattices such as the Tonnetz. On guitar, all-fourths tuning is associated with
+Stanley Jordan, among others.

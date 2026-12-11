@@ -1,0 +1,42 @@
+# What a key change costs {#sec-cost}
+
+::: {#prp-cost}
+## One fifth, one note, one semitone
+
+Transposing a pentatonic scale by $k$ fifths, $1\le |k|\le 5$:
+
+(a) the two scales share $5-|k|$ notes;
+(b) exactly $|k|$ notes change, and each moves by one semitone: *down* if $k>0$, *up* if $k<0$;
+(c) this is the smallest possible total movement: $|k|$ semitones.
+:::
+
+::: {.proof}
+Take $k>0$ and window $\{a,\dots,a+4\}$. Translating by $k$ removes $y\in\{a,\dots,a+k-1\}$ and
+adds $y+5$ for each, which gives (a). Pair each removed $y$ with the added $y+5$ and map back to
+pitch with $\varphi^{-1}=\varphi$:
+$$
+\varphi(y+5) = 7y + 35 \equiv 7y - 1 = \varphi(y) - 1 .
+$$
+So every changed note goes down one semitone, giving (b). Any note that changes must move at
+least one semitone, so $|k|$ is a lower bound, which gives (c). The case $k<0$ is the same with
+signs reversed.
+:::
+
+> The whole effect is the identity $\quad 5 \times 7 = 35 \equiv -1 \pmod{12}\quad$:
+> *five fifths up is one semitone down.*
+
+A window of length 5 shifted by one step drops its first element and gains the element five
+fifths further on, which is one semitone below what it dropped. For a seven-note (diatonic) scale
+the identity is $7\times7=49\equiv+1$: going up a fifth raises one note a semitone (C major
+$\to$ G major: F $\to$ F♯). Same mechanism, opposite sign.
+
+| $k$ | interval | from A minor | shared | changed | motion |
+|---:|:---|:---|:---:|:---:|:---:|
+| $0$ | unison | A minor | 5 | 0 | 0 |
+| $+1$ / $-1$ | up a fifth / up a fourth | E / D minor | 4 | 1 | 1 |
+| $+2$ / $-2$ | up / down a whole step | B / G minor | 3 | 2 | 2 |
+| $+3$ / $-3$ | down / up a minor third | F♯ / C minor | 2 | 3 | 3 |
+| $+4$ / $-4$ | up / down a major third | C♯ / F minor | 1 | 4 | 4 |
+| $\pm5$ | down / up a semitone | G♯ / B♭ minor | 0 | 5 | 5 |
+
+: Cost of transposing a pentatonic scale by $k$ fifths. "Motion" is the minimum total number of semitones moved, checked by brute force over all pairings. {#tbl-cost}

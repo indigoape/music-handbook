@@ -1,0 +1,13 @@
+# Preface {.unnumbered}
+
+On the fretboard, A minor pentatonic shape 1 (frets 5–8) and E minor pentatonic shape 3 sit in
+almost the same place; only three dots move, each by one fret. This book explains why. Writing
+pitches as integers mod 12 and changing coordinates with the map $x \mapsto 7x$ turns every
+pentatonic scale into five *consecutive* integers. Transposition becomes translation, and the
+whole phenomenon follows from one identity: $5 \times 7 = 35 \equiv -1 \pmod{12}$, i.e. *five
+fifths up is one semitone down*. We derive the key change for every pair of shapes played at one
+spot, the cost of each change, and why walking round the circle of fifths drifts your hand down
+exactly one fret per lap.
+
+The figures and the tables of key changes are drawn at build time by the small `fretboard`
+Python package that comes with this book, and its tests check every fact the text states.

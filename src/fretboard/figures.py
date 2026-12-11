@@ -1,0 +1,437 @@
+"""The book's figures, drawn as SVG from the rest of the package.
+
+Every function returns an SVG document as a string. Nothing here is a rule of the book; the
+notes drawn come from ``shapes``, ``tuning`` and ``pitch``, so a figure cannot disagree with
+the facts the tests check.
+"""
+
+from __future__ import annotations
+
+import math
+import re
+from collections.abc import Iterable, Sequence
+
+from . import pitch, shapes
+from .tuning import Tuning, note_at, tuning
+
+STANDARD = tuning("standard")
+ALL_FOURTHS = tuning("all-fourths")
+
+PALETTE = {
+    "board": "#F4EFE6",
+    "string": "#8C7F6B",
+    "fret": "#BDB19E",
+    "nut": "#2E2822",
+    "inlay": "#E3DACB",
+    "note": "#FFFFFF",
+    "noteText": "#1F1A15",
+    "noteStroke": "#5A5046",
+    "root": "#E8A33D",
+    "shared": "#4E8FD6",
+    "dim": "#E6DFD3",
+    "dimText": "#9A8E7C",
+    "label": "#5A5046",
+    "band": "#2E2822",
+    "band2": "#A06A12",
+    "arrow": "#C77D12",
+}
+"""Colours: orange for roots, blue for new notes, grey for notes that are dropped."""
+
+NAMES = ("C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B")
+"""Display names (with real sharp and flat signs) for figure labels."""
+
+MONO = "DejaVu Sans Mono, monospace"
+SANS = "DejaVu Sans, sans-serif"
+
+Note = tuple[int, int, str]
+"""``(string, fret, style)`` with style one of ``note root shared dim``."""
+
+Band = tuple[int, int, str]
+"""``(first fret, last fret, label)``: a dashed outline round a range of frets."""
+
+
+def fretboard(
+    notes: Iterable[Note],
+    lo: int,
+    hi: int,
+    *,
+    tun: Tuning = STANDARD,
+    width: int = 1200,
+    label: str = "",
+    bands: Sequence[Band] = (),
+    arrows: Iterable[tuple[tuple[int, int], tuple[int, int]]] = (),
+    fret_numbers: bool = True,
+) -> str:
+    """Draw frets ``lo..hi`` with the given notes; each dot shows its pitch class.
+
+    Strings are drawn with the high string at the top. ``lo == 0`` draws the nut and open
+    strings. ``arrows`` join pairs of ``(string, fret)`` positions.
+    """
+    c = PALETTE
+    string_gap, top_pad = 52, 64 + (34 if bands else 0)
+    left = 70 if lo == 0 else 24
+    nfrets = hi - lo + (0 if lo == 0 else 1)
+    fw = (width - left - 24) / max(nfrets, 1)
+    height = top_pad + string_gap * 5 + 70
+
+    def x(f: int) -> float:
+        if lo == 0:
+            return left / 2 if f == 0 else left + (f - 0.5) * fw
+        return left + (f - lo + 0.5) * fw
+
+    def y(s: int) -> float:
+        return top_pad + string_gap * (5 - s)
+
+    y0, y1 = top_pad - 22, top_pad + string_gap * 5 + 22
+    p = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
+        f'width="{width}" height="{height}" role="img" aria-label="{label}" '
+        f'font-family="{MONO}">',
+        f'<rect x="{left}" y="{y0}" width="{width - 24 - left}" height="{y1 - y0}" rx="6" '
+        f'fill="{c["board"]}"/>',
+    ]
+    first = 1 if lo == 0 else lo
+    cy = (y0 + y1) / 2
+    for f in range(first, hi + 1):
+        if f % 12 == 0:
+            for dy in (-0.9, 0.9):
+                p.append(
+                    f'<circle cx="{x(f):.1f}" cy="{cy + dy * string_gap:.1f}" r="9" '
+                    f'fill="{c["inlay"]}"/>'
+                )
+        elif f % 12 in (3, 5, 7, 9):
+            p.append(f'<circle cx="{x(f):.1f}" cy="{cy:.1f}" r="9" fill="{c["inlay"]}"/>')
+    # Bands alternate colour, dash and label row so overlapping shapes stay readable.
+    for i, (f0, f1, text) in enumerate(bands):
+        odd = i % 2 == 1
+        col = c["band2"] if odd else c["band"]
+        inset = 10 if odd else -6
+        bx0 = x(f0) - fw / 2 + 4 + (6 if odd else 0)
+        bx1 = x(f1) + fw / 2 - 4 - (6 if odd else 0)
+        dash = "4 6" if odd else "10 6"
+        p.append(
+            f'<rect x="{bx0:.1f}" y="{y0 + inset}" width="{bx1 - bx0:.1f}" '
+            f'height="{y1 - y0 - 2 * inset}" rx="10" fill="none" stroke="{col}" '
+            f'stroke-opacity=".75" stroke-width="3" stroke-dasharray="{dash}"/>'
+        )
+        p.append(
+            f'<text x="{(bx0 + bx1) / 2:.1f}" y="{y0 - (46 if odd else 14)}" '
+            f'text-anchor="middle" font-size="24" font-weight="600" fill="{col}" '
+            f'font-family="{SANS}">{text}</text>'
+        )
+    if lo == 0:
+        p.append(f'<rect x="{left - 5}" y="{y0}" width="10" height="{y1 - y0}" fill="{c["nut"]}"/>')
+        wires = range(1, hi + 1)
+    else:
+        wires = range(lo - 1, hi + 1)
+    for f in wires:
+        fx = left + (f - (0 if lo == 0 else lo - 1)) * fw
+        p.append(
+            f'<line x1="{fx:.1f}" y1="{y0}" x2="{fx:.1f}" y2="{y1}" stroke="{c["fret"]}" '
+            f'stroke-width="3"/>'
+        )
+    for s in range(6):
+        p.append(
+            f'<line x1="{left}" y1="{y(s)}" x2="{width - 24}" y2="{y(s)}" '
+            f'stroke="{c["string"]}" stroke-width="{1.6 + (5 - s) * 0.45:.1f}"/>'
+        )
+    if fret_numbers:
+        for f in range(first, hi + 1):
+            if f % 12 in (0, 3, 5, 7, 9) or f in (lo, hi):
+                p.append(
+                    f'<text x="{x(f):.1f}" y="{y1 + 40}" text-anchor="middle" font-size="22" '
+                    f'fill="{c["label"]}">{f}</text>'
+                )
+    for (s0, f0), (s1, f1) in arrows:
+        p.append(
+            f'<line x1="{x(f0):.1f}" y1="{y(s0)}" x2="{x(f1):.1f}" y2="{y(s1)}" '
+            f'stroke="{c["arrow"]}" stroke-width="5" stroke-linecap="round" opacity=".9"/>'
+        )
+    fills = {"note": c["note"], "root": c["root"], "shared": c["shared"], "dim": c["dim"]}
+    for s, f, style in notes:
+        ring = (
+            f' stroke="{c["note"]}" stroke-width="3"'
+            if style == "root"
+            else f' stroke="{c["noteStroke"]}" stroke-width="2"'
+        )
+        text_col = c["dimText"] if style == "dim" else c["noteText"]
+        p.append(f'<circle cx="{x(f):.1f}" cy="{y(s)}" r="21" fill="{fills[style]}"{ring}/>')
+        p.append(
+            f'<text x="{x(f):.1f}" y="{y(s) + 8}" text-anchor="middle" font-size="21" '
+            f'font-weight="600" fill="{text_col}">{note_at(tun, s, f)}</text>'
+        )
+    p.append("</svg>")
+    return "".join(p)
+
+
+def _size(svg: str) -> tuple[float, float]:
+    m = re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', svg)
+    if m is None:
+        raise ValueError("SVG has no viewBox")
+    return float(m.group(1)), float(m.group(2))
+
+
+def _place(svg: str, x: float, y: float) -> str:
+    return svg.replace("<svg ", f'<svg x="{x:.1f}" y="{y:.1f}" ', 1)
+
+
+def grid(panels: Sequence[tuple[str, str]], *, columns: int = 1, label_left: bool = False) -> str:
+    """Arrange ``(svg, caption)`` panels in a grid, one SVG; captions above or to the left."""
+    w, h = _size(panels[0][0])
+    gap, cap_h = 24, 0 if label_left else 44
+    cap_w = 330 if label_left else 0
+    rows = math.ceil(len(panels) / columns)
+    cell_w, cell_h = cap_w + w, cap_h + h
+    total_w = columns * cell_w + (columns - 1) * gap
+    total_h = rows * cell_h + (rows - 1) * gap
+    p = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {total_w:.0f} {total_h:.0f}" '
+        f'width="{total_w:.0f}" height="{total_h:.0f}" font-family="{SANS}">'
+    ]
+    for i, (svg, caption) in enumerate(panels):
+        col, row = i % columns, i // columns
+        px, py = col * (cell_w + gap), row * (cell_h + gap)
+        if label_left:
+            p.append(
+                f'<text x="{px + cap_w - 16:.1f}" y="{py + h / 2 + 10:.1f}" text-anchor="end" '
+                f'font-size="30" font-weight="700" fill="#2E2822">{caption}</text>'
+            )
+        else:
+            p.append(
+                f'<text x="{px + cell_w / 2:.1f}" y="{py + 32:.1f}" text-anchor="middle" '
+                f'font-size="30" fill="#2E2822">{caption}</text>'
+            )
+        p.append(_place(svg, px + cap_w, py + cap_h))
+    p.append("</svg>")
+    return "".join(p)
+
+
+def _style(key: int, s: int, f: int, tun: Tuning = STANDARD) -> str:
+    return "root" if note_at(tun, s, f) == key else "note"
+
+
+# --- Main text -----------------------------------------------------------------------------------
+
+
+def overlay() -> str:
+    """A minor shape 1 against E minor shape 3 at the same spot; the dropped Cs move to B."""
+    a = shapes.shape_positions(9, 1, STANDARD)
+    e = shapes.shape_positions(4, 3, STANDARD)
+    lost = [q for q in a if q not in e]
+    gained = [q for q in e if q not in a]
+    notes = (
+        [(s, f, "note") for s, f in sorted(set(a) & set(e))]
+        + [(s, f, "dim") for s, f in lost]
+        + [(s, f, "shared") for s, f in gained]
+    )
+    arrows = [((s, f), (s, f - 1)) for s, f in lost]
+    return fretboard(
+        notes, 4, 9, arrows=arrows, label="A minor shape 1 and E minor shape 3 at frets 4 to 9"
+    )
+
+
+def chain(anchor: int = 9) -> str:
+    """The five keys playable at one anchor, in fifths order, each against the one before."""
+    panels = []
+    prev = None
+    pairs = shapes.shapes_at_spot(anchor)
+    for i, (shape, key) in enumerate(pairs):
+        notes = []
+        for s, f in shapes.shape_positions(key, shape, STANDARD):
+            x = note_at(STANDARD, s, f)
+            if x == key:
+                style = "root"
+            elif prev is not None and x not in pitch.minor_pentatonic(prev):
+                style = "shared"
+            else:
+                style = "note"
+            notes.append((s, f, style))
+        board = fretboard(
+            notes,
+            2,
+            10,
+            label=f"{NAMES[key]} minor shape {shape}",
+            fret_numbers=i == len(pairs) - 1,
+        )
+        panels.append((board, f"{NAMES[key]} minor, shape {shape}"))
+        prev = key
+    return grid(panels, label_left=True)
+
+
+def circle() -> str:
+    """The circle of fifths with the A minor and E minor pentatonic windows."""
+    order = [(7 * i) % 12 for i in range(12)]
+    size, cx, cy, r = 900, 450, 450, 280
+
+    def pt(i: float, rad: float) -> tuple[float, float]:
+        a = -math.pi / 2 + 2 * math.pi * i / 12
+        return cx + rad * math.cos(a), cy + rad * math.sin(a)
+
+    def arc(i0: int, i1: int, rad: float, col: str, width: int, dash: str = "") -> str:
+        x0, y0 = pt(i0 - 0.42, rad)
+        x1, y1 = pt(i1 + 0.42, rad)
+        large = 1 if (i1 - i0 + 0.84) / 12 > 0.5 else 0
+        return (
+            f'<path d="M{x0:.1f} {y0:.1f} A{rad} {rad} 0 {large} 1 {x1:.1f} {y1:.1f}" '
+            f'fill="none" stroke="{col}" stroke-width="{width}" stroke-linecap="round" {dash}/>'
+        )
+
+    p = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" width="{size}" '
+        f'height="{size}" role="img" aria-label="Circle of fifths" font-family="{SANS}">',
+        f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="#D8CFBF" stroke-width="2"/>',
+        arc(0, 4, r + 62, "#E8A33D", 22),
+        arc(1, 5, r + 98, "#4E8FD6", 10, 'stroke-dasharray="14 10"'),
+    ]
+    a_minor, e_minor = pitch.minor_pentatonic(9), pitch.minor_pentatonic(4)
+    for i, x in enumerate(order):
+        px, py = pt(i, r)
+        fill = "#FFFFFF"
+        if x in a_minor - e_minor:
+            fill = "#E6DFD3"
+        if x in e_minor - a_minor:
+            fill = "#4E8FD6"
+        text_col = "#FFFFFF" if fill == "#4E8FD6" else "#1F1A15"
+        p.append(
+            f'<circle cx="{px:.1f}" cy="{py:.1f}" r="38" fill="{fill}" stroke="#5A5046" '
+            f'stroke-width="2"/>'
+        )
+        p.append(
+            f'<text x="{px:.1f}" y="{py - 2:.1f}" text-anchor="middle" font-size="26" '
+            f'font-weight="700" fill="{text_col}">{NAMES[x]}</text>'
+        )
+        p.append(
+            f'<text x="{px:.1f}" y="{py + 24:.1f}" text-anchor="middle" font-size="20" '
+            f'fill="{text_col}" font-family="{MONO}">{x}</text>'
+        )
+    p.append(
+        f'<text x="{cx}" y="{cy - 14}" text-anchor="middle" font-size="26" fill="#2E2822" '
+        f'font-weight="600">clockwise = up a fifth</text>'
+    )
+    p.append(
+        f'<text x="{cx}" y="{cy + 22}" text-anchor="middle" font-size="22" fill="#5A5046">'
+        f"(+7 semitones)</text>"
+    )
+    p.append("</svg>")
+    return "".join(p)
+
+
+def staircase(anchor: int = 9) -> str:
+    """Fifths coordinates: each key at the anchor is a bar of five consecutive values."""
+    ys = list(range(-1, 8))
+    cw, ch, x0, y0 = 104, 64, 190, 70
+    pairs = shapes.shapes_at_spot(anchor)
+    width = x0 + cw * len(ys) + 30
+    height = y0 + ch * (len(pairs) + 1) + 40
+    p = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
+        f'width="{width}" height="{height}" role="img" aria-label="Fifths coordinates" '
+        f'font-family="{SANS}">'
+    ]
+    phi_anchor = (7 * anchor) % 12
+    col_a = ys.index(phi_anchor if phi_anchor in ys else phi_anchor - 12)
+    p.append(
+        f'<rect x="{x0 + col_a * cw}" y="{y0 - 56}" width="{cw}" '
+        f'height="{ch * (len(pairs) + 1) + 40}" fill="#FBE9CC"/>'
+    )
+    for j, yv in enumerate(ys):
+        x = (7 * yv) % 12
+        p.append(
+            f'<text x="{x0 + j * cw + cw / 2}" y="{y0 - 24}" text-anchor="middle" font-size="24" '
+            f'fill="#2E2822" font-family="{MONO}">{yv}</text>'
+        )
+        p.append(
+            f'<text x="{x0 + j * cw + cw / 2}" y="{y0 + 4}" text-anchor="middle" font-size="22" '
+            f'fill="#5A5046">{NAMES[x]} ({x})</text>'
+        )
+    p.append(f'<text x="20" y="{y0 - 24}" font-size="22" fill="#5A5046">y = 7x mod 12</text>')
+    p.append(f'<text x="20" y="{y0 + 4}" font-size="22" fill="#5A5046">pitch x</text>')
+    for i, (shape, key) in enumerate(pairs):
+        y = y0 + 24 + i * ch
+        start = (7 * key - 3) % 12
+        if start > 6:
+            start -= 12
+        bx0 = x0 + ys.index(start) * cw + 6
+        p.append(
+            f'<rect x="{bx0}" y="{y}" width="{5 * cw - 12}" height="{ch - 14}" rx="10" '
+            f'fill="#FFFFFF" stroke="#2E2822" stroke-width="2"/>'
+        )
+        p.append(
+            f'<text x="20" y="{y + 34}" font-size="24" font-weight="700" fill="#2E2822">'
+            f"{NAMES[key]} minor</text>"
+        )
+        p.append(
+            f'<text x="{bx0 + 5 * cw - 24}" y="{y + 34}" text-anchor="end" font-size="20" '
+            f'fill="#5A5046">{NAMES[anchor]} → shape {shape}</text>'
+        )
+    p.append("</svg>")
+    return "".join(p)
+
+
+# --- Appendix A: all-fourths tuning --------------------------------------------------------------
+
+
+def shape_frets(key: int, shape: int, tun: Tuning) -> tuple[int, int]:
+    """Lowest and highest fret of a shape."""
+    frets = [f for _, f in shapes.shape_positions(key, shape, tun)]
+    return min(frets), max(frets)
+
+
+def standard_vs_all_fourths(key: int = 9, shape: int = 1) -> str:
+    """Shape 1 in standard and in all-fourths tuning, side by side; moved notes highlighted."""
+    std = shapes.shape_positions(key, shape, STANDARD)
+    af = shapes.shape_positions(key, shape, ALL_FOURTHS)
+    left = fretboard(
+        [(s, f, "dim" if (s, f) not in af else _style(key, s, f)) for s, f in std],
+        4,
+        9,
+        label="Shape 1, standard tuning",
+    )
+    right = fretboard(
+        [(s, f, "shared" if (s, f) not in std else _style(key, s, f, ALL_FOURTHS)) for s, f in af],
+        4,
+        9,
+        tun=ALL_FOURTHS,
+        label="Shape 1, all-fourths tuning",
+    )
+    return grid([(left, "Standard (E A D G B E)"), (right, "All-fourths (E A D G C F)")], columns=2)
+
+
+def all_fourths_shapes(key: int = 9) -> str:
+    """The five shapes of ``key`` in all-fourths tuning, ordered up the neck."""
+    order = sorted(shapes.SHAPES, key=lambda s: shapes.anchor_fret(key, s))
+    panels = []
+    for shape in order:
+        lo, hi = shape_frets(key, shape, ALL_FOURTHS)
+        pos = shapes.shape_positions(key, shape, ALL_FOURTHS)
+        board = fretboard(
+            [(s, f, _style(key, s, f, ALL_FOURTHS)) for s, f in pos],
+            lo - 1,
+            hi + 1,
+            tun=ALL_FOURTHS,
+            width=900,
+            label=f"Shape {shape}, all-fourths",
+        )
+        panels.append((board, f"Shape {shape}, frets {lo}\N{EN DASH}{hi}"))
+    return grid(panels, columns=2)
+
+
+def all_fourths_neck(key: int = 9, hi: int = 17) -> str:
+    """The minor pentatonic over frets 0..hi in all-fourths tuning, the five shapes outlined."""
+    scale = pitch.minor_pentatonic(key)
+    notes = [
+        (s, f, _style(key, s, f, ALL_FOURTHS))
+        for s in range(6)
+        for f in range(hi + 1)
+        if note_at(ALL_FOURTHS, s, f) in scale
+    ]
+    bands = sorted((*shape_frets(key, k, ALL_FOURTHS), str(k)) for k in shapes.SHAPES)
+    return fretboard(
+        notes,
+        0,
+        hi,
+        tun=ALL_FOURTHS,
+        width=1400,
+        bands=bands,
+        label=f"{NAMES[key]} minor pentatonic, all-fourths, frets 0 to {hi}",
+    )

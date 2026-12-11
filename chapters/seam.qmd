@@ -1,0 +1,35 @@
+# The seam, and why your hand drifts {#sec-seam}
+
+```{python}
+#| include: false
+from IPython.display import Markdown
+
+from fretboard import tables
+```
+
+"Up two shapes" is up a fifth for $1\to3$, $3\to5$, $5\to2$ and $4\to1$ (all $k=+1$ in
+@tbl-matrix). The fifth pair, $2\to4$, is not: it is $k=-4$. @prp-five says why. The five shapes
+at one spot form a *line* in fifths, $4,1,3,5,2$, not a loop; $2\to4$ jumps from one end back to
+the other.
+
+So what happens if you keep going up in fifths past F♯ minor? C♯ minor does not contain A, so it
+cannot be played at this spot. Its shape 4 (the next "up two") is anchored one fret lower, on G♯
+at fret 4. Walking the full circle:
+
+```{python}
+Markdown(tables.circle_walk())
+```
+
+::: {#prp-seam}
+Moving up a fifth and up two shapes each time, the hand stays in place for four steps and drops
+exactly one fret at the seam. After a full lap of five shapes, the key has risen five fifths and
+the hand has moved down one fret.
+:::
+
+::: {.proof}
+Five fifths up is $35 \equiv -1$ semitones: the same key as one semitone down. The shape number
+has gone round once ($+2\times5 = 10 \equiv 0 \bmod 5$), so it is the same box one fret lower.
+:::
+
+The seam is where the mismatch between 5 (notes in the scale) and 12 (notes in the octave) shows
+up, as a one-fret slip. It is the same identity as before, seen globally rather than locally.

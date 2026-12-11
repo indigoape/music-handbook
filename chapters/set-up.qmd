@@ -1,0 +1,53 @@
+# Set-up {#sec-set-up}
+
+::: {#def-pitch-classes}
+## Pitch classes
+
+Identify the twelve notes with $\mathbb{Z}_{12}=\{0,1,\dots,11\}$, C $=0$, C♯ $=1$, …, B $=11$.
+Transposing up $t$ semitones is $x\mapsto x+t \pmod{12}$. A fifth is $t=7$, a fourth $t=5$.
+:::
+
+If these numbers are not yet automatic, @sec-ipn (Integer pitch notation: a primer) drills them.
+
+::: {#def-minor-pentatonic}
+## Minor pentatonic
+
+The minor pentatonic scale on root $r$ is
+$$
+P(r) = r + D, \qquad D = \{0,3,5,7,10\}.
+$$
+Write $D_1,\dots,D_5 = 0,3,5,7,10$ for its degrees in order. Example: $P(9)=\{9,0,2,4,7\}$ = A,
+C, D, E, G.
+:::
+
+::: {#def-shapes}
+## Shapes and the anchor
+
+Shape $s$ of key $r$ is the two-notes-per-string box whose lowest note, on the low E string, is
+degree $D_s$ of the scale. That lowest note is the *anchor*, with pitch
+$$
+p = r + D_s .
+$$
+"Playing at the same spot" means keeping the anchor fixed. In @fig-overlay the anchor is A
+($p=9$, fret 5).
+:::
+
+## The key change at a fixed spot {#sec-key-change}
+
+::: {#prp-delta}
+At a fixed anchor $p$, shape $s$ belongs to the key $r = p - D_s$. Moving from shape $i$ to shape
+$j$ at the same spot changes the key by
+$$
+\Delta_{i\to j} \;=\; D_i - D_j \pmod{12}.
+$$
+:::
+
+::: {.proof}
+Immediate from $p = r + D_s$ with $p$ held fixed.
+:::
+
+Note that $\Delta$ depends on *both* $i$ and $j$, not just on how many shapes you move. For
+example $\Delta_{1\to3} = 0-5 \equiv 7$ (up a fifth), but $\Delta_{2\to4} = 3-7 \equiv 8$ (up a
+minor sixth). It is tempting to say that the change depends only on the number of shapes moved;
+that is wrong, and the rest of this book replaces it. The pattern only becomes clean in the right
+coordinates.

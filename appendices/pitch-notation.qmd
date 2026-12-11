@@ -1,0 +1,199 @@
+# Integer pitch notation: a primer {#sec-ipn}
+
+The whole book runs on one convention: a note is a number from 0 to 11. This appendix drills it
+until you can read 9 as A without thinking.
+
+## The twelve numbers {.unnumbered}
+
+::: {#def-ipn}
+## Integer pitch notation
+
+Count semitones up from C. C $=0$, C♯ $=1$, D $=2$, and so on up to B $=11$. The next C up is 12,
+which we call 0 again.
+:::
+
+| number | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| sharp name | C | C♯ | D | D♯ | E | F | F♯ | G | G♯ | A | A♯ | B |
+| flat name | C | D♭ | D | E♭ | E | F | G♭ | G | A♭ | A | B♭ | B |
+
+A sharp and a flat that sound the same share a number: C♯ and D♭ are both 1. The number names the
+sound, not the spelling. That is the point. Spelling matters for reading music; for the fretboard
+and for arithmetic it does not.
+
+The white keys are
+$$
+\text{C D E F G A B} \;=\; 0\;\,2\;\,4\;\,5\;\,7\;\,9\;\,11 .
+$$
+The gaps are $2,2,1,2,2,2,1$: the major scale. The two gaps of 1 are E–F (4–5) and B–C (11–0).
+Every black key is a white key $\pm1$.
+
+**Memory hooks.**
+
+- **G $=7$**: G is a fifth above C, and a fifth is 7 semitones.
+- **E $=4$**: E is a major third above C, 4 semitones.
+- **A $=9$**: A is a minor third below C, so $12-3=9$. A minor is C major's relative minor.
+- **B $=11$**: one below C $=12$. **F $=5$**: one above E, and a fourth above C.
+- **The open strings**: standard tuning E A D G B E is
+  $$
+  4\quad 9\quad 2\quad 7\quad 11\quad 4 .
+  $$
+  Say it aloud: "four, nine, two, seven, eleven, four". Each string is the last plus 5, except G
+  to B, which is plus 4.
+
+## Arithmetic mod 12 {.unnumbered}
+
+::: {#def-intervals}
+## Intervals as numbers
+
+An interval is the number of semitones it spans. The ones this book uses:
+
+| interval | semitone | whole step | minor 3rd | major 3rd | 4th | 5th | minor 7th | octave |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| number | 1 | 2 | 3 | 4 | 5 | 7 | 10 | $12\equiv0$ |
+:::
+
+Three rules cover everything.
+
+- **Transposing is adding.** Up $t$ semitones is $x\mapsto x+t \pmod{12}$. A up a fifth is
+  $9+7=16\equiv4$, which is E.
+- **An octave is nothing.** $12\equiv0$, so any note plus 12 is the same note. Reduce by taking
+  away 12 whenever you pass 11.
+- **Going down is subtracting.** Down $t$ is $x\mapsto x-t$. If the answer is negative, add 12. D
+  down a fourth is $2-5=-3\equiv9$, which is A.
+
+Going down $t$ is the same as going up $12-t$. So down a fourth ($-5$) is up a fifth ($+7$), and
+down a whole step ($-2$) is up a minor seventh ($+10$). Same note, other octave.
+
+The interval *from* $x$ *to* $y$ is $y-x \pmod{12}$. From A to E: $4-9=-5\equiv7$, a fifth up.
+From E to A: $9-4=5$, a fourth up.
+
+## On the guitar {.unnumbered}
+
+Each fret is one semitone. So:
+
+::: {#prp-fret}
+## Fret arithmetic
+
+On a string whose open note is $o$, fret $n$ sounds
+$$
+o + n \pmod{12}.
+$$
+Fret $n+12$ sounds the same note as fret $n$, an octave up. To find note $x$ on that string, play
+fret $x - o \pmod{12}$, or that plus 12.
+:::
+
+**Standard tuning**, strings $4,9,2,7,11,4$ from low E. Low E fret 5 is $4+5=9$, A: the anchor of
+@fig-overlay. G string fret 5 is $7+5=12\equiv0$, C: one of the three C's that the opening drops
+to B.
+
+**All-fourths tuning**, as in @sec-all-fourths: strings
+$$
+4\quad 9\quad 2\quad 7\quad 0\quad 5 \qquad(\text{E A D G C F}).
+$$
+Each string is exactly the one below it plus 5. So the note at string $s$ (low E $=0$), fret $f$
+is $4+5s+f$, the formula $\pi_4$ of @sec-all-fourths. The top two strings are one more than in
+standard tuning (C $=0$ is $11+1$; F $=5$ is $4+1$). That is why every note on them sits one fret
+lower than in standard.
+
+## Back to the scales {.unnumbered}
+
+The minor pentatonic on root $r$ is $P(r)=r+D$ with $D=\{0,3,5,7,10\}$: root, minor third,
+fourth, fifth, minor seventh. Add $r$ to each and reduce.
+
+**Worked example.** A minor is $r=9$:
+$$
+P(9) = \{9,\,12,\,14,\,16,\,19\} \equiv \{9,\,0,\,2,\,4,\,7\} = \text{A C D E G}.
+$$
+E minor is $r=4$:
+$$
+P(4) = \{4,\,7,\,9,\,11,\,14\} \equiv \{4,\,7,\,9,\,11,\,2\} = \text{E G A B D}.
+$$
+They share $\{2,4,7,9\}$, D E G A. A minor has 0 (C); E minor has 11 (B) instead. That is the
+one-note change of the opening section, $0\to11$, one semitone down. And $4 - 9 \equiv 7$: E
+minor is a fifth above A minor, $k=+1$.
+
+## Drills {.unnumbered}
+
+Do them in your head first, then on the guitar. Say the number aloud as you play the note.
+
+::: {#exr-name-number}
+## Name the number
+
+F♯, B♭, E, A♭, D♯, G, B, F, C♯, A.
+:::
+
+::: {#exr-number-note}
+## Number to note
+
+9, 2, 11, 1, 8, 5, 10, 3, 6, 4. Give both names where there are two.
+:::
+
+::: {#exr-quick-adds}
+## Quick adds
+
+Work mod 12 and name the note: $9+7$, $4+5$, $11+3$, $7+10$, $2-5$, $0-1$, $9+9$, $4+12$.
+:::
+
+::: {#exr-intervals}
+## Intervals
+
+Give the interval up, as a number and a name: A to E, E to A, B to D, G to F, C to A, F to C.
+:::
+
+::: {#exr-fret-note}
+## Standard tuning, fret to note
+
+Low E fret 5; A string fret 7; D string fret 3; G string fret 4; B string fret 8; high E fret 8;
+A string fret 12.
+:::
+
+::: {#exr-note-fret}
+## Standard tuning, note to fret
+
+Find the fret, from 0 to 11: C on the D string; B on the G string; E on the B string; G on the
+low E string; F♯ on the A string.
+:::
+
+::: {#exr-all-fourths}
+## All-fourths
+
+\(a) Low E fret 5 is A. Read the same fret, fret 5, up all six strings. (b) On the top string
+(F), which frets give A and C? (c) A minor shape 1 uses E and G on the fifth string. Find their
+frets in standard tuning (B string) and in all-fourths (C string).
+:::
+
+::: {#exr-scales}
+## Scales
+
+Write $P(2)$, D minor pentatonic, as numbers and names. Compare it with $P(9)$: which note
+changes, and by how much?
+:::
+
+## Answers {.unnumbered}
+
+**@exr-name-number.** 6, 10, 4, 8, 3, 7, 11, 5, 1, 9.
+
+**@exr-number-note.** A, D, B, C♯/D♭, G♯/A♭, F, A♯/B♭, D♯/E♭, F♯/G♭, E.
+
+**@exr-quick-adds.** $16\equiv4$ E; $9$ A; $14\equiv2$ D; $17\equiv5$ F; $-3\equiv9$ A;
+$-1\equiv11$ B; $18\equiv6$ F♯; $16\equiv4$ E (the octave changes nothing).
+
+**@exr-intervals.** A to E: $4-9\equiv7$, fifth. E to A: 5, fourth. B to D: $2-11\equiv3$, minor
+third. G to F: $5-7\equiv10$, minor seventh. C to A: 9, major sixth. F to C: $0-5\equiv7$, fifth.
+
+**@exr-fret-note.** $4+5=9$ A; $9+7\equiv4$ E; $2+3=5$ F; $7+4=11$ B; $11+8\equiv7$ G;
+$4+8\equiv0$ C; $9+12\equiv9$ A, the open string an octave up.
+
+**@exr-note-fret.** C on D: $0-2\equiv10$, fret 10. B on G: $11-7=4$, fret 4. E on B:
+$4-11\equiv5$, fret 5. G on low E: $7-4=3$, fret 3. F♯ on A: $6-9\equiv9$, fret 9.
+
+**@exr-all-fourths.** (a) Each string adds 5: 9, 2, 7, 0, 5, 10, so A D G C F B♭. (b) A:
+$9-5=4$, fret 4. C: $0-5\equiv7$, fret 7. In standard tuning they are frets 5 and 8. (c)
+Standard, B string: E at $4-11\equiv5$, G at $7-11\equiv8$. All-fourths, C string: E at
+$4-0=4$, G at $7$. One fret lower, as @fig-af1 shows.
+
+**@exr-scales.** $P(2)=\{2,5,7,9,12\}\equiv\{2,5,7,9,0\}$, D F G A C. Against
+$P(9)=\{9,0,2,4,7\}$ the only change is $4\to5$, E up to F, one semitone. D minor is a fourth
+above A minor ($k=-1$), so one note goes up: the "raise every E to F" move from
+@sec-on-the-guitar.
