@@ -1,0 +1,8 @@
+body { font-family: serif; line-height: 1.5; }
+h1, h2, h3 { font-family: sans-serif; }
+figure, .figure { text-align: center; margin: 1.2em 0; }
+img { max-width: 100%; height: auto; }
+table { border-collapse: collapse; margin: 1em auto; font-size: 0.85em; }
+td, th { padding: 0.25em 0.5em; border-bottom: 1px solid #ccc; }
+figcaption, .caption { font-size: 0.85em; color: #444; }
+.theorem, .proof { margin: 0.8em 0; }

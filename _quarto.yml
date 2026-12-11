@@ -1,0 +1,55 @@
+project:
+  type: book
+  output-dir: _book
+
+book:
+  title: "Same place, new key"
+  subtitle: "Pentatonic shapes, the circle of fifths, and the arithmetic of $\\mathbb{Z}_{12}$"
+  author: "Indigo Ape"
+  date: "2026-12-11"
+  date-format: "D MMMM YYYY"
+  repo-url: https://github.com/indigoape/music-handbook
+  output-file: same-place-new-key
+  downloads: [pdf, epub]
+  chapters:
+    - index.qmd
+    - chapters/observation.qmd
+    - chapters/set-up.qmd
+    - chapters/fifths-coordinates.qmd
+    - chapters/cost.qmd
+    - chapters/five-shapes.qmd
+    - chapters/seam.qmd
+    - chapters/on-the-guitar.qmd
+    - chapters/exercises.qmd
+  appendices:
+    - appendices/all-fourths.qmd
+    - appendices/pitch-notation.qmd
+
+lang: en-GB
+license: "CC BY 4.0"
+
+execute:
+  echo: false
+  freeze: false
+
+jupyter: python3
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    html-math-method: mathjax
+  pdf:
+    documentclass: scrreprt
+    papersize: a4
+    pdf-engine: pdflatex
+    latex-auto-install: false
+    keep-tex: false
+    include-in-header:
+      text: |
+        \usepackage{newunicodechar}
+        \newunicodechar{♯}{\ensuremath{\sharp}}
+        \newunicodechar{♭}{\ensuremath{\flat}}
+  epub:
+    html-math-method: mathml
+    css: epub.css

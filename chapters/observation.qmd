@@ -1,0 +1,19 @@
+# The observation {#sec-observation}
+
+```{python}
+#| include: false
+from fretboard import figures
+from fretboard.display import show
+```
+
+```{python}
+#| label: fig-overlay
+#| fig-cap: "Frets 4–9. White: notes common to A minor pentatonic shape 1 and E minor pentatonic shape 3. Grey: C (0), in A minor only. Blue: B (11), in E minor only. Each C moves down one fret to B. Strings drawn high E at the top; numbers are pitch classes with C $=0$."
+show(figures.overlay())
+```
+
+Hold your hand over frets 5–8 and play A minor pentatonic shape 1. Now lower the three C's (low
+E string fret 8, G string fret 5, high E string fret 8) by one fret each. Every other note stays.
+What you are now playing is E minor pentatonic shape 3 (@fig-overlay). The key went up a fifth,
+the shape number went up by two, and the hand barely moved. The questions are: why, what happens
+for other pairs of shapes, and what is the general law?

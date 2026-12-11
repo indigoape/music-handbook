@@ -1,0 +1,59 @@
+# The five shapes at one spot {#sec-five-shapes}
+
+```{python}
+#| include: false
+from IPython.display import Markdown
+
+from fretboard import figures, tables
+from fretboard.display import show
+```
+
+::: {#prp-five}
+At a fixed anchor $p$, the five shapes are five keys that are consecutive on the circle of
+fifths. In order of rising key (each one a fifth above the last) the shapes are
+$$
+4 \;\to\; 1 \;\to\; 3 \;\to\; 5 \;\to\; 2 .
+$$
+Moving $n$ places along this list changes the key by $n$ fifths: $|n|$ notes change, each by one
+semitone.
+:::
+
+::: {.proof}
+By @prp-delta, $r = p - D_s$, so $\varphi(r) = \varphi(p) - c_s$ with $c_s = \varphi(D_s)$. From
+the proof of @prp-window,
+$$
+(c_1,c_2,c_3,c_4,c_5) = (0,\,-3,\,-1,\,+1,\,-2).
+$$
+Sorting the shapes by $-c_s$ (i.e. by $\varphi(r)$) gives $4,1,3,5,2$, with consecutive keys one
+fifth apart. Moving from shape $i$ to shape $j$ changes the key by $c_i - c_j$ fifths; apply
+@prp-cost.
+:::
+
+Equivalently (@fig-staircase): the keys whose pentatonic contains the anchor are exactly the
+windows that cover the anchor's column. There are five of them, and the shape number is just
+*which* of its five notes the anchor is.
+
+```{python}
+#| label: fig-staircase
+#| fig-cap: "Fifths coordinates. Each bar is one minor pentatonic scale (five consecutive values). The highlighted column is the anchor A. The five bars covering it are the five keys playable at that spot; the label says which shape each one is."
+show(figures.staircase())
+```
+
+```{python}
+#| label: fig-chain
+#| fig-cap: "The five keys at one spot (anchor A, low E fret 5), each a fifth above the one before. Orange: the key's root. Blue: the one note that is new compared with the panel above. Every step changes one note by one semitone: D $\\to$ A lowers F to E (5 $\\to$ 4); A $\\to$ E lowers C to B (0 $\\to$ 11); E $\\to$ B lowers G to F♯ (7 $\\to$ 6); B $\\to$ F♯ lowers D to C♯ (2 $\\to$ 1)."
+show(figures.chain())
+```
+
+## Every pair of shapes {.unnumbered}
+
+@tbl-matrix lists the key change, in fifths, for every move from shape $i$ (row) to shape $j$
+(column) at a fixed spot. The interval is shown beside it: P5$\uparrow$ = up a fifth,
+P4$\uparrow$ = up a fourth, M2 = whole step, m3 = minor third, M3 = major third. Combined with
+@tbl-cost, the magnitude also tells you how many notes change.
+
+```{python}
+#| label: tbl-matrix
+#| tbl-cap: "Key change in fifths, $k = c_i - c_j$, for moving from shape $i$ to shape $j$ with the anchor fixed. Check: A minor shape 1 $\\to$ 3 is $+1$, up a fifth to E minor; shape 2 $\\to$ 4 is $-4$, a major third down."
+Markdown(tables.key_change_matrix())
+```

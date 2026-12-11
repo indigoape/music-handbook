@@ -8,3 +8,5 @@ dist/
 /_book/
 /.quarto/
 /_freeze/
+
+**/*.quarto_ipynb

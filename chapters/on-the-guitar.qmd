@@ -1,0 +1,21 @@
+# On the guitar {#sec-on-the-guitar}
+
+- **To the chord a fifth up** (e.g. Am $\to$ Em): stay in A minor shape 1 and lower every C one
+  fret to B (low E 8 $\to$ 7, G string 5 $\to$ 4, high E 8 $\to$ 7). You are now in E minor
+  shape 3.
+- **To the chord a fourth up** (e.g. Am $\to$ Dm, or the IV in an A blues): stay in shape 1 and
+  raise every E one fret to F (A string 7 $\to$ 8, B string 5 $\to$ 6). You are now in D minor
+  shape 4.
+- **A whole step** ($k=\pm2$) costs two notes, a minor third three, a major third four. The
+  further apart on the circle of fifths, the more of the box has to change, by exactly one
+  semitone per fifth.
+- **Practice:** loop four bars of Am and four of Em; solo in one box, changing only
+  C $\leftrightarrow$ B. Then Am $\leftrightarrow$ Dm with E $\leftrightarrow$ F. Then walk D, A,
+  E, B, F♯ minor at fret 5, shapes 4, 1, 3, 5, 2.
+
+::: {.remark}
+The same economy runs through harmony: one chord turns into another by moving one note a half
+step (lower any note of a diminished seventh chord a semitone and you have a dominant seventh).
+Here the same idea works at the level of a whole scale: one key turns into its neighbour by moving
+one note a half step.
+:::

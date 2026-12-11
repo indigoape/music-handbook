@@ -1,0 +1,53 @@
+# Fifths coordinates {#sec-fifths}
+
+```{python}
+#| include: false
+from fretboard import figures
+from fretboard.display import show
+```
+
+::: {#def-phi}
+Let $\varphi:\mathbb{Z}_{12}\to\mathbb{Z}_{12}$, $\varphi(x) = 7x \bmod 12$.
+:::
+
+::: {#prp-automorphism}
+$\varphi$ is a group automorphism of $(\mathbb{Z}_{12},+)$ and is its own inverse.
+:::
+
+::: {.proof}
+It is linear, and $7\cdot7 = 49 \equiv 1$, so $\varphi\circ\varphi=\mathrm{id}$.
+:::
+
+$\varphi$ relabels the chromatic circle as the circle of fifths: pitches one fifth apart get
+$\varphi$-values one apart, since $\varphi(x+7) = \varphi(x) + 49 \equiv \varphi(x)+1$.
+(@fig-circle.)
+
+::: {#prp-window}
+## A pentatonic scale is an interval
+
+In fifths coordinates every minor pentatonic scale is five consecutive integers:
+$$
+\varphi\big(P(r)\big) = \{\,7r-3,\; 7r-2,\; 7r-1,\; 7r,\; 7r+1\,\}.
+$$
+:::
+
+::: {.proof}
+$\varphi(D) = \{0,21,35,49,70\} \equiv \{0,9,11,1,10\} \equiv \{-3,-2,-1,0,1\}$, and
+$\varphi(r+D) = 7r + \varphi(D)$.
+:::
+
+So $P(9)$ (A minor) is the window $\{0,1,2,3,4\}$ = C G D A E, five neighbours on the circle of
+fifths. Transposing by $t$ semitones translates the window by
+$$
+k \;=\; 7t \pmod{12},
+$$
+taking the representative $k \in \{-6,\dots,6\}$. We call $k$ the number of *fifths* moved:
+$k=+1$ is up a fifth, $k=-1$ up a fourth, $k=\pm2$ a whole step, $k=\pm3$ a minor third,
+$k=\pm4$ a major third.
+
+```{python}
+#| label: fig-circle
+#| fig-cap: "The circle of fifths. Orange arc: A minor pentatonic, C G D A E. Dashed blue arc: E minor pentatonic, G D A E B. Up a fifth slides the window one step clockwise: C (grey) is dropped, B (blue) is added."
+#| out-width: 60%
+show(figures.circle())
+```
