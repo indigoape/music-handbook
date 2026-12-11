@@ -21,10 +21,6 @@ from hypothesis import strategies as st
 
 from fretboard import pitch
 
-pytestmark = pytest.mark.xfail(
-    strict=True, raises=NotImplementedError, reason="awaiting implementation"
-)
-
 SHARP = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 FLAT = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"]
 pitch_classes = st.integers(min_value=0, max_value=11)

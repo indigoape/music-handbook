@@ -17,10 +17,6 @@ from hypothesis import strategies as st
 
 from fretboard import tuning
 
-pytestmark = pytest.mark.xfail(
-    strict=True, raises=NotImplementedError, reason="awaiting implementation"
-)
-
 strings = st.integers(0, 5)
 frets = st.integers(0, 24)
 pitch_classes = st.integers(0, 11)

@@ -21,10 +21,6 @@ from hypothesis import strategies as st
 
 from fretboard import cost, fifths, pitch
 
-pytestmark = pytest.mark.xfail(
-    strict=True, raises=NotImplementedError, reason="awaiting implementation"
-)
-
 pitch_classes = st.integers(0, 11)
 fifths_1_to_5 = st.integers(-5, 5).filter(lambda k: k != 0)
 

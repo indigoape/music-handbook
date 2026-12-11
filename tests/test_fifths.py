@@ -19,10 +19,6 @@ from hypothesis import strategies as st
 
 from fretboard import fifths, pitch
 
-pytestmark = pytest.mark.xfail(
-    strict=True, raises=NotImplementedError, reason="awaiting implementation"
-)
-
 pitch_classes = st.integers(0, 11)
 not_tritone = st.integers(-1000, 1000).filter(lambda t: t % 12 != 6)
 

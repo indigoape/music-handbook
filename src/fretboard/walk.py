@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
+from .pitch import minor_pentatonic_degrees
+from .shapes import anchor_fret, anchor_pitch
+
 
 class Stop(NamedTuple):
     """One stop on a walk: the key, the shape number, and the low-E anchor fret (unwrapped)."""
@@ -13,6 +16,10 @@ class Stop(NamedTuple):
     anchor_fret: int
 
 
+def _up_two_shapes(shape: int) -> int:
+    return (shape + 1) % 5 + 1
+
+
 def walk(key: int, shape: int, steps: int) -> list[Stop]:
     """Walk up a fifth and up two shapes each time, ``steps`` times; ``steps + 1`` stops.
 
@@ -20,7 +27,13 @@ def walk(key: int, shape: int, steps: int) -> list[Stop]:
     ``anchor_fret(key, shape)``; each later fret is the previous one plus the change in anchor
     pitch (0 or -1), not wrapped into 1..12, so the drift down the neck shows.
     """
-    raise NotImplementedError
+    stops = [Stop(key % 12, shape, anchor_fret(key, shape))]
+    for _ in range(steps):
+        prev = stops[-1]
+        k, s = (prev.key + 7) % 12, _up_two_shapes(prev.shape)
+        change = (anchor_pitch(k, s) - anchor_pitch(prev.key, prev.shape)) % 12
+        stops.append(Stop(k, s, prev.anchor_fret + (change - 12 if change > 6 else change)))
+    return stops
 
 
 def slide_new_key(key: int, shape: int) -> int:
@@ -29,4 +42,4 @@ def slide_new_key(key: int, shape: int) -> int:
     Reading that note as the root gives shape 1 of the returned key: ``key + D_(shape+1)``,
     with ``D_6 = 12`` (shape 5 slides to the same key).
     """
-    raise NotImplementedError
+    return (key + (*minor_pentatonic_degrees(), 12)[shape]) % 12

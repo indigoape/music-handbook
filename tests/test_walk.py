@@ -18,15 +18,10 @@ API under test:
 
 import itertools
 
-import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
 from fretboard import cost, shapes, tuning, walk
-
-pytestmark = pytest.mark.xfail(
-    strict=True, raises=NotImplementedError, reason="awaiting implementation"
-)
 
 D = (0, 3, 5, 7, 10)
 pitch_classes = st.integers(0, 11)

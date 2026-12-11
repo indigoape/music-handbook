@@ -28,10 +28,6 @@ from hypothesis import strategies as st
 
 from fretboard import fifths, pitch, shapes, tuning
 
-pytestmark = pytest.mark.xfail(
-    strict=True, raises=NotImplementedError, reason="awaiting implementation"
-)
-
 D = (0, 3, 5, 7, 10)
 pitch_classes = st.integers(0, 11)
 shape_numbers = st.integers(1, 5)
