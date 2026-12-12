@@ -1,10 +1,6 @@
 # Afterword {.unnumbered #sec-afterword}
 
-::: {.callout-note}
-## In progress
-
-This afterword is planned but not yet written. The paragraph below says what it will cover.
-:::
+*In progress: this afterword is planned but not yet written. The paragraph below says what it will cover.*
 
 Every part of the book rests on one idea: in fifths coordinates a scale is a run of neighbouring
 fifths, and changing key slides it along $\mathbb{Z}_{12}$. The pentatonic and the major scale

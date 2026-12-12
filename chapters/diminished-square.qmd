@@ -1,10 +1,6 @@
 # The diminished seventh as a square {#sec-diminished-square}
 
-::: {.callout-note}
-## In progress
-
-This chapter is planned but not yet written. The paragraph below says what it will cover.
-:::
+*In progress: this chapter is planned but not yet written. The paragraph below says what it will cover.*
 
 A diminished seventh chord is a stack of minor thirds, so its four notes are three semitones
 apart: B D F A♭ is 11, 2, 5, 8. On the chromatic circle these notes form a square, and because

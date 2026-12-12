@@ -1,10 +1,6 @@
 # Moving the anchor {#sec-moving-anchor}
 
-::: {.callout-note}
-## In progress
-
-This chapter is planned but not yet written. The paragraph below says what it will cover.
-:::
+*In progress: this chapter is planned but not yet written. The paragraph below says what it will cover.*
 
 So far the anchor has stayed put, except for the one-fret slip at the seam in @sec-seam. This
 chapter lets it move: slide the anchor (the box's lowest note) up or down a few frets and change shape at the same time,
