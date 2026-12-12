@@ -10,3 +10,7 @@ dist/
 /_freeze/
 
 **/*.quarto_ipynb
+
+# Written by indigoape/books scripts/build-book.sh when it renders this checkout
+/_quarto-indigoape-books.yml
+/_indigoape-books/
