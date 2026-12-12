@@ -4,9 +4,9 @@ project:
 
 book:
   title: "Same place, new key"
-  subtitle: "From pentatonic shapes to major, minor and sixth-diminished scales"
+  subtitle: "Pentatonic shapes, the circle of fifths, and the arithmetic of $\\mathbb{Z}_{12}$"
   author: "Indigo Ape"
-  date: "2026-12-11"
+  date: "2026-12-12"
   date-format: "D MMMM YYYY"
   repo-url: https://github.com/indigoape/music-handbook
   output-file: same-place-new-key

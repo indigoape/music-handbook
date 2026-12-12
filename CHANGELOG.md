@@ -9,7 +9,8 @@ follows [Keep a Changelog](https://keepachangelog.com/) and the package uses
 ## [1.0.1] - 2026-12-12
 
 ### Changed
-- Book subtitle is now "From pentatonic shapes to major, minor and sixth-diminished scales".
+- README: the book goes on to major and minor scales and the sixth-diminished scales.
+- Book date is 12 December 2026.
 
 ### Changed
 - The book is published at https://indigoape.dev/books/music-handbook/ by indigoape/books;
