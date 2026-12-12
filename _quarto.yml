@@ -4,7 +4,7 @@ project:
 
 book:
   title: "Same place, new key"
-  subtitle: "Pentatonic shapes, the circle of fifths, and the arithmetic of $\\mathbb{Z}_{12}$"
+  subtitle: "From pentatonic shapes to major, minor and sixth-diminished scales"
   author: "Indigo Ape"
   date: "2026-12-11"
   date-format: "D MMMM YYYY"

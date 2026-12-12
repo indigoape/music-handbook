@@ -6,6 +6,11 @@ follows [Keep a Changelog](https://keepachangelog.com/) and the package uses
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-12
+
+### Changed
+- Book subtitle is now "From pentatonic shapes to major, minor and sixth-diminished scales".
+
 ### Changed
 - The book is published at https://indigoape.dev/books/music-handbook/ by indigoape/books;
   this repo's own site (`/music-handbook/`, from `gh-pages`) is retired.
