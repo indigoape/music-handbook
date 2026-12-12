@@ -3,7 +3,8 @@
 Music theory for guitarists, with the maths shown. A Quarto book (web, PDF, EPUB) by Indigo Ape.
 
 The first book is **Same place, new key**: pentatonic shapes, the circle of fifths, and the
-arithmetic of the twelve notes mod 12. It explains why A minor pentatonic shape 1 and E minor
+arithmetic of the twelve notes mod 12, going on to the major and minor scales and the
+sixth-diminished scales (Barry Harris's ideas). It explains why A minor pentatonic shape 1 and E minor
 pentatonic shape 3 sit in almost the same place on the neck, and what happens for every other
 pair of shapes.
 
