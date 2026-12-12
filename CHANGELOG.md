@@ -6,7 +6,23 @@ follows [Keep a Changelog](https://keepachangelog.com/) and the package uses
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-12
+
+### Added
+- The book is planned in three parts: "Five notes: the pentatonic scale" (the existing
+  chapters), "Seven notes: the major scale and its modes" and "Eight notes: the
+  sixth-diminished scales".
+- Stub chapters, marked "In progress", in every format (HTML, PDF, EPUB): "Moving the anchor"
+  (in part 1, after the seam); "The major scale as a window of seven", "What a key change costs,
+  with seven notes", "The relative minor and the modes", "Major-scale shapes at one spot";
+  "The sixth-diminished scale", "The diminished seventh as a square", "Same place, new key with
+  eight notes", "The minor sixth-diminished scale"; and an unnumbered "Afterword" after part 3.
+- Preface: two sentences on the parts that are coming.
+
 ### Changed
+- Subtitle: "From pentatonic shapes to major, minor and sixth-diminished scales".
+- README: the book goes on to major and minor scales and the sixth-diminished scales.
+- Book date is 12 December 2026.
 - The book is published at https://indigoape.dev/books/music-handbook/ by indigoape/books;
   this repo's own site (`/music-handbook/`, from `gh-pages`) is retired.
 

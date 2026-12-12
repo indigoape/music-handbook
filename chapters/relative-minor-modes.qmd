@@ -1,0 +1,15 @@
+# The relative minor and the modes {#sec-modes}
+
+::: {.callout-note}
+## In progress
+
+This chapter is planned but not yet written. The paragraph below says what it will cover.
+:::
+
+A major scale and its relative minor use the same seven notes: C major and A minor both sit on
+F C G D A E B, so in fifths coordinates they are one window with two different roots. This
+chapter will start from that and introduce the seven modes as the seven choices of root inside
+one window. Ordered along the circle of fifths, from Lydian to Locrian, the modes on one root run
+from the brightest to the darkest, each with one note a semitone lower than the mode before, the
+same one-note step that @prp-cost found between neighbouring keys. It will also tie this part
+back to the first: A minor pentatonic is A natural minor with B and F left out.

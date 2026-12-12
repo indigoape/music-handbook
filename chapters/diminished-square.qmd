@@ -1,0 +1,14 @@
+# The diminished seventh as a square {#sec-diminished-square}
+
+::: {.callout-note}
+## In progress
+
+This chapter is planned but not yet written. The paragraph below says what it will cover.
+:::
+
+A diminished seventh chord is a stack of minor thirds, so its four notes are three semitones
+apart: B D F A♭ is 11, 2, 5, 8. On the chromatic circle these notes form a square, and because
+$\varphi$ multiplies by 7 they form a square on the circle of fifths as well. There are only
+three different diminished seventh chords, and this chapter will ask which sixth-diminished
+scales share each one. It then looks at what the square means for moving a sixth-diminished
+scale to a new key at the same spot.

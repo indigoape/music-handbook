@@ -13,4 +13,4 @@ Modules (see ``tests/test_*.py`` for the contract each one must meet):
 - ``display``: show a figure in a Quarto code cell (needs the ``book`` dependency group).
 """
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"

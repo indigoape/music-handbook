@@ -1,0 +1,15 @@
+# What a key change costs, with seven notes {#sec-major-cost}
+
+::: {.callout-note}
+## In progress
+
+This chapter is planned but not yet written. The paragraph below says what it will cover.
+:::
+
+@sec-cost showed that moving a pentatonic scale by one fifth changes one note by one semitone,
+with the direction set by $5\times7\equiv-1 \pmod{12}$. This chapter will prove the seven-note
+version that @exr-major asks for, where the identity is $7\times7\equiv+1 \pmod{12}$ and the
+changed notes move up rather than down. It will give the cost of every move of $k$ fifths, as
+@tbl-cost does for five notes, and connect it with the sharps and flats of the key signatures.
+As in the first part, each fact will be checked by the `fretboard` tests before the chapter
+states it.

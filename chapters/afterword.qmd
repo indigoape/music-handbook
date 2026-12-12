@@ -1,0 +1,17 @@
+# Afterword {.unnumbered #sec-afterword}
+
+::: {.callout-note}
+## In progress
+
+This afterword is planned but not yet written. The paragraph below says what it will cover.
+:::
+
+Every part of the book rests on one idea: in fifths coordinates a scale is a run of neighbouring
+fifths, and changing key slides it along $\mathbb{Z}_{12}$. The pentatonic and the major scale
+are runs of five and seven, and the sixth-diminished scale is the seven-note run with one note
+added, so the afterword will look back at all three as cases of the same arithmetic. It will
+also say what the method does not reach, the whole-tone scale, the eight-note diminished scale
+and the harmonic minor, and why: none is a run of neighbouring fifths, and the first two repeat
+under transposition, so they have only two and three different keys. It will argue for seeing
+the neck as one surface rather than a row of boxes, and point to where to go next: Barry
+Harris's own teaching, and the all-fourths tuning of @sec-all-fourths.
