@@ -1,10 +1,6 @@
 # The relative minor and the modes {#sec-modes}
 
-::: {.callout-note}
-## In progress
-
-This chapter is planned but not yet written. The paragraph below says what it will cover.
-:::
+*In progress: this chapter is planned but not yet written. The paragraph below says what it will cover.*
 
 A major scale and its relative minor use the same seven notes: C major and A minor both sit on
 F C G D A E B, so in fifths coordinates they are one window with two different roots. This

@@ -1,10 +1,6 @@
 # Same place, new key with eight notes {#sec-sixth-diminished-keys}
 
-::: {.callout-note}
-## In progress
-
-This chapter is planned but not yet written. The paragraph below says what it will cover.
-:::
+*In progress: this chapter is planned but not yet written. The paragraph below says what it will cover.*
 
 This chapter brings the method of the first part to the eight-note scale. It will define
 sixth-diminished shapes on the guitar by the note under the anchor, as @def-shapes does for the

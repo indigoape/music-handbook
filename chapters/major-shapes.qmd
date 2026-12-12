@@ -1,10 +1,6 @@
 # Major-scale shapes at one spot {#sec-major-shapes}
 
-::: {.callout-note}
-## In progress
-
-This chapter is planned but not yet written. The paragraph below says what it will cover.
-:::
+*In progress: this chapter is planned but not yet written. The paragraph below says what it will cover.*
 
 On the guitar the major scale is usually learned either as five shapes tied to the CAGED chord
 forms or as seven three-notes-per-string shapes. This chapter will take these shapes, name each

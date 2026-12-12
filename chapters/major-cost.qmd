@@ -1,10 +1,6 @@
 # What a key change costs, with seven notes {#sec-major-cost}
 
-::: {.callout-note}
-## In progress
-
-This chapter is planned but not yet written. The paragraph below says what it will cover.
-:::
+*In progress: this chapter is planned but not yet written. The paragraph below says what it will cover.*
 
 @sec-cost showed that moving a pentatonic scale by one fifth changes one note by one semitone,
 with the direction set by $5\times7\equiv-1 \pmod{12}$. This chapter will prove the seven-note

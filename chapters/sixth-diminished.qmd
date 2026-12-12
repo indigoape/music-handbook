@@ -1,10 +1,6 @@
 # The sixth-diminished scale {#sec-sixth-diminished}
 
-::: {.callout-note}
-## In progress
-
-This chapter is planned but not yet written. The paragraph below says what it will cover.
-:::
+*In progress: this chapter is planned but not yet written. The paragraph below says what it will cover.*
 
 Barry Harris taught the major sixth scale with an added flat sixth: C D E F G A♭ A B in C, the
 major scale with one extra note. Played in order, its notes alternate between the C6 chord

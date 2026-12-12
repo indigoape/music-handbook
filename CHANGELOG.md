@@ -6,6 +6,12 @@ follows [Keep a Changelog](https://keepachangelog.com/) and the package uses
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-12
+
+### Fixed
+- The PDF builds again on a TeX without `fontawesome5`: the "In progress" note in each stub
+  chapter is a plain italic paragraph instead of a Quarto callout.
+
 ## [1.1.0] - 2026-12-12
 
 ### Added
