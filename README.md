@@ -52,11 +52,13 @@ Pre-commit runs ruff and basic file checks: `pre-commit install` once.
 
 ## Publish
 
-There is no CI. Build and publish from your own machine:
+The book is published at <https://indigoape.dev/books/music-handbook/> by
+[indigoape/books](https://gh.ali360.cloudns.ch/indigoape/books), which pulls this repo's `main`, renders it
+and deploys it with the other Indigo Ape books (daily, or by running its "Publish books"
+workflow). This repo has no CI and no site of its own. To check a build locally:
 
 ```sh
 uv run quarto render
-uv run quarto publish gh-pages
 ```
 
 Releases are tagged `vX.Y.Z` with a `CHANGELOG.md` entry, and the PDF and EPUB from `_book/`

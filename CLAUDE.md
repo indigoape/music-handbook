@@ -15,8 +15,8 @@ Python: follow the modern-python and python-standards skills.
   `fretboard.tables`; never commit rendered images.
 - Cross-references use Quarto ids: `#prp-`, `#def-`, `#exr-`, `#fig-`, `#tbl-`, `#sec-`.
   Keep maths as LaTeX.
-- No GitHub Actions. Build and publish locally: `uv run quarto render`, then
-  `uv run quarto publish gh-pages`. Tag releases `vX.Y.Z` with a `CHANGELOG.md` entry and attach
+- No GitHub Actions and no site here. indigoape/books publishes `main` at
+  https://indigoape.dev/books/music-handbook/; never run `quarto publish` from this repo. Tag releases `vX.Y.Z` with a `CHANGELOG.md` entry and attach
   the PDF and EPUB.
 - Licences: book text CC BY 4.0 (`LICENSE-TEXT.md`), code MIT (`LICENSE`).
 - This repo is public. Keep the book general: no private names, courses or links.
