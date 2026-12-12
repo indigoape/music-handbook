@@ -117,3 +117,30 @@ def test_five_fifths_up_is_one_semitone_down():
     assert fifths.semitones_for_fifths(5) == 11
     assert fifths.semitones_for_fifths(-5) == 1
     assert fifths.phi(5) == 11
+
+
+def test_seven_sevens_is_one_and_five_sevens_is_minus_one():
+    # Chapters "What a key change costs" and its seven-note stub: 7 x 7 = 49 = +1 and
+    # 5 x 7 = 35 = -1 (mod 12).
+    assert (7 * 7) % 12 == 1
+    assert (5 * 7) % 12 == 12 - 1
+    assert fifths.phi(7) == 1
+    assert fifths.phi(5) == 11
+
+
+def test_diminished_seventh_is_a_square_on_the_circle_of_fifths():
+    # Chapter "The diminished seventh as a square" (stub): B D F Ab = {11, 2, 5, 8}, notes three
+    # semitones apart, map under phi to four classes three apart.
+    dim7 = frozenset({11, 2, 5, 8})
+    image = fifths.phi_set(dim7)
+    assert image == frozenset({5, 2, 11, 8})
+    low = min(image)
+    assert image == frozenset((low + 3 * n) % 12 for n in range(4))
+
+
+@given(pitch_classes)
+def test_every_diminished_seventh_is_a_square_on_the_circle_of_fifths(x):
+    # 7 x 3 = 21 = 9 = -3 (mod 12), so a square of minor thirds maps to a square.
+    dim7 = frozenset((x + 3 * n) % 12 for n in range(4))
+    image = fifths.phi_set(dim7)
+    assert image == frozenset((fifths.phi(x) + 3 * n) % 12 for n in range(4))

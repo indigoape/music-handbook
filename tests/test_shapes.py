@@ -336,3 +336,33 @@ def test_moving_between_shapes_at_a_spot_shares_five_minus_abs_k_notes(p, i, j):
     assert (kj - ki) % 12 == fifths.semitones_for_fifths(k)
     shared = pitch.minor_pentatonic(ki) & pitch.minor_pentatonic(kj)
     assert len(shared) == 5 - abs(k)
+
+
+# Chapter "Moving the anchor" (stub): the anchor, the box's lowest note on the low E string,
+# moves while the shape changes.
+def _key_at_fret(fret, shape):
+    anchor = tuning.note_at(tuning.tuning("standard"), 0, fret)
+    return shapes.key_for_anchor(anchor, shape)
+
+
+def test_a_minor_shape_1_at_fret_5_is_the_start_of_the_anchor_examples():
+    assert _key_at_fret(5, 1) == 9  # A minor
+    assert shapes.anchor_fret(9, 1) == 5
+
+
+def test_anchor_up_two_frets_shape_1_to_4_is_up_a_fifth():
+    # A minor shape 1, anchor fret 5 -> shape 4, anchor fret 7: E minor, k = +1.
+    new = _key_at_fret(7, 4)
+    assert new == 4  # E minor
+    assert shapes.anchor_fret(new, 4) == 7
+    k = fifths.fifths_moved(new - _key_at_fret(5, 1))
+    assert k == +1
+    assert shapes.change_label(k) == "P5 up"
+
+
+def test_anchor_down_two_frets_shape_1_to_2_is_up_a_fifth():
+    # A minor shape 1, anchor fret 5 -> shape 2, anchor fret 3: E minor, k = +1.
+    new = _key_at_fret(3, 2)
+    assert new == 4  # E minor
+    assert shapes.anchor_fret(new, 2) == 3
+    assert fifths.fifths_moved(new - _key_at_fret(5, 1)) == +1
