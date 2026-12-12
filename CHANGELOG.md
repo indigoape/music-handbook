@@ -4,6 +4,12 @@ All notable changes to the book and the `fretboard` package are recorded here. T
 follows [Keep a Changelog](https://keepachangelog.com/) and the package uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- The book is published at https://indigoape.dev/books/music-handbook/ by indigoape/books;
+  this repo's own site (`/music-handbook/`, from `gh-pages`) is retired.
+
 ## [1.0.0] - 2026-12-11
 
 ### Added
