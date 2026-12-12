@@ -9,5 +9,10 @@ fifths up is one semitone down*. We derive the key change for every pair of shap
 spot, the cost of each change, and why walking round the circle of fifths drifts your hand down
 exactly one fret per lap.
 
+That is the first part, on the five-note pentatonic scale. Two more parts are planned, and their
+chapters are marked "In progress": the seven-note major scale with its relative minor and modes,
+and Barry Harris's eight-note major and minor sixth-diminished scales, each worked through with
+the same arithmetic in $\mathbb{Z}_{12}$ and fifths coordinates.
+
 The figures and the tables of key changes are drawn at build time by the small `fretboard`
 Python package that comes with this book, and its tests check every fact the text states.

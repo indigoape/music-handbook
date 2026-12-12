@@ -4,7 +4,7 @@ project:
 
 book:
   title: "Same place, new key"
-  subtitle: "Pentatonic shapes, the circle of fifths, and the arithmetic of $\\mathbb{Z}_{12}$"
+  subtitle: "From pentatonic shapes to major, minor and sixth-diminished scales"
   author: "Indigo Ape"
   date: "2026-12-12"
   date-format: "D MMMM YYYY"
@@ -13,14 +13,30 @@ book:
   downloads: [pdf, epub]
   chapters:
     - index.qmd
-    - chapters/observation.qmd
-    - chapters/set-up.qmd
-    - chapters/fifths-coordinates.qmd
-    - chapters/cost.qmd
-    - chapters/five-shapes.qmd
-    - chapters/seam.qmd
-    - chapters/on-the-guitar.qmd
-    - chapters/exercises.qmd
+    - part: "Five notes: the pentatonic scale"
+      chapters:
+        - chapters/observation.qmd
+        - chapters/set-up.qmd
+        - chapters/fifths-coordinates.qmd
+        - chapters/cost.qmd
+        - chapters/five-shapes.qmd
+        - chapters/seam.qmd
+        - chapters/moving-anchor.qmd
+        - chapters/on-the-guitar.qmd
+        - chapters/exercises.qmd
+    - part: "Seven notes: the major scale and its modes"
+      chapters:
+        - chapters/major-window.qmd
+        - chapters/major-cost.qmd
+        - chapters/relative-minor-modes.qmd
+        - chapters/major-shapes.qmd
+    - part: "Eight notes: the sixth-diminished scales"
+      chapters:
+        - chapters/sixth-diminished.qmd
+        - chapters/diminished-square.qmd
+        - chapters/sixth-diminished-keys.qmd
+        - chapters/minor-sixth-diminished.qmd
+    - chapters/afterword.qmd
   appendices:
     - appendices/all-fourths.qmd
     - appendices/pitch-notation.qmd

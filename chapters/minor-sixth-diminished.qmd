@@ -1,0 +1,14 @@
+# The minor sixth-diminished scale {#sec-minor-sixth-diminished}
+
+::: {.callout-note}
+## In progress
+
+This chapter is planned but not yet written. The paragraph below says what it will cover.
+:::
+
+Barry Harris paired the minor sixth chord with the same diminished seventh chord: in C, Cm6
+(C E♭ G A) alternates with B D F A♭, giving the scale C D E♭ F G A♭ A B. It differs from the
+major sixth-diminished scale of @sec-sixth-diminished in one note, the third: E♭ in place of E.
+This chapter will write it in $\mathbb{Z}_{12}$ and in fifths coordinates, compare it with the
+major version and with the natural minor of @sec-modes, and play it at the same spots on the
+guitar. It closes the book's arc from five notes to eight.

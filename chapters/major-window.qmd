@@ -1,0 +1,14 @@
+# The major scale as a window of seven {#sec-major-window}
+
+::: {.callout-note}
+## In progress
+
+This chapter is planned but not yet written. The paragraph below says what it will cover.
+:::
+
+This chapter does for the major scale what @sec-fifths did for the minor pentatonic. It will
+write the major scale in $\mathbb{Z}_{12}$, as in @def-pitch-classes, and map it to fifths
+coordinates with $\varphi$ from @def-phi. The aim is the seven-note counterpart of @prp-window:
+every major scale as a block of neighbours on the circle of fifths, the pentatonic window with two
+more notes. Transposition is again translation, so the rest of this part can reuse the
+arithmetic of the first.

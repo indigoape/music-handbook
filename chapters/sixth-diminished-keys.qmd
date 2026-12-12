@@ -1,0 +1,14 @@
+# Same place, new key with eight notes {#sec-sixth-diminished-keys}
+
+::: {.callout-note}
+## In progress
+
+This chapter is planned but not yet written. The paragraph below says what it will cover.
+:::
+
+This chapter brings the method of the first part to the eight-note scale. It will define
+sixth-diminished shapes on the guitar by the note under the anchor, as @def-shapes does for the
+pentatonic, and work out the key change for each move between shapes, at one spot as in
+@prp-delta and with the anchor moved as in @sec-moving-anchor. It will count the shared and
+changed notes for each move with the arithmetic of @prp-cost, which now has to deal with eight
+notes rather than a window of five. It is the eight-note counterpart of @sec-five-shapes.

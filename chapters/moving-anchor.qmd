@@ -1,0 +1,15 @@
+# Moving the anchor {#sec-moving-anchor}
+
+::: {.callout-note}
+## In progress
+
+This chapter is planned but not yet written. The paragraph below says what it will cover.
+:::
+
+So far the anchor has stayed put, except for the one-fret slip at the seam in @sec-seam. This
+chapter lets it move: slide the anchor (the box's lowest note) up or down a few frets and change shape at the same time,
+and ask what key you are in. For example, A minor shape 1 has its anchor at fret 5; shape 4 with
+its anchor two frets higher, at fret 7, is E minor, up a fifth ($k=+1$), and shape 2 with its
+anchor two frets lower, at fret 3, is E minor as well. The chapter will extend @prp-delta from a
+fixed anchor to a moving one, write the result in fifths coordinates as a key change $k$, and
+tabulate it for every pair of shapes and small moves up and down the neck.
