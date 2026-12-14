@@ -1,12 +1,145 @@
 # Moving the anchor {#sec-moving-anchor}
 
-*In progress: this chapter is planned but not yet written. The paragraph below says what it will cover.*
+```{python}
+#| include: false
+from IPython.display import Markdown
 
-So far the anchor has stayed put, except for the one-fret slip at the seam in @sec-seam. This
-chapter lets it move: slide the anchor (the box's lowest note) up or down a few frets and change shape at the same time,
-and ask which set $P_n$ you are in. For example, A minor shape 1 (shape 1 of $P_0$) has its
-anchor at fret 5; shape 4 with its anchor two frets higher, at fret 7, is $P_7$ (E minor), up a
-fifth ($k=+1$), and shape 2 with its anchor two frets lower, at fret 3, is $P_7$ as well. The
-chapter will extend @prp-delta, $n = p - a_s$, from a fixed anchor to a moving one, write the
-result in fifths coordinates as a key change $k$, and tabulate it for every pair of shapes and
-small moves up and down the neck.
+from fretboard import figures, tables
+from fretboard.display import show
+```
+
+So far the anchor has stayed put. @prp-delta and @prp-five hold the anchor $p$ fixed and change
+the shape; the one-fret slip at the seam (@prp-seam) is a by-product of walking round the circle
+of fifths. On the guitar the hand moves all the time: you slide up two frets into another box, or
+drop back a position. This chapter lets the anchor move and the shape change at the same time,
+and asks which set $P_n$ you land in.
+
+Write $d$ for the distance the anchor moves along the low E string, in frets: $d>0$ is up the
+neck (higher notes), $d<0$ is down. One fret is one semitone, so the new anchor is the pitch class
+$p+d$.
+
+::: {#prp-move}
+## Moving the anchor
+
+Play shape $i$ of $P_n$, with its anchor at $p = n + a_i$. Move the anchor $d$ frets and play
+shape $j$ there. The new box is shape $j$ of $P_{n'}$ with
+$$
+n' = n + a_i - a_j + d \pmod{12},
+$$
+so the key rises by $\Delta_{i\to j}(d) = \Delta_{i\to j} + d$ semitones. In fifths coordinates
+the key moves by the $k$ in $\{-5,\dots,6\}$ with
+$$
+k \;\equiv\; c_i - c_j + 7d \;\equiv\; c_i - c_j - 5d \pmod{12},
+$$
+that is, $\varphi(n') = \varphi(n) + k$. In particular:
+
+(a) $d=0$ is @prp-delta, with $k = c_i - c_j$ as in @tbl-matrix;
+(b) only $d$ modulo 12 matters: a move of twelve frets gives the same key;
+(c) each fret up the neck adds seven fifths to $k$, which is the same as taking away five; each
+fret down takes away seven, or adds five;
+(d) for a fixed pair of shapes $i$, $j$, the twelve moves $d = 0, 1, \dots, 11$ reach each of the
+twelve keys exactly once;
+(e) $P_n$ and $P_{n'}$ share $\max(0,\, 5-|k|)$ notes.
+:::
+
+::: {.proof}
+The new anchor is the pitch class $p+d$. By @def-shapes, shape $j$ of $P_{n'}$ is anchored at
+$n' + a_j$, so
+$$
+n' + a_j \equiv p + d = n + a_i + d ,
+$$
+which gives $n'$, and $n' - n = (a_i - a_j) + d = \Delta_{i\to j} + d$. Now apply $\varphi$,
+which respects addition:
+$$
+\varphi(n') - \varphi(n) = \varphi(a_i) - \varphi(a_j) + 7d = c_i - c_j + 7d ,
+$$
+and $7 \equiv -5 \pmod{12}$. Part (a) is the case $d=0$. Part (b) holds because $n'$ depends on
+$d$ only modulo 12. Part (c): replacing $d$ by $d+1$ adds $7$ to $k$ modulo 12. Part (d): for
+fixed $i$ and $j$, $d \mapsto n + a_i - a_j + d$ is a translation of $\mathbb{Z}_{12}$, so
+$d = 0, \dots, 11$ give twelve different values of $n'$. Part (e): $k=0$ is the same set, and
+$1 \le |k| \le 5$ is @prp-cost (a). For $k=6$ the windows $\{7n, \dots, 7n+4\}$ and
+$\{7n+6, \dots, 7n+10\}$ of @prp-window are disjoint: between them they are eleven consecutive
+values, all different modulo 12.
+:::
+
+The tritone, $k=6$, is its own negative ($6 \equiv -6$), so it has no direction; this book writes
+it as $+6$.
+
+## Two frets either way {.unnumbered}
+
+Start from A minor shape 1, which is shape 1 of $P_0$, anchored on A at fret 5 ($n=0$, $i=1$,
+$p=9$). Recall $a = (-3, 0, 2, 4, 7)$ and $c = (3, 0, 2, 4, 1)$.
+
+- **Shape 4, two frets up** ($j=4$, $d=+2$):
+  $n' = 0 + (-3) - 4 + 2 = -5 \equiv 7$. The box is shape 4 of $P_7$, E minor, anchored on B at
+  fret 7. In fifths, $k \equiv 3 - 4 + 14 = 13 \equiv +1$: up a fifth, so one note changes
+  (C becomes B) and four stay.
+- **Shape 2, two frets down** ($j=2$, $d=-2$):
+  $n' = 0 + (-3) - 0 - 2 = -5 \equiv 7$, so $P_7$ again, now shape 2 anchored on G at fret 3.
+  In fifths, $k \equiv 3 - 0 - 14 = -11 \equiv +1$.
+- **Shape 3, in place** ($d=0$) is $P_7$ too, by @prp-five.
+
+So E minor sits round the A minor box three ways: shape 2 two frets down, shape 3 in place and
+shape 4 two frets up (@fig-moved). They are three neighbouring shapes of $P_7$ along the neck, as
+they must be; what @prp-move adds is where they are relative to the box under your hand.
+
+The shape matters as much as the distance. Shape 4 two frets *down*, at fret 3, is
+$n' = 0 - 3 - 4 - 2 = -9 \equiv 3$: $P_3$, C minor, with $k \equiv 3 - 4 - 14 = -15 \equiv -3$, so
+three notes change. And going back undoes the move: from shape 4 of $P_7$ at fret 7, shape 1 two
+frets down is $n' = 7 + 4 - (-3) - 2 = 12 \equiv 0$, A minor again, with $k = -1$.
+
+```{python}
+#| label: fig-moved
+#| fig-cap: "From shape 1 of $P_0$ (A minor, anchored on A at fret 5), move the anchor two frets down and play shape 2, or two frets up and play shape 4. Both boxes are $P_7$ (E minor), a fifth up, $k=+1$. Orange: the minor home note. Blue: B, the one note of $P_7$ that is not in $P_0$."
+show(figures.moved_anchor())
+```
+
+## What one fret is worth {.unnumbered}
+
+Part (c) is the identity of @sec-cost again, read the other way round. A fret is a semitone, and
+a semitone up is five fifths down: $7 \equiv -5 \pmod{12}$. So sliding the *same* shape one fret
+up is $k=-5$, and every note changes: A minor shape 1 moved to fret 6 is shape 1 of $P_1$,
+B♭ minor, which shares no notes with $P_0$. Moving the hand is expensive in fifths, while
+changing shape at a fixed spot is cheap ($|k| \le 4$, by @prp-five). The economical moves combine
+the two, so that the $7d$ from the hand almost cancels the $c_i - c_j$ from the change of shape.
+
+The seam is one of them. Going from shape 2 to shape 4 with the anchor one fret down gives
+$k \equiv 0 - 4 - 7 = -11 \equiv +1$: up a fifth, which is the slip of @prp-seam seen as a single
+move. Part (d) says there is always such a move: for any two shapes, exactly one $d$ between 0
+and 11 lands on any key you choose.
+
+## Small moves {.unnumbered}
+
+@tbl-matrix is the table for $d=0$. The four tables below are for the anchor one or two frets up
+or down. Row $i$, column $j$ gives $k$ for moving from shape $i$ to shape $j$, with the interval
+beside it as in @tbl-matrix; TT is the tritone, $k=+6$. Each table is @tbl-matrix with $7d$ added
+to every entry modulo 12, so the diagonal (the same shape, slid $d$ frets) is $-5$, $+2$, $+5$ and
+$-2$: a semitone up, a whole step up, a semitone down and a whole step down.
+
+```{python}
+#| label: tbl-move-up-1
+#| tbl-cap: "Key change in fifths, $k \\equiv c_i - c_j + 7d$, from shape $i$ to shape $j$ with the anchor one fret up ($d=+1$). Shape 4 $\\to$ 2 is $-1$, down a fifth: the seam walked backwards."
+Markdown(tables.moving_anchor_table(1))
+```
+
+```{python}
+#| label: tbl-move-up-2
+#| tbl-cap: "Key change in fifths with the anchor two frets up ($d=+2$). Check: shape 1 $\\to$ 4 is $+1$, from $P_0$ (A minor) up a fifth to $P_7$ (E minor), as in the first example above."
+Markdown(tables.moving_anchor_table(2))
+```
+
+```{python}
+#| label: tbl-move-down-1
+#| tbl-cap: "Key change in fifths with the anchor one fret down ($d=-1$). Shape 2 $\\to$ 4 is $+1$, up a fifth: the seam."
+Markdown(tables.moving_anchor_table(-1))
+```
+
+```{python}
+#| label: tbl-move-down-2
+#| tbl-cap: "Key change in fifths with the anchor two frets down ($d=-2$). Check: shape 1 $\\to$ 2 is $+1$, from $P_0$ (A minor) up a fifth to $P_7$ (E minor), as in the second example above."
+Markdown(tables.moving_anchor_table(-2))
+```
+
+The same cell of @tbl-matrix and the four tables gives the five ways from shape $i$ to shape $j$
+with the anchor at most two frets away. @exr-move-key, @exr-one-fret and @exr-up-a-fifth in
+@sec-exercises practise the formula.
