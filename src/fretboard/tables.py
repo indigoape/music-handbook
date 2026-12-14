@@ -21,21 +21,37 @@ def _signed(k: int) -> str:
     return f"${k:+d}$"
 
 
-def key_change_matrix() -> str:
-    """The 5x5 table of key changes in fifths, ``k = c_i - c_j``, with the interval beside each."""
+def _change_cell(k: int) -> str:
+    """One cell of a key-change table: a dot for no change, else ``k`` and its interval."""
+    if k == 0:
+        return "$\\cdot$"
+    if k == 6:
+        return f"{_signed(k)} TT"
+    name, direction = shapes.change_label(k).split()
+    return f"{_signed(k)} {name}{_ARROWS[direction]}"
+
+
+def _fifths_matrix(table: tuple[tuple[int, ...], ...]) -> str:
     head = "| from \\\\ to | " + " | ".join(str(j) for j in shapes.SHAPES) + " |"
     rule = "|:-:|" + ":-:|" * len(shapes.SHAPES)
     rows = [head, rule]
-    for i, row in zip(shapes.SHAPES, shapes.key_change_table(), strict=True):
-        cells = []
-        for k in row:
-            if k == 0:
-                cells.append("$\\cdot$")
-            else:
-                name, direction = shapes.change_label(k).split()
-                cells.append(f"{_signed(k)} {name}{_ARROWS[direction]}")
-        rows.append(f"| **{i}** | " + " | ".join(cells) + " |")
+    for i, row in zip(shapes.SHAPES, table, strict=True):
+        rows.append(f"| **{i}** | " + " | ".join(_change_cell(k) for k in row) + " |")
     return "\n".join(rows)
+
+
+def key_change_matrix() -> str:
+    """The 5x5 table of key changes in fifths, ``k = c_i - c_j``, with the interval beside each."""
+    return _fifths_matrix(shapes.key_change_table())
+
+
+def moving_anchor_table(d: int) -> str:
+    """The 5x5 table of key changes in fifths when the anchor moves ``d`` frets (up for d > 0).
+
+    ``k = c_i - c_j + 7d`` (mod 12) in -5..6, laid out as ``key_change_matrix()``, which it
+    equals at ``d = 0``. The tritone, ``k = +6``, is written ``$+6$ TT``.
+    """
+    return _fifths_matrix(shapes.move_key_change_table(d))
 
 
 def circle_walk(n: int = 0, shape: int = 1, steps: int = 6) -> str:

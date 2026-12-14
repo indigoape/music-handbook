@@ -5,9 +5,9 @@ almost the same place; only three dots move, each by one fret. This book explain
 pitches as integers mod 12 and changing coordinates with the map $x \mapsto 7x$ turns every
 pentatonic scale into five *consecutive* integers. Transposition becomes translation, and the
 whole phenomenon follows from one identity: $5 \times 7 = 35 \equiv -1 \pmod{12}$, i.e. *five
-fifths up is one semitone down*. We derive the key change for every pair of shapes played at one
-spot, the cost of each change, and why walking round the circle of fifths drifts your hand down
-exactly one fret per lap.
+fifths up is one semitone down*. We derive the key change for every pair of shapes, played at one
+spot or with the anchor moved along the neck, the cost of each change, and why walking round the
+circle of fifths drifts your hand down exactly one fret per lap.
 
 That is the first part, on the five-note pentatonic scale. Two more parts are planned, and their
 chapters are marked "In progress": the seven-note major scale with its relative minor and modes,

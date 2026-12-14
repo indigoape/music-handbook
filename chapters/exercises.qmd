@@ -19,6 +19,24 @@ Repeat @prp-cost for the seven-note major scale. How many notes change for a mov
 and in which direction?
 :::
 
+::: {#exr-move-key}
+You are playing D minor shape 5 (shape 5 of $P_5$), anchored on C at fret 8. Move the anchor three
+frets down and play shape 1. Which set and minor key are you in, how many fifths has the key
+moved, and which note changes?
+:::
+
+::: {#exr-one-fret}
+Sliding the same shape one fret changes every note (@prp-move). Which moves from shape $i$ to
+shape $j$ with the anchor one fret up or down ($d=\pm1$) change only one note? Where have you met
+one of them before?
+:::
+
+::: {#exr-up-a-fifth}
+Show that the move from shape $i$ to shape $j$ that goes up a fifth ($k=+1$) has
+$d \equiv 7(c_j - c_i + 1) \pmod{12}$. Starting from A minor shape 1 at fret 5, find the fret
+(1 to 12) where each shape $j$ of $P_7$ (E minor) is anchored.
+:::
+
 ## Answers {.unnumbered}
 
 **@exr-five-x.** $5\cdot5=25\equiv1$, so it is its own inverse. It maps pitches a fourth apart to
@@ -33,6 +51,21 @@ $P_0$, $P_7$ (C, G, D, A, E minor), i.e. shapes 4, 1, 3, 5, 2 again.
 **@exr-major.** A diatonic scale is seven consecutive values in fifths coordinates. For
 $|k|\le 5$, $|k|$ notes change, each by one semitone, *up* for $k>0$, because
 $7\times7=49\equiv+1$.
+
+**@exr-move-key.** $n' = 5 + a_5 - a_1 - 3 = 5 + 7 + 3 - 3 = 12 \equiv 0$: $P_0$, A minor,
+shape 1 at fret 5. $k \equiv c_5 - c_1 + 7(-3) = 1 - 3 - 21 = -23 \equiv +1$, up a fifth: four
+notes are shared and F drops a semitone to E.
+
+**@exr-one-fret.** We need $|k| \le 1$ with $k \equiv c_i - c_j \pm 7$. Since
+$|c_i - c_j| \le 4$, $k=0$ is impossible and $|k|=1$ needs $c_i - c_j = \pm 4$. So there are two:
+shape 2 $\to$ 4 one fret down ($k=+1$, up a fifth), which is the seam of @prp-seam, and shape
+4 $\to$ 2 one fret up ($k=-1$), its reverse.
+
+**@exr-up-a-fifth.** $c_i - c_j + 7d \equiv 1$ gives $7d \equiv 1 + c_j - c_i$; multiply by 7,
+using $7 \times 7 = 49 \equiv 1$. From shape 1 ($c_1 = 3$): $j=2$, $d \equiv -14 \equiv -2$,
+fret 3; $j=3$, $d=0$, fret 5; $j=4$, $d \equiv 14 \equiv 2$, fret 7; $j=5$,
+$d \equiv -7 \equiv 5$, fret 10; $j=1$, $d \equiv 7$, fret 12. Up the neck these are shapes 2,
+3, 4, 5, 1 of E minor.
 
 ## Further reading {.unnumbered}
 

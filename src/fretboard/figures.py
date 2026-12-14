@@ -391,6 +391,53 @@ def staircase(anchor: int = 9) -> str:
     return "".join(p)
 
 
+def moved_anchor(
+    n: int = 0, shape: int = 1, moves: Sequence[tuple[int, int]] = ((2, -2), (4, 2))
+) -> str:
+    """Shape ``shape`` of P_n, then each ``(to_shape, d)``: that shape with the anchor d frets away.
+
+    The new set is ``shapes.p_key_after_move``. Orange marks each set's minor home note; blue
+    marks the notes that are not in P_n.
+    """
+    start = shapes.p_shape_positions(n, shape, STANDARD)
+    fret0 = start[0][1]
+    boxes = [(n, shape, 0, start)]
+    for to_shape, d in moves:
+        m = shapes.p_key_after_move(n, shape, to_shape, d)
+        pos = shapes.p_shape_positions(m, to_shape, STANDARD)
+        shift = fret0 + d - pos[0][1]  # a multiple of 12: put the anchor exactly d frets away
+        boxes.append((m, to_shape, d, [(s, f + shift) for s, f in pos]))
+    frets = [f for *_, pos in boxes for _, f in pos]
+    lo, hi = max(min(frets) - 1, 1), max(frets) + 1
+    scale = pitch.pentatonic(n)
+    panels = []
+    for i, (m, s_, d, pos) in enumerate(boxes):
+        home = pitch.relative_minor(m)
+        notes = [
+            (
+                s,
+                f,
+                "root"
+                if note_at(STANDARD, s, f) == home
+                else "note"
+                if note_at(STANDARD, s, f) in scale
+                else "shared",
+            )
+            for s, f in pos
+        ]
+        move = "start" if i == 0 else f"d = {d:+d}".replace("-", "\N{MINUS SIGN}")
+        board = fretboard(
+            notes,
+            lo,
+            hi,
+            label=f"{set_name(m)}, {NAMES[home]} minor, shape {s_}, anchor fret {pos[0][1]}",
+            fret_numbers=i == len(boxes) - 1,
+        )
+        caption = f"{set_name(m)}, shape {s_}\n{NAMES[home]} minor\nfret {pos[0][1]}, {move}"
+        panels.append((board, caption))
+    return grid(panels, label_left=True)
+
+
 # --- Appendix A: all-fourths tuning --------------------------------------------------------------
 
 
