@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import itertools
 
-from .fifths import phi
+from .fifths import fifths_moved, phi
 from .pitch import relative_major, relative_minor
 from .tuning import Tuning, open_offsets
 
@@ -108,6 +108,40 @@ def key_change_fifths(i: int, j: int) -> int:
 def key_change_table() -> tuple[tuple[int, ...], ...]:
     """5x5 table of fifths, ``table[i - 1][j - 1] == key_change_fifths(i, j)``; diagonal 0."""
     return tuple(tuple(key_change_fifths(i, j) for j in SHAPES) for i in SHAPES)
+
+
+def p_key_after_move(n: int, from_shape: int, to_shape: int, d: int) -> int:
+    """Major root of the set whose ``to_shape`` is anchored ``d`` frets from ``from_shape`` of P_n.
+
+    Proposition "moving the anchor": the new anchor ``p_anchor_pitch(n, from_shape) + d`` must
+    be ``n' + a_to``, so ``n' = n + a_from - a_to + d`` (mod 12). ``d > 0`` is up the neck.
+    """
+    return p_key_for_anchor(p_anchor_pitch(n, from_shape) + d, to_shape)
+
+
+def move_key_change(i: int, j: int, d: int) -> int:
+    """Semitones the key rises going from shape ``i`` to shape ``j`` ``d`` frets away, 0..11.
+
+    ``a_i - a_j + d``; at ``d = 0`` this is ``key_change(i, j)``.
+    """
+    return (key_change(i, j) + d) % 12
+
+
+def move_key_change_fifths(i: int, j: int, d: int) -> int:
+    """Fifths moved going from shape ``i`` to shape ``j`` ``d`` frets away, in -5..6.
+
+    ``c_i - c_j + 7d`` (mod 12); each fret up adds 7 fifths, that is takes away 5. The tritone
+    is reported as +6, as ``fifths.fifths_moved`` does.
+    """
+    return fifths_moved(move_key_change(i, j, d))
+
+
+def move_key_change_table(d: int) -> tuple[tuple[int, ...], ...]:
+    """5x5 table, ``table[i - 1][j - 1] == move_key_change_fifths(i, j, d)``.
+
+    At ``d = 0`` it is ``key_change_table()``.
+    """
+    return tuple(tuple(move_key_change_fifths(i, j, d) for j in SHAPES) for i in SHAPES)
 
 
 def change_label(k: int) -> str:

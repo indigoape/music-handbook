@@ -6,6 +6,31 @@ follows [Keep a Changelog](https://keepachangelog.com/) and the package uses
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-14
+
+### Added
+- Chapter "Moving the anchor" written in full, replacing its "In progress" note. Proposition
+  "Moving the anchor" (`prp-move`) extends `prp-delta`: play shape $i$ of $P_n$, move the anchor
+  $d$ frets and play shape $j$, and you are in $P_{n'}$ with $n' = n + a_i - a_j + d$; in fifths
+  the key moves by $k \equiv c_i - c_j + 7d \equiv c_i - c_j - 5d \pmod{12}$, taken in
+  $-5..6$. With its proof and consequences: $d = 0$ is `prp-delta`, only $d \bmod 12$ matters,
+  each fret is $-5$ fifths, the twelve moves reach each key once, and the sets share
+  $\max(0, 5 - |k|)$ notes.
+- Worked examples (A minor shape 1 at fret 5 to shape 4 at fret 7 or shape 2 at fret 3, both
+  $P_7$, E minor), a figure of the moved boxes, key-change tables for the anchor one and two
+  frets up and down, and the seam seen as a single move ($2 \to 4$, one fret down).
+- Three exercises with answers: `exr-move-key`, `exr-one-fret`, `exr-up-a-fifth`.
+- `fretboard`: `shapes.p_key_after_move`, `move_key_change`, `move_key_change_fifths`,
+  `move_key_change_table`; `tables.moving_anchor_table` (the tritone, $k = +6$, is written
+  "TT"); `figures.moved_anchor`. Tests in `tests/test_moving_anchor.py`, naming the
+  proposition, now pass.
+
+### Changed
+- The preface mentions the key change with the anchor moved along the neck.
+- `tables.key_change_matrix` and `moving_anchor_table` share one layout helper; the output of
+  `key_change_matrix` is unchanged.
+- Book date is 14 December 2026, as for 1.2.0.
+
 ## [1.2.0] - 2026-12-14
 
 ### Changed
