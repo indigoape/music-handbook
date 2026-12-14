@@ -13,8 +13,8 @@ That is the first part, on the five-note pentatonic scale. The second part does 
 seven-note major scale, its relative minor and its modes. There the identity is
 $7 \times 7 = 49 \equiv +1$: a fifth up raises one note a semitone, the seven modes on one note
 run from Lydian to Locrian one lowered note at a time, and the hand climbs one fret per lap
-instead of dropping. A third part, on Barry Harris's eight-note major and minor
-sixth-diminished scales, is planned, and its chapters are marked "In progress".
+instead of dropping. The third part takes the same arithmetic to Barry Harris's eight-note
+major and minor sixth-diminished scales.
 
 The figures and the tables of key changes are drawn at build time by the small `fretboard`
 Python package that comes with this book, and its tests check every fact the text states.

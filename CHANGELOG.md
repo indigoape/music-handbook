@@ -6,6 +6,36 @@ follows [Keep a Changelog](https://keepachangelog.com/) and the package uses
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-14
+
+### Added
+- Part 2, "Seven notes: the major scale and its modes", written in full: "The major scale as a
+  window of seven", "What a key change costs, with seven notes", "The relative minor and the
+  modes" and "Major-scale shapes at one spot", replacing their "In progress" notes.
+- Definitions and propositions: `def-major`, `prp-major-window` ($\varphi(M_n)$ is the run
+  $7n-1, \dots, 7n+5$); `prp-major-cost` (shared $7 - |k|$ for $|k| \le 5$, changed notes move
+  one semitone *up* for $k > 0$ since $7 \times 7 \equiv +1$; the tritone shares 2 notes with
+  minimum motion 6); `prp-signatures`; `def-modes`, `prp-modes` (the modes read the window from
+  Lydian to Locrian), `prp-modes-on`, `prp-pentatonic-in-major`; `def-major-shapes` (three
+  notes per string, numbered by the degree under the anchor, and why not CAGED),
+  `prp-major-width`, `prp-seven` (shapes 7, 3, 6, 2, 5, 1, 4 at one spot, the ends a tritone
+  apart), `prp-major-seam` (up a fifth and up three shapes; a lap raises the key a semitone and
+  the hand a fret). Exercises `exr-major-anchor-g`, `exr-name-mode`, `exr-tritone-shapes`,
+  `exr-seam-down`.
+- `fretboard`: `pitch.MODE_NAMES`, `mode_intervals`, `mode_home`, `mode_major_root`,
+  `mode_scale`, `mode_name`, `signature_notes`; `fifths.run_start`; `cost.note_changes_m`;
+  `shapes.M_SHAPES`, `M_FIFTHS_ORDER`, `m_c`, `m_anchor_*`, `m_shape_positions`,
+  `m_key_change_fifths`; `walk.m_walk`; `figures.spell`, `key_name`, `key_fifths`,
+  `major_circle`, `major_move`, `major_box`, `major_chain`; `tables.major_cost`,
+  `key_signatures`, `modes_of`, `modes_on`, `major_spot`, `major_key_change_matrix`,
+  `major_circle_walk`. Tests in `tests/test_major_scale.py`, `tests/test_major_shapes.py` and
+  `tests/test_major_tables.py`.
+
+### Changed
+- The preface describes parts 2 and 3 as written.
+- `figures.set_name` takes the letter of the set (`P` or `M`); the circle of fifths is drawn
+  by one helper for both scales, with `figures.circle()` unchanged.
+
 ## [1.4.0] - 2026-12-14
 
 ### Added
