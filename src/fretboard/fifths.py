@@ -27,3 +27,22 @@ def fifths_moved(t: int) -> int:
 def semitones_for_fifths(k: int) -> int:
     """Semitones in 0..11 that a move of ``k`` fifths amounts to: ``7k mod 12``."""
     return (7 * k) % 12
+
+
+def longest_run(notes: Iterable[int]) -> int:
+    """Length of the longest block of neighbouring coordinates (cyclic, mod 12) in ``phi_set``.
+
+    A scale is a run of neighbours on the circle of fifths iff ``longest_run(scale) == len(scale)``.
+    """
+    coords = phi_set(notes)
+    if len(coords) == 12:
+        return 12
+    best = 0
+    for start in coords:
+        if (start - 1) % 12 in coords:
+            continue
+        length = 0
+        while (start + length) % 12 in coords:
+            length += 1
+        best = max(best, length)
+    return best

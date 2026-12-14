@@ -74,8 +74,6 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-pytestmark = pytest.mark.xfail(strict=True, reason="awaiting implementation")
-
 pitch_classes = st.integers(0, 11)
 semitones = st.integers(0, 11)
 fifths_moves = st.integers(-6, 6)
