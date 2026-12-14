@@ -12,9 +12,10 @@ from fretboard import tables
 at one spot form a *line* in fifths, $4,1,3,5,2$, not a loop; $2\to4$ jumps from one end back to
 the other.
 
-So what happens if you keep going up in fifths past F♯ minor? C♯ minor does not contain A, so it
-cannot be played at this spot. Its shape 4 (the next "up two") is anchored one fret lower, on G♯
-at fret 4. Walking the full circle:
+So what happens if you keep going up in fifths past $P_9$ (F♯ minor)? The next set, $P_4$
+(C♯ minor), does not contain A, so it cannot be played at this spot. Its shape 4 (the next "up
+two") is anchored one fret lower, on G♯ at fret 4. Walking the full circle from shape 1 of $P_0$,
+each set $P_n$ named with its minor key:
 
 ```{python}
 Markdown(tables.circle_walk())

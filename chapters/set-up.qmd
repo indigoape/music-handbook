@@ -9,45 +9,77 @@ Transposing up $t$ semitones is $x\mapsto x+t \pmod{12}$. A fifth is $t=7$, a fo
 
 If these numbers are not yet automatic, @sec-ipn (Integer pitch notation: a primer) drills them.
 
-::: {#def-minor-pentatonic}
-## Minor pentatonic
+::: {#def-pentatonic}
+## Pentatonic sets
 
-The minor pentatonic scale on root $r$ is
+The pentatonic set with major root $n$ is
 $$
-P(r) = r + D, \qquad D = \{0,3,5,7,10\}.
+P_n = n + \{0,2,4,7,9\}.
 $$
-Write $D_1,\dots,D_5 = 0,3,5,7,10$ for its degrees in order. Example: $P(9)=\{9,0,2,4,7\}$ = A,
-C, D, E, G.
+Example: $P_0=\{0,2,4,7,9\}$ = C, D, E, G, A. There are twelve of them, one for each $n$.
 :::
 
-::: {#def-shapes}
-## Shapes and the anchor
+The same five notes make a major and a minor pentatonic scale; only the home note differs.
 
-Shape $s$ of key $r$ is the two-notes-per-string box whose lowest note, on the low E string, is
-degree $D_s$ of the scale. That lowest note is the *anchor*, with pitch
-$$
-p = r + D_s .
-$$
-"Playing at the same spot" means keeping the anchor fixed. In @fig-overlay the anchor is A
-($p=9$, fret 5).
-:::
+::: {#prp-relative}
+## Minor is the same set from another home note
 
-## The key change at a fixed spot {#sec-key-change}
-
-::: {#prp-delta}
-At a fixed anchor $p$, shape $s$ belongs to the key $r = p - D_s$. Moving from shape $i$ to shape
-$j$ at the same spot changes the key by
+The minor pentatonic on $m$ (root, minor third, fourth, fifth, minor seventh) is $P_{m+3}$:
 $$
-\Delta_{i\to j} \;=\; D_i - D_j \pmod{12}.
+m+\{0,3,5,7,10\} \;=\; P_{m+3}.
 $$
 :::
 
 ::: {.proof}
-Immediate from $p = r + D_s$ with $p$ held fixed.
+$m+\{0,3,5,7,10\} = (m+3)+\{-3,0,2,4,7\}$, and $\{-3,0,2,4,7\} \equiv \{0,2,4,7,9\}
+\pmod{12}$ since $-3\equiv9$.
+:::
+
+So A minor pentatonic is $P_0$ (the notes of C major pentatonic), D minor pentatonic is $P_5$
+(F major) and E minor pentatonic is $P_7$ (G major). This book names a scale by its set $P_n$
+and says which note is home separately, in words or as a number, only when it matters: A minor
+pentatonic is "$P_0$ heard from 9", C major pentatonic is "$P_0$ heard from 0". On the guitar we
+still say "A minor shape 1": the set is $P_0$ and the home note is A.
+
+Why name the set by its major root? Because, as @prp-window will show, the major root is where
+the set starts on the circle of fifths. It is also how pitch-class set theory works: name the set,
+and mention the mode only when it matters.
+
+::: {#def-shapes}
+## Shapes and the anchor
+
+Write $(a_1,a_2,a_3,a_4,a_5) = (-3,0,2,4,7)$. Shape $s$ of $P_n$ is the two-notes-per-string box
+whose lowest note, on the low E string, is
+$$
+p = n + a_s .
+$$
+That lowest note is the *anchor*. Shape 1 starts on the minor home note $n-3$, shape 2 on the
+major root $n$, and the shapes climb the scale from there. "Playing at the same spot" means
+keeping the anchor fixed. In @fig-overlay the anchor is A ($p=9$, fret 5): shape 1 of $P_0$.
+:::
+
+Shape numbers belong to the set, not to the mode. Shape 1 of $P_0$ is the box at frets 5–8
+whether you hear it as A minor or as C major pentatonic. Many books number the minor pentatonic
+shapes this way, from the minor root. Some books number the major pentatonic shapes from the
+major root instead, so their C major shape 1 is our shape 2, anchored on C at fret 8. Here there
+is one numbering for both.
+
+## The key change at a fixed spot {#sec-key-change}
+
+::: {#prp-delta}
+At a fixed anchor $p$, shape $s$ belongs to the set $P_n$ with $n = p - a_s$. Moving from shape
+$i$ to shape $j$ at the same spot changes the key by
+$$
+\Delta_{i\to j} \;=\; a_i - a_j \pmod{12}.
+$$
+:::
+
+::: {.proof}
+Immediate from $p = n + a_s$ with $p$ held fixed.
 :::
 
 Note that $\Delta$ depends on *both* $i$ and $j$, not just on how many shapes you move. For
-example $\Delta_{1\to3} = 0-5 \equiv 7$ (up a fifth), but $\Delta_{2\to4} = 3-7 \equiv 8$ (up a
-minor sixth). It is tempting to say that the change depends only on the number of shapes moved;
+example $\Delta_{1\to3} = -3-2 \equiv 7$ (up a fifth), but $\Delta_{2\to4} = 0-4 \equiv 8$ (up
+a minor sixth). It is tempting to say that the change depends only on the number of shapes moved;
 that is wrong, and the rest of this book replaces it. The pattern only becomes clean in the right
 coordinates.

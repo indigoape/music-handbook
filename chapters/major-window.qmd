@@ -2,9 +2,11 @@
 
 *In progress: this chapter is planned but not yet written. The paragraph below says what it will cover.*
 
-This chapter does for the major scale what @sec-fifths did for the minor pentatonic. It will
-write the major scale in $\mathbb{Z}_{12}$, as in @def-pitch-classes, and map it to fifths
-coordinates with $\varphi$ from @def-phi. The aim is the seven-note counterpart of @prp-window:
-every major scale as a block of neighbours on the circle of fifths, the pentatonic window with two
-more notes. Transposition is again translation, so the rest of this part can reuse the
-arithmetic of the first.
+This chapter does for the major scale what @sec-fifths did for the pentatonic sets $P_n$. It
+will write the major scale on $n$ in $\mathbb{Z}_{12}$, as in @def-pitch-classes, and map it to
+fifths coordinates with $\varphi$ from @def-phi. The aim is the seven-note counterpart of
+@prp-window: every major scale as a block of neighbours on the circle of fifths,
+$\{7n-1,\dots,7n+5\}$, the window of $P_n$ with one more fifth at each end (F and B for C major).
+As with $P_n$, the scale is named by its major root and the mode is stated separately.
+Transposition is again translation, so the rest of this part can reuse the arithmetic of the
+first.

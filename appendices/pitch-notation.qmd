@@ -32,7 +32,8 @@ Every black key is a white key $\pm1$.
 
 - **G $=7$**: G is a fifth above C, and a fifth is 7 semitones.
 - **E $=4$**: E is a major third above C, 4 semitones.
-- **A $=9$**: A is a minor third below C, so $12-3=9$. A minor is C major's relative minor.
+- **A $=9$**: A is a minor third below C, so $12-3=9$. A minor is C major's relative minor, so
+  A minor pentatonic and C major pentatonic are one set, $P_0$.
 - **B $=11$**: one below C $=12$. **F $=5$**: one above E, and a fourth above C.
 - **The open strings**: standard tuning E A D G B E is
   $$
@@ -75,11 +76,11 @@ Each fret is one semitone. So:
 ::: {#prp-fret}
 ## Fret arithmetic
 
-On a string whose open note is $o$, fret $n$ sounds
+On a string whose open note is $o$, fret $f$ sounds
 $$
-o + n \pmod{12}.
+o + f \pmod{12}.
 $$
-Fret $n+12$ sounds the same note as fret $n$, an octave up. To find note $x$ on that string, play
+Fret $f+12$ sounds the same note as fret $f$, an octave up. To find note $x$ on that string, play
 fret $x - o \pmod{12}$, or that plus 12.
 :::
 
@@ -98,20 +99,23 @@ lower than in standard.
 
 ## Back to the scales {.unnumbered}
 
-The minor pentatonic on root $r$ is $P(r)=r+D$ with $D=\{0,3,5,7,10\}$: root, minor third,
-fourth, fifth, minor seventh. Add $r$ to each and reduce.
+The pentatonic set with major root $n$ is $P_n=n+\{0,2,4,7,9\}$ (@def-pentatonic): root, whole
+step, major third, fifth, major sixth. Add $n$ to each and reduce. The minor pentatonic on $m$ is
+the same set heard from $m$: it is $P_{m+3}$ (@prp-relative). So to name the set of a minor
+pentatonic, add 3 to its root.
 
-**Worked example.** A minor is $r=9$:
+**Worked example.** A minor is $m=9$, so the set is $P_{12}=P_0$:
 $$
-P(9) = \{9,\,12,\,14,\,16,\,19\} \equiv \{9,\,0,\,2,\,4,\,7\} = \text{A C D E G}.
+P_0 = \{0,\,2,\,4,\,7,\,9\} = \text{C D E G A},
 $$
-E minor is $r=4$:
+the notes A C D E G heard from A. E minor is $m=4$, so the set is $P_7$:
 $$
-P(4) = \{4,\,7,\,9,\,11,\,14\} \equiv \{4,\,7,\,9,\,11,\,2\} = \text{E G A B D}.
+P_7 = \{7,\,9,\,11,\,14,\,16\} \equiv \{7,\,9,\,11,\,2,\,4\} = \text{G A B D E}.
 $$
-They share $\{2,4,7,9\}$, D E G A. A minor has 0 (C); E minor has 11 (B) instead. That is the
-one-note change of the opening section, $0\to11$, one semitone down. And $4 - 9 \equiv 7$: E
-minor is a fifth above A minor, $k=+1$.
+They share $\{2,4,7,9\}$, D E G A. $P_0$ has 0 (C); $P_7$ has 11 (B) instead. That is the
+one-note change of the opening section, $0\to11$, one semitone down. And $7 - 0 = 7$: $P_7$ is a
+fifth above $P_0$, $k=+1$. The minor keys are a fifth apart too, $4-9\equiv7$; adding 3 to both
+roots does not change the difference.
 
 ## Drills {.unnumbered}
 
@@ -163,10 +167,18 @@ low E string; F♯ on the A string.
 frets in standard tuning (B string) and in all-fourths (C string).
 :::
 
+::: {#exr-name-set}
+## Name the set
+
+Give $n$ for each scale, so that the scale is $P_n$: E minor pentatonic, G major pentatonic,
+F♯ minor pentatonic, C minor pentatonic, B♭ major pentatonic, D minor pentatonic. Which two are
+the same set? Then the other way round: which minor pentatonic is $P_2$, and which is $P_{10}$?
+:::
+
 ::: {#exr-scales}
 ## Scales
 
-Write $P(2)$, D minor pentatonic, as numbers and names. Compare it with $P(9)$: which note
+D minor pentatonic is $P_5$. Write it as numbers and names. Compare it with $P_0$: which note
 changes, and by how much?
 :::
 
@@ -193,7 +205,11 @@ $9-5=4$, fret 4. C: $0-5\equiv7$, fret 7. In standard tuning they are frets 5 an
 Standard, B string: E at $4-11\equiv5$, G at $7-11\equiv8$. All-fourths, C string: E at
 $4-0=4$, G at $7$. One fret lower, as @fig-af1 shows.
 
-**@exr-scales.** $P(2)=\{2,5,7,9,12\}\equiv\{2,5,7,9,0\}$, D F G A C. Against
-$P(9)=\{9,0,2,4,7\}$ the only change is $4\to5$, E up to F, one semitone. D minor is a fourth
-above A minor ($k=-1$), so one note goes up: the "raise every E to F" move from
+**@exr-name-set.** E minor: $4+3=7$. G major: $7$. F♯ minor: $6+3=9$. C minor: $0+3=3$. B♭
+major: $10$. D minor: $2+3=5$. E minor and G major pentatonic are the same set, $P_7$. $P_2$ is
+B minor pentatonic ($2-3\equiv11$); $P_{10}$ is G minor pentatonic ($10-3=7$).
+
+**@exr-scales.** $P_5=\{5,7,9,12,14\}\equiv\{5,7,9,0,2\}$, F G A C D, heard from D: D F G A C.
+Against $P_0=\{0,2,4,7,9\}$ the only change is $4\to5$, E up to F, one semitone. $P_5$ is a
+fourth above $P_0$ ($k=-1$), so one note goes up: the "raise every E to F" move from
 @sec-on-the-guitar.

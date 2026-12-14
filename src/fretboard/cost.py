@@ -6,7 +6,7 @@ from collections.abc import Iterable
 from itertools import permutations
 
 from .fifths import semitones_for_fifths
-from .pitch import minor_pentatonic
+from .pitch import pentatonic, relative_major
 
 
 def shared_notes(a: Iterable[int], b: Iterable[int]) -> int:
@@ -14,18 +14,23 @@ def shared_notes(a: Iterable[int], b: Iterable[int]) -> int:
     return len(set(a) & set(b))
 
 
-def note_changes(r: int, k: int) -> frozenset[tuple[int, int]]:
-    """Notes that change when P(r) moves ``k`` fifths, 1 <= |k| <= 5 (``k = 0`` gives empty).
+def note_changes_p(n: int, k: int) -> frozenset[tuple[int, int]]:
+    """Notes that change when P_n moves ``k`` fifths, 1 <= |k| <= 5 (``k = 0`` gives empty).
 
-    Returns pairs ``(old, new)``: ``old`` is in P(r) only, ``new`` is in the transposed scale
+    Returns pairs ``(old, new)``: ``old`` is in P_n only, ``new`` is in the transposed scale
     only, and ``new`` is ``old`` moved one semitone (down if ``k > 0``, up if ``k < 0``).
     """
     if k == 0:
         return frozenset()
-    old = minor_pentatonic(r)
-    new = minor_pentatonic(r + semitones_for_fifths(k))
+    old = pentatonic(n)
+    new = pentatonic(n + semitones_for_fifths(k))
     step = -1 if k > 0 else 1
     return frozenset((x, (x + step) % 12) for x in old - new)
+
+
+def note_changes(r: int, k: int) -> frozenset[tuple[int, int]]:
+    """As ``note_changes_p`` for the minor pentatonic on ``r`` (the set P_{r+3})."""
+    return note_changes_p(relative_major(r), k)
 
 
 def _distance(x: int, y: int) -> int:

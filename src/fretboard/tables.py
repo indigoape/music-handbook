@@ -4,10 +4,16 @@ from __future__ import annotations
 
 from . import shapes, walk
 from .figures import NAMES
+from .pitch import relative_minor
 
 _ARROWS = {"up": "$\\uparrow$", "down": "$\\downarrow$"}
-_KEY_NAMES = tuple("G♯" if x == 8 else name for x, name in enumerate(NAMES))
-"""Key names as the walk table spells them (G♯ minor rather than A♭ minor)."""
+_MINOR_NAMES = tuple("G♯" if x == 8 else name for x, name in enumerate(NAMES))
+"""Minor key names as the walk table spells them (G♯ minor rather than A♭ minor)."""
+
+
+def _set_name(n: int) -> str:
+    """LaTeX name of P_n, braces only for two digits (keeps pipe-table rows within 72 columns)."""
+    return f"$P_{n}$" if n < 10 else f"$P_{{{n}}}$"
 
 
 def _signed(k: int) -> str:
@@ -31,16 +37,20 @@ def key_change_matrix() -> str:
     return "\n".join(rows)
 
 
-def circle_walk(key: int = 9, shape: int = 1, steps: int = 6) -> str:
-    """Walk up a fifth and up two shapes at a time; the first fret that drops is in bold."""
-    stops = walk.walk(key, shape, steps)
+def circle_walk(n: int = 0, shape: int = 1, steps: int = 6) -> str:
+    """Walk up a fifth and up two shapes at a time from shape ``shape`` of P_n.
+
+    Each stop is named by its set P_n and by its minor key; the first fret that drops is in bold.
+    """
+    stops = walk.p_walk(n, shape, steps)
     frets = []
-    for n, stop in enumerate(stops):
-        dropped = n > 0 and stop.anchor_fret < stops[n - 1].anchor_fret
+    for i, stop in enumerate(stops):
+        dropped = i > 0 and stop.anchor_fret < stops[i - 1].anchor_fret
         frets.append(f"**{stop.anchor_fret}**" if dropped else str(stop.anchor_fret))
     rows = [
-        "| key (minor) | " + " | ".join(_KEY_NAMES[s.key] for s in stops) + " |",
+        "| set | " + " | ".join(_set_name(s.key) for s in stops) + " |",
         "|:--|" + ":-:|" * len(stops),
+        "| minor key | " + " | ".join(_MINOR_NAMES[relative_minor(s.key)] for s in stops) + " |",
         "| shape | " + " | ".join(str(s.shape) for s in stops) + " |",
         "| anchor fret (low E) | " + " | ".join(frets) + " |",
     ]

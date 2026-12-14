@@ -6,6 +6,38 @@ follows [Keep a Changelog](https://keepachangelog.com/) and the package uses
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-14
+
+### Changed
+- Pentatonics are named by their major root: $P_n = n + \{0, 2, 4, 7, 9\}$, one name per set.
+  The minor pentatonic on $m$ is the same set, $P_{m+3}$ (A minor pentatonic is $P_0$), and the
+  home note is stated separately ("$P_0$ heard from 9"). Guitar wording such as "A minor shape 1"
+  stays. Shape numbering is unchanged; the set-up chapter says so, with a note that some books
+  number major shapes from the major root.
+- The formulas use the new offsets: the anchor is $p = n + a_s$ with $a = (-3, 0, 2, 4, 7)$, the
+  window is $\varphi(P_n) = \{7n, \dots, 7n+4\}$, and $c_s = \varphi(a_s) = (3, 0, 2, 4, 1)$ is
+  where the anchor sits in it. Every result, the key-change table and the shared-note counts
+  are unchanged.
+- Re-expressed in the new notation: the cost table, the five keys at one spot ($P_5, P_0, P_7,
+  P_2, P_9$ for shapes 4, 1, 3, 5, 2), the seam walk table (each stop named by its set and its
+  minor key), the exercises and answers, figure captions and labels, the "In progress" chapter
+  summaries, and Appendix B's worked examples and drills.
+- `fretboard`: the major-root functions hold the logic; the minor-root functions
+  (`minor_pentatonic`, `anchor_pitch`, `anchor_fret`, `key_for_anchor`, `shapes_at_spot`,
+  `shape_positions`, `note_changes`, `walk`) are thin wrappers with unchanged results. Figures
+  and tables are drawn from the major-root functions.
+- Book date is 14 December 2026.
+
+### Added
+- Set-up: Definition "Pentatonic sets" and Proposition "Minor is the same set from another home
+  note".
+- Appendix B: a "Name the set" drill.
+- `fretboard`: `pitch.pentatonic`, `pitch.relative_major`, `pitch.relative_minor`;
+  `shapes.p_anchor_pitch`, `p_anchor_fret`, `p_key_for_anchor`, `p_shapes_at_spot`,
+  `p_shape_positions`, `p_c`, `anchor_offset` and `ANCHOR_OFFSETS`; `cost.note_changes_p`;
+  `walk.p_walk`; `figures.set_name`. Tests for each, naming the definition or proposition they
+  check.
+
 ## [1.1.1] - 2026-12-12
 
 ### Fixed

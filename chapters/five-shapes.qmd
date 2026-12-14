@@ -14,34 +14,39 @@ fifths. In order of rising key (each one a fifth above the last) the shapes are
 $$
 4 \;\to\; 1 \;\to\; 3 \;\to\; 5 \;\to\; 2 .
 $$
-Moving $n$ places along this list changes the key by $n$ fifths: $|n|$ notes change, each by one
+Moving $d$ places along this list changes the key by $d$ fifths: $|d|$ notes change, each by one
 semitone.
 :::
 
 ::: {.proof}
-By @prp-delta, $r = p - D_s$, so $\varphi(r) = \varphi(p) - c_s$ with $c_s = \varphi(D_s)$. From
-the proof of @prp-window,
+By @prp-delta, $n = p - a_s$, so $\varphi(n) = \varphi(p) - c_s$ with $c_s = \varphi(a_s)$:
 $$
-(c_1,c_2,c_3,c_4,c_5) = (0,\,-3,\,-1,\,+1,\,-2).
+(c_1,c_2,c_3,c_4,c_5) = (\varphi(-3),\,\varphi(0),\,\varphi(2),\,\varphi(4),\,\varphi(7))
+= (3,\,0,\,2,\,4,\,1).
 $$
-Sorting the shapes by $-c_s$ (i.e. by $\varphi(r)$) gives $4,1,3,5,2$, with consecutive keys one
+Sorting the shapes by $-c_s$ (i.e. by $\varphi(n)$) gives $4,1,3,5,2$, with consecutive keys one
 fifth apart. Moving from shape $i$ to shape $j$ changes the key by $c_i - c_j$ fifths; apply
 @prp-cost.
 :::
 
-Equivalently (@fig-staircase): the keys whose pentatonic contains the anchor are exactly the
-windows that cover the anchor's column. There are five of them, and the shape number is just
-*which* of its five notes the anchor is.
+Equivalently (@fig-staircase): the sets that contain the anchor are exactly the windows that
+cover the anchor's column. There are five of them, and the shape number is just *which* of its
+five notes the anchor is: since $\varphi(p) = 7n + c_s$, the anchor of shape $s$ sits $c_s$
+places into the window of $P_n$. Shape 2 starts on the major root (place 0), then come shapes 5,
+3, 1 (the minor home note, place 3) and 4.
+
+At the A anchor ($p=9$) the five sets are $n = 9 - a_s$: in order of rising key, $P_5$, $P_0$,
+$P_7$, $P_2$, $P_9$ for shapes 4, 1, 3, 5, 2, which are D, A, E, B and F♯ minor pentatonic.
 
 ```{python}
 #| label: fig-staircase
-#| fig-cap: "Fifths coordinates. Each bar is one minor pentatonic scale (five consecutive values). The highlighted column is the anchor A. The five bars covering it are the five keys playable at that spot; the label says which shape each one is."
+#| fig-cap: "Fifths coordinates. Each bar is one pentatonic set $P_n$, five consecutive values from $7n$, labelled with its minor key. The highlighted column is the anchor A. The five bars covering it are the five keys playable at that spot; the label says which shape each one is."
 show(figures.staircase())
 ```
 
 ```{python}
 #| label: fig-chain
-#| fig-cap: "The five keys at one spot (anchor A, low E fret 5), each a fifth above the one before. Orange: the key's root. Blue: the one note that is new compared with the panel above. Every step changes one note by one semitone: D $\\to$ A lowers F to E (5 $\\to$ 4); A $\\to$ E lowers C to B (0 $\\to$ 11); E $\\to$ B lowers G to F♯ (7 $\\to$ 6); B $\\to$ F♯ lowers D to C♯ (2 $\\to$ 1)."
+#| fig-cap: "The five keys at one spot (anchor A, low E fret 5), $P_5$, $P_0$, $P_7$, $P_2$, $P_9$, each a fifth above the one before. Orange: the minor home note. Blue: the one note that is new compared with the panel above. Every step changes one note by one semitone: $P_5 \\to P_0$ lowers F to E (5 $\\to$ 4); $P_0 \\to P_7$ lowers C to B (0 $\\to$ 11); $P_7 \\to P_2$ lowers G to F♯ (7 $\\to$ 6); $P_2 \\to P_9$ lowers D to C♯ (2 $\\to$ 1)."
 show(figures.chain())
 ```
 
@@ -54,6 +59,6 @@ P4$\uparrow$ = up a fourth, M2 = whole step, m3 = minor third, M3 = major third.
 
 ```{python}
 #| label: tbl-matrix
-#| tbl-cap: "Key change in fifths, $k = c_i - c_j$, for moving from shape $i$ to shape $j$ with the anchor fixed. Check: A minor shape 1 $\\to$ 3 is $+1$, up a fifth to E minor; shape 2 $\\to$ 4 is $-4$, a major third down."
+#| tbl-cap: "Key change in fifths, $k = c_i - c_j$, for moving from shape $i$ to shape $j$ with the anchor fixed. Check: from shape 1 of $P_0$ (A minor) to shape 3 is $+1$, up a fifth to $P_7$ (E minor); shape 2 $\\to$ 4 is $-4$, a major third down."
 Markdown(tables.key_change_matrix())
 ```
