@@ -14,7 +14,9 @@ seven-note major scale, its relative minor and its modes. There the identity is
 $7 \times 7 = 49 \equiv +1$: a fifth up raises one note a semitone, the seven modes on one note
 run from Lydian to Locrian one lowered note at a time, and the hand climbs one fret per lap
 instead of dropping. The third part takes the same arithmetic to Barry Harris's eight-note
-major and minor sixth-diminished scales.
+major and minor sixth-diminished scales. A last chapter puts the three parts together on one
+traditional song, "House of the Rising Sun": the window of its melody, where its chords step
+outside it, what each chord change costs, and how to play it at one spot on the neck.
 
 The figures and the tables of key changes are drawn at build time by the small `fretboard`
 Python package that comes with this book, and its tests check every fact the text states.

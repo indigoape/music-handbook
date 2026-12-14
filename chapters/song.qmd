@@ -1,0 +1,256 @@
+# Learning a song: House of the Rising Sun {#sec-song}
+
+```{python}
+#| include: false
+from pathlib import Path
+
+from IPython.display import Markdown
+
+from fretboard import figures, pitch, song, tables
+from fretboard.display import show
+
+SCORE = Path("../scores/house-of-the-rising-sun.abc")
+tune = song.load(SCORE)
+```
+
+The book has so far worked on scales. This chapter takes one song and runs it through the tools
+of all three parts: which window holds its notes, where the chords leave that window, what each
+chord change costs, and what the hand does at one spot on the neck. The song is "House of the
+Rising Sun", a traditional American folk song. It was on record by the early 1930s: Clarence
+Ashley and Gwen Foster recorded it as "Rising Sun Blues" in 1933, and Alan Lomax recorded
+Georgia Turner singing it in Middlesboro, Kentucky, in 1937 for the Library of Congress. The tune
+has been sung in many versions since. The setting here is our own: one verse of the melody in
+plain note values, with one chord a bar in the chord cycle commonly played with it, and no
+lyrics.
+
+## The score {.unnumbered}
+
+The score is stored as text in ABC notation, the format of the file
+`scores/house-of-the-rising-sun.abc`, and read by the `fretboard` package with the music21
+library. Here is the whole file.
+
+```{python}
+print(SCORE.read_text(encoding="utf-8"), end="")
+```
+
+The lines before `K:` are the header: title, composer, origin, sources, transcriber and notes,
+then the metre `M:6/8`, the unit note length `L:1/8` (an eighth note) and the tempo, a dotted
+quarter at 60. `K:Am` sets the key, A minor. After it come the sixteen bars, four to a line. A
+letter is a note: capital letters are the octave from middle C up, small letters the octave
+above. The number after a note is its length in eighth notes, so `A3` is a dotted quarter. Text in quotes,
+such as `"Am"`, is the chord symbol for the bar.
+
+The melody has 43 notes. @tbl-song-melody counts them by pitch class.
+
+```{python}
+#| label: tbl-song-melody
+#| tbl-cap: "The 43 melody notes by pitch class $x$. The last column asks whether the pentatonic $P_0$ (A minor pentatonic) has the note; it lacks F and B, 7 of the 43 notes."
+Markdown(tables.melody_notes(song.melody_pc_counts(tune), pitch.pentatonic(0), "$P_0$"))
+```
+
+## The window {.unnumbered}
+
+The melody uses seven pitch classes, $\{0,2,4,5,7,9,11\}$, and that set is the major scale
+$M_0$ (@def-major). No other major scale contains all seven: a major scale has seven notes, so
+it would have to be this set. So the melody is played inside one window of seven on the circle
+of fifths, F C G D A E B (@prp-major-window), with no note outside it.
+
+Which mode is it? The key is A minor, the first chord is Am and the first notes are A A C, so
+home is A, pitch class 9. $M_0$ heard from 9 is A Aeolian, the natural minor (@def-modes). By
+@prp-modes the Aeolian home is the fifth place of the window, $7n + 3$, and for $n = 0$ that
+is $3 = \varphi(9)$, the A. The same seven notes heard from C would be C Ionian and from D
+D Dorian: the set, and therefore every shape on the neck, stays the same, and only the home
+note changes (@sec-modes).
+
+Each chord on its own fits more than one window. An A minor triad, A C E, lies in three major
+scales, $M_0$, $M_5$ and $M_7$, and heard from A they are A Aeolian, A Phrygian and A Dorian. It
+is the whole melody that pins the window to $M_0$.
+
+## The chords leave the window twice {.unnumbered}
+
+The chord cycle is Am C D F | Am C E E | Am C D F | Am E Am E. As sets of pitch classes the five
+chords are
+$$
+\text{Am} = \{9,0,4\},\quad \text{C} = \{0,4,7\},\quad \text{D} = \{2,6,9\},\quad
+\text{F} = \{5,9,0\},\quad \text{E} = \{4,8,11\}.
+$$
+Together they have nine notes, $\{0,2,4,5,6,7,8,9,11\}$: all of $M_0$ and two more. The D
+chord's F♯ (6) and the E chord's G♯ (8) are outside the window. So no major scale holds the
+whole cycle, although each chord fits three.
+
+The two notes leave in different ways. In the D bars (3 and 11) the melody sings D and C over
+the D chord, and the four notes C D F♯ A lie in one major scale only, $M_7$, which heard from A
+is A Dorian. That is one fifth from $M_0$, and by @prp-major-cost one fifth changes one note by
+one semitone: F rises to F♯. The window slides one place to the right for a bar and comes back.
+
+The E bars do not have so near a reading. In bars 7 and 14 the melody sings D and B over the E
+chord, and E G♯ B D lie in one major scale only, $M_9$, A major, three fifths from $M_0$. Three
+notes would have to change, C to C♯, F to F♯ and G to G♯, yet the tune never sings C♯, F♯ or G♯,
+and C comes straight back in bar 9. The ear does not hear A major for one bar; it hears the E
+chord pulling back to Am. The major-scale windows have no good name for that bar.
+
+## Part 3 meets the song {.unnumbered}
+
+The sixth-diminished scales of part 3 have eight notes, one more than a major scale, so they can
+hold one note outside a window. The cycle has nine notes, so no sixth-diminished scale, major
+or minor, holds all of it. Over all twenty-four, the most any one scale holds is four of the
+five chords, and two scales do that (@tbl-song-scales).
+
+The major sixth-diminished scale on C is $S_0 = M_0 \cup \{8\}$ (@def-sd): the window of the
+melody plus exactly G♯. It holds the whole melody and the chords Am, C, F and E, and misses only
+the D chord's F♯. The minor sixth-diminished scale on A, $S^-_9 = \{9,11,0,2,4,5,6,8\}$
+(@def-msd), has both F♯ and G♯, so it holds Am, D, E and F; but it has no G, so it misses the
+C chord and the melody's one G, in bar 6, over that C chord.
+
+```{python}
+#| label: tbl-song-scales
+#| tbl-cap: "Each chord and the whole melody against the window $M_0$ and the two part 3 scales that hold four of the five chords: $S_0$, the major sixth-diminished scale on C, and $S^-_9$, the minor one on A. \"No\" names the missing notes."
+chords = dict(zip(song.chord_symbols(tune), song.chord_pcs(tune)))
+rows = [(name, chords[name]) for name in ("Am", "C", "D", "F", "E")]
+rows.append(("melody", song.melody_pcs(tune)))
+scales = [
+    ("$M_0$", pitch.major_scale(0)),
+    ("$S_0$", pitch.sixth_diminished(0)),
+    ("$S^-_9$", pitch.minor_sixth_diminished(9)),
+]
+Markdown(tables.song_scales(rows, scales))
+```
+
+The two scales share seven notes: the Am triad A C E and the diminished seventh
+$D_8$ = G♯ B D F (@def-dim7). $S_0$ is C6 taking turns with $D_{11}$, $S^-_9$ is Am6 taking turns
+with $D_{20}$ (@prp-sd-alternation), and $D_{11}$ and $D_{20} = D_8$ are the same chord
+(@prp-dim-square). The E chord is E from the triad and G♯ B from $D_8$, so it lies in both. In
+bars 7 and 14 the melody's D and B sit over E G♯ B, so the bar sounds E G♯ B D: an E with three
+notes of $D_8$ above it. That is the bar the major-scale windows could not name, and in $S_0$ it
+needs no change at all. Read this way the song stays in one eight-note scale, $S_0$, for
+fourteen of its sixteen bars, and steps out only for the F♯ of the two D bars.
+
+## What each chord change costs {.unnumbered}
+
+The tools of @sec-cost and @sec-major-cost apply to chords as they do to scales: count the
+shared notes, and find the smallest total number of semitones the notes must move, trying every
+pairing. When the second chord is the first moved $t$ semitones there is also a key change,
+$k$ fifths with $k \equiv 7t$ (@sec-fifths). @tbl-song-changes lists each change of the verse
+once.
+
+```{python}
+#| label: tbl-song-changes
+#| tbl-cap: "The chord changes of the verse, in the order the verse first makes them. \"Motion\" is the smallest total number of semitones the three notes move. $k$ is the key change in fifths when one chord is the other moved; a minor and a major triad are not, so they have none."
+Markdown(tables.chord_changes(song.chord_symbols(tune), song.chord_pcs(tune)))
+```
+
+For scales the fifths told the whole story: a move of $|k| \le 5$ fifths changes $|k|$ notes by
+a semitone each (@prp-cost, @prp-major-cost), so near on the circle meant cheap. For triads it
+does not. C to D is only two fifths, C G D, yet the chords share no note and all three move a
+whole step, C to D, E to F♯, G to A: motion 6, the dearest change in the song. C to E is four
+fifths, yet it shares the E and moves only C to B and G to G♯: motion 2. The reason is the
+window. In fifths coordinates the major triad $\{0,4,7\}$ is $\{0,4,1\}$: two neighbours, 0 and
+1, and a note three places away, not a run. The window argument needs a run, so it says nothing
+here.
+
+The changes without a $k$ are often the smoothest. F to Am moves one note one semitone, F down
+to E, and keeps A and C. Am to C keeps C and E and moves A down a whole step to G. E to Am, and
+back, keeps E and moves G♯ up to A and B up to C.
+
+For the hands the numbers count notes, not fingers, and the two do not always agree. In the
+usual open shapes, Am (x02210) to C (x32010) keeps the two shared notes under the same two
+fingers, on the D and B strings, and only the third finger moves; that change is as easy as its
+numbers say. E (022100) and Am (x02210) are one grip moved across a string: the hand keeps its
+shape, though only one note stays. C to D (xx0232) has nothing to keep, so it is a new grip, and
+it is worth practising on its own. F to Am has the smallest motion in the song, but a full barre
+F is the hardest grip in it. The small F (xx3211) on the top four strings has its A and C at the
+same frets as Am, and each of its two Fs drops one fret to an E: the one-semitone move of the
+table, made twice.
+
+## One spot: fret 5 {.unnumbered}
+
+Put the anchor on A, fret 5 on the low E string. By @prp-seven seven major scales can be played
+there, and one of them is $M_0$ with shape 6 (@def-major-shapes), the A box at frets 5 to 10,
+three notes per string. Of the pentatonic shapes at the same spot, shape 1 of $P_0$
+(@def-shapes) is the A minor pentatonic box at frets 5 to 8, two notes per string.
+
+The shape 6 box has all of $M_0$, so it has every note of the melody. The pentatonic box has
+$P_0$, which is $M_0$ without its two ends, F and B (@prp-pentatonic-in-major), so it lacks
+exactly the two notes @tbl-song-melody marks: 2 Fs and 5 Bs, 7 of the 43 notes. They are chord
+tones where they come: each F is sung over the F chord and each B over the E chord.
+
+Pitch classes say which notes; a hand needs the octave too. Guitar music is written an octave
+above where it sounds, so the melody, written E4 to G5, sounds E3 to G4, from the A string at
+fret 7 to the B string at fret 8. In the shape 6 box each of its eight pitches has exactly one
+place, all on the four middle strings (@fig-song-spot, top). From the pentatonic box, the F is
+F3, at fret 8 on the A string, one fret above the box: the little finger. The B is B3, and no B3
+lies between frets 5 and 8. Reach one fret below the box, fret 4 on the G string, with the first
+finger; or take fret 9 on the D string, where the shape 6 box has it.
+
+```{python}
+#| label: fig-song-spot
+#| fig-cap: "The melody at the A anchor, fret 5, at the pitch the guitar sounds. Top: $M_0$ shape 6. Bottom: $P_0$ shape 1 with the reaches. White and orange (A) dots are melody notes; grey dots are box notes the melody does not use. Blue marks F and B, the two notes outside $P_0$: in the top box where they lie, in the bottom one where to reach for them (F3 at fret 8 on the A string; B3 at fret 4 on the G string or fret 9 on the D string)."
+show(figures.song_spot(song.sounding(tune)))
+```
+
+## A practice plan {.unnumbered}
+
+The exercises below are a plan, in order: learn the melody in the box that holds it, then in
+the box you probably know, then the chords, then the two bars that leave the window, and last
+move the whole song.
+
+::: {#exr-song-box}
+Play the melody in $M_0$ shape 6 at fret 5, at the pitch of @fig-song-spot. Where is each of its
+eight pitches, and which strings does the tune use?
+:::
+
+::: {#exr-song-pentatonic}
+Play it again from $P_0$ shape 1 at fret 5. Which notes are not in the box, in which bars do
+they come, and where do you reach for them?
+:::
+
+::: {#exr-song-chords}
+Play the chord cycle, one chord a bar, with two beats to the bar at the score's tempo. Using
+@tbl-song-changes and the open shapes, which change should you practise on its own, and which
+two changes keep something still?
+:::
+
+::: {#exr-song-dorian}
+In the D bars the notes lie in $M_7$, A Dorian. Which shape of $M_7$ is at the A anchor, and
+which dots of $M_0$ shape 6 move to play it?
+:::
+
+::: {#exr-song-e-bars}
+In the E bars, play $S_0$: $M_0$ with G♯ added. Where is G♯ between frets 4 and 9, and which
+notes of bar 7 belong to the diminished seventh $D_8$?
+:::
+
+::: {#exr-song-transpose}
+Move the whole song up a fifth, to E minor. Which window holds the melody, which shape of it is
+at the A anchor, what is the chord cycle, and how does @tbl-song-changes change?
+:::
+
+## Answers {.unnumbered}
+
+**@exr-song-box.** E3 at fret 7 and F3 at fret 8 on the A string; A3 at 7 and B3 at 9 on the D
+string; C4 at 5, D4 at 7 and E4 at 9 on the G string; G4 at 8 on the B string. Each pitch has
+one place in the box, so there is no choice to make, and the low and high E strings are not
+used.
+
+**@exr-song-pentatonic.** F and B (@prp-pentatonic-in-major). F3 ends bars 4 and 12, over the F
+chord: fret 8 on the A string, one fret above the box. B3 comes in bars 7, 8, 14 and 16, five
+times, over the E chord: fret 4 on the G string, one fret below the box, or fret 9 on the D
+string.
+
+**@exr-song-chords.** C to D, which shares no note and moves 6 semitones, so it is a whole new
+grip. Am to C keeps two fingers (C and E on the B and D strings), and E to Am keeps the shape
+of the hand. If the barre F is hard, use the small F, xx3211.
+
+**@exr-song-dorian.** At anchor 9, $n = 9 - A_d = 7$ needs $A_d = 2$, so shape 2 (@prp-seven); it
+is one step to the right of shape 6 in the order $7,3,6,2,5,1,4$, up a fifth. Two dots move up
+one fret: F at fret 8 on the A string and fret 6 on the B string become F♯ at frets 9 and 7.
+Every other dot stays.
+
+**@exr-song-e-bars.** At fret 4 on the low E string, fret 6 on the D string, fret 9 on the B
+string and fret 4 on the high E string. In bar 7 the chord's G♯ and B and the melody's D and B
+are in $D_8$ = G♯ B D F; only the chord's root E is not.
+
+**@exr-song-transpose.** Every note moves up 7 semitones, so the melody is in $M_7$, heard from E
+as E Aeolian, and at the A anchor that is shape 2, the box of @exr-song-dorian. The cycle is
+Em G A C | Em G B B | Em G A C | Em B Em B. The table does not change at all: moving both chords
+of a change by the same amount keeps the notes they share, the motion and the key change $k$.

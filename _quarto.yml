@@ -36,6 +36,9 @@ book:
         - chapters/diminished-square.qmd
         - chapters/sixth-diminished-keys.qmd
         - chapters/minor-sixth-diminished.qmd
+    - part: "Putting it together"
+      chapters:
+        - chapters/song.qmd
     - chapters/afterword.qmd
   appendices:
     - appendices/all-fourths.qmd
