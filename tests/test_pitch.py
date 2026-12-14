@@ -1,6 +1,6 @@
 """Tests for ``fretboard.pitch``: pitch classes, names and scales.
 
-Rule: "Same place, new key", Definition "Pitch classes", Definition "Minor pentatonic" and
+Rule: "One fretboard, every key", Definition "Pitch classes", Definition "Minor pentatonic" and
 Appendix B (integer pitch notation: a primer).
 
 API under test (all pure functions):

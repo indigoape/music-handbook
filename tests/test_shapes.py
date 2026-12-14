@@ -1,6 +1,6 @@
 """Tests for ``fretboard.shapes``: the five shapes and the key change at a fixed spot.
 
-Rule: "Same place, new key", Definition "Shapes and the anchor", Proposition "key change at a
+Rule: "One fretboard, every key", Definition "Shapes and the anchor", Proposition "key change at a
 fixed spot" (Delta = D_i - D_j), the 5x5 table (k = c_i - c_j, c = phi(D) = (0, -3, -1, 1, -2)),
 Proposition "five shapes at one spot" (order 4, 1, 3, 5, 2) and Appendix A's shape figures.
 

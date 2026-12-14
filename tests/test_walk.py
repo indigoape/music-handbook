@@ -1,6 +1,7 @@
 """Tests for ``fretboard.walk``: the walk round the circle, the seam, and sliding to a new root.
 
-Rule: "Same place, new key", section "The seam, and why your hand drifts": moving up a fifth and
+Rule: "One fretboard, every key", section "The seam, and why your hand drifts": moving up a fifth
+and
 up two shapes each time, the hand stays in place for four steps and drops exactly one fret at
 the 2 -> 4 seam; after a full lap of five shapes the key has risen five fifths (one semitone
 down) and the hand has moved down one fret. Also the planned chapter on sliding to a new root:

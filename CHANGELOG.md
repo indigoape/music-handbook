@@ -12,6 +12,10 @@ The book is complete: every chapter planned in 1.1.0 is written, with no "In pro
 stubs left.
 
 ### Changed
+- New title: "One fretboard, every key" (was "Same place, new key"). The book starts by changing
+  key in one place and goes on to moves along the neck, so the old title undersold it. The PDF
+  and EPUB are now `one-fretboard-every-key.pdf` and `.epub`. The preface says what the title
+  means. The chapter "Same place, new key with eight notes" keeps its name.
 - Breaking for readers of 1.x: scales are named by their major root ($P_n$, $M_n$) since 1.2.0,
   so definitions, propositions and tables use the new names and offsets.
 
