@@ -324,7 +324,7 @@ def test_p_walk_is_the_minor_root_walk_with_keys_three_up(n, s, steps):
 
 def test_the_walk_table_names_each_stop_by_its_set_and_its_minor_key():
     rows = tables.circle_walk().splitlines()
-    assert "$P_{0}$ | $P_{7}$ | $P_{2}$ | $P_{9}$ | $P_{4}$ | $P_{11}$ | $P_{6}$ |" in rows[0]
+    assert rows[0] == "| set | $P_0$ | $P_7$ | $P_2$ | $P_9$ | $P_4$ | $P_{11}$ | $P_6$ |"
     assert rows[2].endswith("| A | E | B | F♯ | C♯ | G♯ | E♭ |")
 
 

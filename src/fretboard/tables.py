@@ -11,6 +11,11 @@ _MINOR_NAMES = tuple("G♯" if x == 8 else name for x, name in enumerate(NAMES))
 """Minor key names as the walk table spells them (G♯ minor rather than A♭ minor)."""
 
 
+def _set_name(n: int) -> str:
+    """LaTeX name of P_n, braces only for two digits (keeps pipe-table rows within 72 columns)."""
+    return f"$P_{n}$" if n < 10 else f"$P_{{{n}}}$"
+
+
 def _signed(k: int) -> str:
     return f"${k:+d}$"
 
@@ -43,7 +48,7 @@ def circle_walk(n: int = 0, shape: int = 1, steps: int = 6) -> str:
         dropped = i > 0 and stop.anchor_fret < stops[i - 1].anchor_fret
         frets.append(f"**{stop.anchor_fret}**" if dropped else str(stop.anchor_fret))
     rows = [
-        "| set | " + " | ".join(f"$P_{{{s.key}}}$" for s in stops) + " |",
+        "| set | " + " | ".join(_set_name(s.key) for s in stops) + " |",
         "|:--|" + ":-:|" * len(stops),
         "| minor key | " + " | ".join(_MINOR_NAMES[relative_minor(s.key)] for s in stops) + " |",
         "| shape | " + " | ".join(str(s.shape) for s in stops) + " |",
