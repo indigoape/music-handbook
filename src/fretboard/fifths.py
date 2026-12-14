@@ -29,6 +29,21 @@ def semitones_for_fifths(k: int) -> int:
     return (7 * k) % 12
 
 
+def run_start(notes: Iterable[int]) -> int | None:
+    """Where ``notes`` starts as a run of fifths: ``s`` if phi(notes) is {s, ..., s + len - 1}.
+
+    For 1 to 11 pitch classes the start is unique; ``None`` if phi(notes) is not consecutive
+    (mod 12). ``ValueError`` for an empty set or all twelve notes.
+    """
+    values = phi_set(notes)
+    if not 1 <= len(values) <= 11:
+        raise ValueError(f"run_start needs 1 to 11 pitch classes, not {len(values)}")
+    for s in values:
+        if all((s + j) % 12 in values for j in range(len(values))):
+            return s
+    return None
+
+
 def longest_run(notes: Iterable[int]) -> int:
     """Length of the longest block of neighbouring coordinates (cyclic, mod 12) in ``phi_set``.
 

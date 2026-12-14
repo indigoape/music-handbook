@@ -1,9 +1,12 @@
-"""The five shapes and the key change at a fixed spot (book: "Set-up" to "The five shapes").
+"""The shapes and the key change at a fixed spot (book: "Set-up" to "The five shapes", part 2).
 
 The major-root functions (``p_*``, where the key ``n`` names the set P_n) hold the logic. The
 minor-root functions (key ``r`` is the minor home note, P_{r+3}) are thin wrappers kept for the
 tests and callers that use them. Shape numbers belong to the set, not the mode: shape 1 of P_0
 is the A minor shape 1 box at frets 5 to 8.
+
+The ``m_*`` functions do the same for the major scale M_n with seven three-notes-per-string
+shapes; shape d is anchored on scale degree d, so shape 1 of M_0 is the C box at frets 8 to 13.
 """
 
 from __future__ import annotations
@@ -11,7 +14,13 @@ from __future__ import annotations
 import itertools
 
 from .fifths import fifths_moved, phi
-from .pitch import MINOR_SIXTH_DIMINISHED, SIXTH_DIMINISHED, relative_major, relative_minor
+from .pitch import (
+    MAJOR,
+    MINOR_SIXTH_DIMINISHED,
+    SIXTH_DIMINISHED,
+    relative_major,
+    relative_minor,
+)
 from .tuning import Tuning, open_offsets
 
 Position = tuple[int, int]
@@ -61,9 +70,14 @@ def p_anchor_pitch(n: int, shape: int) -> int:
     return (n + anchor_offset(shape)) % 12
 
 
+def _low_e_fret(note: int) -> int:
+    """Fret in 1..12 on the low E string that sounds ``note``."""
+    return (note - _LOW_E - 1) % 12 + 1
+
+
 def p_anchor_fret(n: int, shape: int) -> int:
     """Fret on the low E string (standard or all-fourths) of that anchor, in 1..12."""
-    return (p_anchor_pitch(n, shape) - _LOW_E - 1) % 12 + 1
+    return _low_e_fret(p_anchor_pitch(n, shape))
 
 
 def p_key_for_anchor(anchor: int, shape: int) -> int:
@@ -76,20 +90,31 @@ def p_shapes_at_spot(anchor: int) -> list[tuple[int, int]]:
     return [(s, p_key_for_anchor(anchor, s)) for s in FIFTHS_ORDER]
 
 
+def _box(
+    fret: int, gaps: tuple[int, ...], first: int, per_string: int, tun: Tuning
+) -> list[Position]:
+    """Consecutive scale notes going up from ``fret`` on the low string, ``per_string`` a string.
+
+    ``gaps`` are the steps between neighbouring scale notes and ``first`` is the index of the
+    gap above the anchor; frets are unreduced integers.
+    """
+    offsets = open_offsets(tun)
+    height = offsets[0] + fret
+    out: list[Position] = []
+    for i in range(per_string * len(offsets)):
+        string = i // per_string
+        out.append((string, height - offsets[string]))
+        height += gaps[(first + i) % len(gaps)]
+    return out
+
+
 def p_shape_positions(n: int, shape: int, tun: Tuning) -> list[Position]:
     """The 12 ``(string, fret)`` positions of shape ``shape`` of P_n, low note to high note.
 
     Two notes per string, string 0 first. The notes are consecutive scale notes going up from
     the anchor on string 0 at ``p_anchor_fret(n, shape)``; frets are unreduced integers.
     """
-    offsets = open_offsets(tun)
-    height = offsets[0] + p_anchor_fret(n, shape)
-    out: list[Position] = []
-    for i in range(12):
-        string = i // 2
-        out.append((string, height - offsets[string]))
-        height += _GAPS[(shape - 1 + i) % 5]
-    return out
+    return _box(p_anchor_fret(n, shape), _GAPS, shape - 1, 2, tun)
 
 
 def key_change(i: int, j: int) -> int:
@@ -154,6 +179,68 @@ def change_label(k: int) -> str:
         return _LABELS[k]
     except KeyError:
         raise ValueError(f"no interval label for {k} fifths; need -5..5") from None
+
+
+# --- The major scale M_n: seven three-notes-per-string shapes -----------------------------------
+
+M_SHAPES = (1, 2, 3, 4, 5, 6, 7)
+M_FIFTHS_ORDER = (7, 3, 6, 2, 5, 1, 4)
+"""The seven shapes at one spot, in order of rising key (Proposition "seven shapes at one spot")."""
+
+M_ANCHOR_OFFSETS: tuple[int, ...] = MAJOR
+"""A_1..A_7 = (0, 2, 4, 5, 7, 9, 11): the anchor of shape d of M_n is n + A_d, scale degree d."""
+
+_M_GAPS = tuple(
+    (b - a) % 12 for a, b in itertools.pairwise((*M_ANCHOR_OFFSETS, M_ANCHOR_OFFSETS[0]))
+)  # (2, 2, 1, 2, 2, 2, 1): the steps of the major scale
+
+
+def m_anchor_offset(shape: int) -> int:
+    """A_shape, the anchor's offset from the major root: (0, 2, 4, 5, 7, 9, 11) for 1..7."""
+    return M_ANCHOR_OFFSETS[shape - 1]
+
+
+def m_c(shape: int) -> int:
+    """phi(A_shape) taken in -1..5, (0, 2, 4, -1, 1, 3, 5): the anchor's place in the window.
+
+    The window is phi(M_n) = {7n - 1, ..., 7n + 5}; the anchor of shape d sits at 7n + m_c(d).
+    """
+    x = phi(m_anchor_offset(shape))
+    return x - 12 if x > 5 else x
+
+
+def m_anchor_pitch(n: int, shape: int) -> int:
+    """Pitch class of the anchor of shape ``shape`` (1..7) of M_n: ``n + A_shape``."""
+    return (n + m_anchor_offset(shape)) % 12
+
+
+def m_anchor_fret(n: int, shape: int) -> int:
+    """Fret on the low E string (standard or all-fourths) of that anchor, in 1..12."""
+    return _low_e_fret(m_anchor_pitch(n, shape))
+
+
+def m_key_for_anchor(anchor: int, shape: int) -> int:
+    """Major root of the scale whose shape ``shape`` has the given anchor: ``anchor - A_shape``."""
+    return (anchor - m_anchor_offset(shape)) % 12
+
+
+def m_shapes_at_spot(anchor: int) -> list[tuple[int, int]]:
+    """The seven ``(shape, n)`` pairs playable at ``anchor``, in order of rising key."""
+    return [(s, m_key_for_anchor(anchor, s)) for s in M_FIFTHS_ORDER]
+
+
+def m_shape_positions(n: int, shape: int, tun: Tuning) -> list[Position]:
+    """The 18 ``(string, fret)`` positions of shape ``shape`` of M_n, low note to high note.
+
+    Three notes per string, string 0 first: consecutive notes of M_n going up from the anchor
+    at ``m_anchor_fret(n, shape)``; frets are unreduced integers.
+    """
+    return _box(m_anchor_fret(n, shape), _M_GAPS, shape - 1, 3, tun)
+
+
+def m_key_change_fifths(i: int, j: int) -> int:
+    """Fifths moved going from shape ``i`` to shape ``j`` of M_n at a spot: ``m_c(i) - m_c(j)``."""
+    return m_c(i) - m_c(j)
 
 
 # --- Part 3: sixth-diminished shapes, named by the scale degree under the anchor -----------------

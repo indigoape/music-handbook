@@ -4,8 +4,18 @@ from __future__ import annotations
 
 from . import cost, fifths, pitch, shapes, walk
 from .fifths import phi, semitones_for_fifths
-from .figures import NAMES
-from .pitch import relative_minor
+from .figures import NAMES, key_fifths, key_name, spell
+from .pitch import (
+    MAJOR,
+    MODE_NAMES,
+    major_scale,
+    mode_home,
+    mode_intervals,
+    mode_major_root,
+    mode_name,
+    relative_minor,
+    signature_notes,
+)
 
 _ARROWS = {"up": "$\\uparrow$", "down": "$\\downarrow$"}
 _MINOR_NAMES = tuple("G♯" if x == 8 else name for x, name in enumerate(NAMES))
@@ -70,6 +80,168 @@ def circle_walk(n: int = 0, shape: int = 1, steps: int = 6) -> str:
         "| minor key | " + " | ".join(_MINOR_NAMES[relative_minor(s.key)] for s in stops) + " |",
         "| shape | " + " | ".join(str(s.shape) for s in stops) + " |",
         "| anchor fret (low E) | " + " | ".join(frets) + " |",
+    ]
+    return "\n".join(rows)
+
+
+# --- Part 2: the major scale and its modes ------------------------------------------------------
+
+
+def _m_tex(n: int) -> str:
+    """LaTeX for M_n without the dollars, braces only for two digits."""
+    return f"M_{n}" if n < 10 else f"M_{{{n}}}"
+
+
+def _m_name(n: int) -> str:
+    """LaTeX name of M_n."""
+    return f"${_m_tex(n)}$"
+
+
+def _num(k: int) -> str:
+    """``k`` in maths, with a sign unless it is 0: ``$+1$``, ``$0$``, ``$-5$``."""
+    return f"${k:+d}$" if k else "$0$"
+
+
+def _row(cells: list[str]) -> str:
+    """One pipe-table row; an empty last cell is written ``| |``."""
+    return "| " + " | ".join(cells).rstrip() + " |"
+
+
+_M_INTERVALS = (
+    "unison",
+    "up a fifth / up a fourth",
+    "up / down a whole step",
+    "down / up a minor third",
+    "up / down a major third",
+    "down / up a semitone",
+    "a tritone",
+)
+"""The interval of a move of k and -k fifths, k = 0..6, as ``tbl-cost`` words it."""
+
+
+def major_cost() -> str:
+    """Cost of moving C major (M_0) by k fifths, k = 0..6, the tritone included (P2)."""
+    rows = [
+        "| $k$ | interval | from $M_0$ | key | shared | changed | motion |",
+        "|--:|:--|:--|:--|:-:|:-:|:-:|",
+    ]
+    c_major = major_scale(0)
+    for k, interval in enumerate(_M_INTERVALS):
+        ks = (k,) if k in (0, 6) else (k, -k)
+        sets = "$" + "/".join(_m_tex(semitones_for_fifths(j)) for j in ks) + "$"
+        keys = " / ".join(key_name(j) for j in ((6, -6) if k == 6 else ks))
+        other = major_scale(semitones_for_fifths(k))
+        shared = cost.shared_notes(c_major, other)
+        label = f"$\\pm{k}$" if len(ks) == 2 else f"${k}$"
+        cells = [label, interval, sets, keys, str(shared), str(7 - shared)]
+        rows.append(_row([*cells, str(cost.min_motion(c_major, other))]))
+    return "\n".join(rows)
+
+
+def key_signatures() -> str:
+    """The fifteen key signatures, k = -7..7, with the major and relative minor keys (P3)."""
+    rows = ["| $k$ | major | minor | sharps or flats |", "|--:|:--|:--|:--|"]
+    for k in range(-7, 8):
+        step = 1 if k > 0 else -1
+        altered = " ".join(spell(x + step, k) for x in signature_notes(k)) or "none"
+        minor = spell(relative_minor(7 * k), k)
+        rows.append(_row([_num(k), key_name(k), minor, altered]))
+    return "\n".join(rows)
+
+
+def modes_of(n: int = 0) -> str:
+    """The seven modes of M_n, Lydian to Locrian: the window read from left to right (P4)."""
+    rows = ["| mode | home | degree | place | steps above home |", "|:--|:--|:-:|:-:|:--|"]
+    k = key_fifths(n)
+    for place, mode in enumerate(MODE_NAMES, start=-1):
+        home = mode_home(n, mode)
+        degree = MAJOR.index((home - n) % 12) + 1
+        steps = " ".join(str(d) for d in mode_intervals(mode))
+        rows.append(_row([mode, spell(home, k), str(degree), f"${place}$", steps]))
+    return "\n".join(rows)
+
+
+def _degree(offset: int) -> str:
+    """Name of a step above the home note against the major scale: 4, ♭7, ♯4."""
+    if offset in MAJOR:
+        return str(MAJOR.index(offset) + 1)
+    return "♭" + str(MAJOR.index((offset + 1) % 12) + 1)
+
+
+def modes_on(home: int = 0) -> str:
+    """The seven modes on one natural home note, Lydian to Locrian, one fifth down each (P5).
+
+    Each row names the set M_n behind the mode, its major key, the notes from ``home`` and the
+    one note lowered a semitone from the row before. ``ValueError`` if ``home`` is not natural.
+    """
+    if home % 12 not in major_scale(0):
+        raise ValueError(f"modes_on needs a natural home note, not {home}")
+    rows = [
+        f"| mode on {spell(home, 0)} | set | major key | notes | lowered |",
+        "|:--|:--|:--|:--|:--|",
+    ]
+    first = phi(home) - 12 if phi(home) > 5 else phi(home)  # F..B is -1..5
+    prev: tuple[int, ...] = ()
+    for i, mode in enumerate(MODE_NAMES):
+        k = first + 1 - i  # Lydian is one fifth above Ionian, Locrian five below
+        steps = mode_intervals(mode)
+        notes = " ".join(spell(home + d, k) for d in steps)
+        lowered = ""
+        if prev:
+            (old,) = set(prev) - set(steps)
+            name = "♯" + _degree(old - 1) if old not in MAJOR else _degree(old)
+            lowered = f"{name} $\\to$ {_degree(old - 1)}"
+        n = mode_major_root(home, mode)
+        rows.append(_row([mode, _m_name(n), key_name(k), notes, lowered]))
+        prev = steps
+    return "\n".join(rows)
+
+
+def major_spot(anchor: int = 0) -> str:
+    """The seven major scales at one anchor, in order of rising key, with the mode heard there (P7).
+
+    ``k`` is the key change in fifths from shape 1, ``c_1 - c_d``.
+    """
+    head = "| shape | set | major key | mode from {} | $c_d$ | $k$ from shape 1 |"
+    rows = [head.format(spell(anchor, 0) if anchor % 12 in major_scale(0) else NAMES[anchor])]
+    rows.append("|:-:|:--|:--|:--|:-:|:-:|")
+    for shape, n in shapes.m_shapes_at_spot(anchor):
+        cells = [str(shape), _m_name(n), key_name(key_fifths(n)), mode_name(n, anchor)]
+        k = shapes.m_key_change_fifths(1, shape)
+        rows.append(_row([*cells, f"${shapes.m_c(shape)}$", _num(k)]))
+    return "\n".join(rows)
+
+
+def major_key_change_matrix() -> str:
+    """The 7x7 table of key changes in fifths, ``c_i - c_j``; the tritone pair is in bold (P7)."""
+    head = "| from \\\\ to | " + " | ".join(str(j) for j in shapes.M_SHAPES) + " |"
+    rows = [head, "|:-:|" + ":-:|" * len(shapes.M_SHAPES)]
+    for i in shapes.M_SHAPES:
+        cells = []
+        for j in shapes.M_SHAPES:
+            k = shapes.m_key_change_fifths(i, j)
+            cells.append("$\\cdot$" if k == 0 else f"**{_num(k)}**" if abs(k) == 6 else _num(k))
+        rows.append(_row([f"**{i}**", *cells]))
+    return "\n".join(rows)
+
+
+def major_circle_walk(n: int = 0, shape: int = 1, steps: int = 7) -> str:
+    """Walk up a fifth and up three shapes at a time from shape ``shape`` of M_n (P9).
+
+    Keys are spelled with sharps added one per step; the first fret that rises is in bold.
+    """
+    stops = walk.m_walk(n, shape, steps)
+    k0 = key_fifths(n)
+    frets = []
+    for i, stop in enumerate(stops):
+        rose = i > 0 and stop.anchor_fret > stops[i - 1].anchor_fret
+        frets.append(f"**{stop.anchor_fret}**" if rose else str(stop.anchor_fret))
+    rows = [
+        "| | " + " | ".join(_m_name(s.key) for s in stops) + " |",  # unlabelled: within 72
+        "|:--|" + ":-:|" * len(stops),
+        _row(["major key", *(key_name(k0 + i) for i in range(len(stops)))]),
+        _row(["shape", *(str(s.shape) for s in stops)]),
+        _row(["anchor fret", *frets]),
     ]
     return "\n".join(rows)
 

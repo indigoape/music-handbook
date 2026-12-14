@@ -9,10 +9,10 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 
 from . import pitch, shapes
-from .fifths import phi
+from .fifths import phi, run_start
 from .tuning import Tuning, note_at, tuning
 
 STANDARD = tuning("standard")
@@ -44,9 +44,39 @@ NAMES = ("C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "
 _SUBSCRIPTS = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
 
 
-def set_name(n: int) -> str:
-    """Display name of the pentatonic set P_n with a Unicode subscript, e.g. ``"P₁₁"``."""
-    return "P" + str(n % 12).translate(_SUBSCRIPTS)
+def set_name(n: int, letter: str = "P") -> str:
+    """Display name of the set P_n (or M_n) with a Unicode subscript, e.g. ``"P₁₁"``, ``"M₁"``."""
+    return letter + str(n % 12).translate(_SUBSCRIPTS)
+
+
+_LETTERS = (("C", 0), ("D", 2), ("E", 4), ("F", 5), ("G", 7), ("A", 9), ("B", 11))
+
+
+def spell(x: int, k: int) -> str:
+    """Name note ``x`` as the key with ``k`` sharps (k > 0) or flats (k < 0) spells it.
+
+    The key is M_{7k}; its signature (``pitch.signature_notes``) alters each of those naturals
+    one semitone, so every key uses each letter once. ``ValueError`` if ``x`` is not in the key.
+    """
+    altered = set(pitch.signature_notes(k))
+    step = 1 if k > 0 else -1
+    for letter, natural in _LETTERS:
+        if natural not in altered:
+            if natural == x % 12:
+                return letter
+        elif (natural + step) % 12 == x % 12:
+            return letter + ("♯" if step > 0 else "♭")
+    raise ValueError(f"{x} is not a note of the key with signature {k:+d}")
+
+
+def key_name(k: int) -> str:
+    """Name of the major key with ``k`` sharps or flats, -7..7: ``key_name(-1)`` is ``"F"``."""
+    return spell(7 * k, k)
+
+
+def key_fifths(n: int) -> int:
+    """The signature used to spell M_n: its fifths from C taken in -5..6 (F sharp, not G flat)."""
+    return (7 * n + 5) % 12 - 5
 
 
 MONO = "DejaVu Sans Mono, monospace"
@@ -281,16 +311,24 @@ def chain(anchor: int = 9) -> str:
     return grid(panels, label_left=True)
 
 
-def circle(n: int = 0) -> str:
-    """The circle of fifths with the windows of P_n and P_(n+7) (A and E minor for n = 0)."""
+def _fifths_circle(n: int, size: int, scale: Callable[[int], frozenset[int]], label: str) -> str:
+    """The circle of fifths with the windows of ``scale(n)`` and ``scale(n + 7)``.
+
+    The window of ``scale(n)`` is a solid orange arc and the one a fifth up a dashed blue arc;
+    the note dropped is grey and the note added is blue.
+    """
     order = [(7 * i) % 12 for i in range(12)]
-    size, cx, cy, r = 900, 450, 450, 280
+    side, cx, cy, r = 900, 450, 450, 280
+    old, new = scale(n), scale(n + 7)
+    first = run_start(old)
+    if first is None:
+        raise ValueError("the scale is not a run of fifths")
 
     def pt(i: float, rad: float) -> tuple[float, float]:
         a = -math.pi / 2 + 2 * math.pi * i / 12
         return cx + rad * math.cos(a), cy + rad * math.sin(a)
 
-    def arc(i0: int, i1: int, rad: float, col: str, width: int, dash: str = "") -> str:
+    def arc(i0: int, i1: int, rad: int, col: str, width: int, dash: str = "") -> str:
         x0, y0 = pt(i0 - 0.42, rad)
         x1, y1 = pt(i1 + 0.42, rad)
         large = 1 if (i1 - i0 + 0.84) / 12 > 0.5 else 0
@@ -300,13 +338,12 @@ def circle(n: int = 0) -> str:
         )
 
     p = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" width="{size}" '
-        f'height="{size}" role="img" aria-label="Circle of fifths" font-family="{SANS}">',
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {side} {side}" width="{side}" '
+        f'height="{side}" role="img" aria-label="{label}" font-family="{SANS}">',
         f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="#D8CFBF" stroke-width="2"/>',
-        arc(phi(n), phi(n) + 4, r + 62, "#E8A33D", 22),
-        arc(phi(n + 7), phi(n + 7) + 4, r + 98, "#4E8FD6", 10, 'stroke-dasharray="14 10"'),
+        arc(first, first + size - 1, r + 62, "#E8A33D", 22),
+        arc(first + 1, first + size, r + 98, "#4E8FD6", 10, 'stroke-dasharray="14 10"'),
     ]
-    old, new = pitch.pentatonic(n), pitch.pentatonic(n + 7)
     for i, x in enumerate(order):
         px, py = pt(i, r)
         fill = "#FFFFFF"
@@ -337,6 +374,11 @@ def circle(n: int = 0) -> str:
     )
     p.append("</svg>")
     return "".join(p)
+
+
+def circle(n: int = 0) -> str:
+    """The circle of fifths with the windows of P_n and P_(n+7) (A and E minor for n = 0)."""
+    return _fifths_circle(n, 5, pitch.pentatonic, "Circle of fifths")
 
 
 def staircase(anchor: int = 9) -> str:
@@ -435,6 +477,96 @@ def moved_anchor(
         )
         caption = f"{set_name(m)}, shape {s_}\n{NAMES[home]} minor\nfret {pos[0][1]}, {move}"
         panels.append((board, caption))
+    return grid(panels, label_left=True)
+
+
+# --- Part 2: the major scale -----------------------------------------------------------------
+
+
+def major_circle(n: int = 0) -> str:
+    """The circle of fifths with the windows of M_n and M_(n+7) (C and G major for n = 0)."""
+    return _fifths_circle(n, 7, pitch.major_scale, "Circle of fifths with two major scales")
+
+
+def major_move(n: int = 0, shape: int = 1, to_shape: int = 4) -> str:
+    """Shape ``shape`` of M_n against shape ``to_shape`` of the key at the same anchor.
+
+    With the defaults: C major shape 1 against G major shape 4, both anchored on C at fret 8;
+    each F (grey) moves up one fret to F sharp (blue).
+    """
+    anchor = shapes.m_anchor_pitch(n, shape)
+    m = shapes.m_key_for_anchor(anchor, to_shape)
+    a = shapes.m_shape_positions(n, shape, STANDARD)
+    b = shapes.m_shape_positions(m, to_shape, STANDARD)
+    lost = [q for q in a if q not in b]
+    gained = [q for q in b if q not in a]
+    notes = (
+        [(s, f, "note") for s, f in sorted(set(a) & set(b))]
+        + [(s, f, "dim") for s, f in lost]
+        + [(s, f, "shared") for s, f in gained]
+    )
+    arrows = [((s, f), (s, f + 1)) for s, f in lost if (s, f + 1) in gained]
+    frets = [f for _, f in a + b]
+    return fretboard(
+        notes,
+        min(frets) - 1,
+        max(frets) + 1,
+        arrows=arrows,
+        label=f"Shape {shape} of {set_name(n, 'M')} and shape {to_shape} of {set_name(m, 'M')}",
+    )
+
+
+def major_box(n: int = 0) -> str:
+    """The seven three-notes-per-string shapes of M_n, by shape number; major root in orange."""
+    panels = []
+    for shape in shapes.M_SHAPES:
+        pos = shapes.m_shape_positions(n, shape, STANDARD)
+        frets = [f for _, f in pos]
+        lo, hi = min(frets), max(frets)
+        board = fretboard(
+            [(s, f, _style(n, s, f)) for s, f in pos],
+            lo - 1,
+            hi + 1,
+            width=900,
+            label=f"Shape {shape} of {set_name(n, 'M')}",
+        )
+        anchor = NAMES[shapes.m_anchor_pitch(n, shape)]
+        panels.append((board, f"Shape {shape} on {anchor}, frets {lo}\N{EN DASH}{hi}"))
+    return grid(panels, columns=2)
+
+
+def major_chain(anchor: int = 0) -> str:
+    """The seven major scales playable at one anchor, in fifths order, each against the one before.
+
+    Orange marks the anchor's pitch class, the home note of the mode heard from the anchor; blue
+    marks the one note that is new compared with the panel above.
+    """
+    panels = []
+    prev = None
+    pairs = shapes.m_shapes_at_spot(anchor)
+    fret = shapes.m_anchor_fret(pairs[0][1], pairs[0][0])
+    for i, (shape, n) in enumerate(pairs):
+        notes = []
+        for s, f in shapes.m_shape_positions(n, shape, STANDARD):
+            x = note_at(STANDARD, s, f)
+            if x == anchor % 12:
+                style = "root"
+            elif prev is not None and x not in pitch.major_scale(prev):
+                style = "shared"
+            else:
+                style = "note"
+            notes.append((s, f, style))
+        mode, key = pitch.mode_name(n, anchor), key_name(key_fifths(n))
+        board = fretboard(
+            notes,
+            fret - 1,
+            fret + 7,
+            label=f"{set_name(n, 'M')}, {key} major, shape {shape}, {mode}",
+            fret_numbers=i == len(pairs) - 1,
+        )
+        home = spell(anchor, key_fifths(n))
+        panels.append((board, f"{set_name(n, 'M')}, shape {shape}\n{key} major\n{home} {mode}"))
+        prev = n
     return grid(panels, label_left=True)
 
 

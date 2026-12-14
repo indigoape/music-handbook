@@ -1,13 +1,122 @@
 # The relative minor and the modes {#sec-modes}
 
-*In progress: this chapter is planned but not yet written. The paragraph below says what it will cover.*
+```{python}
+#| include: false
+from IPython.display import Markdown
 
-A major scale and its relative minor use the same seven notes: C major and A minor both sit on
-F C G D A E B, so in fifths coordinates they are one window with two different roots, as
-@prp-relative found for $P_n$. This chapter will start from that and introduce the seven modes as
-the seven choices of home note inside one window, named as in @sec-set-up: the set by its major
-root, the home note separately. Ordered along the circle of fifths, from Lydian to Locrian, the modes on one root run
-from the brightest to the darkest, each with one note a semitone lower than the mode before, the
-same one-note step that @prp-cost found between neighbouring keys. It will also tie this part
-back to the first: $P_0$ is C major, or A natural minor, with F and B left out, the two ends of
-the seven-note window.
+from fretboard import tables
+```
+
+A major scale and its relative minor use the same seven notes. C major and A natural minor are
+both $M_0$, F C G D A E B: one window in fifths coordinates, with two different home notes, just
+as @prp-relative found for $P_n$. Nothing stops us from choosing any of the other five notes as
+home. Those choices are the modes.
+
+::: {#def-modes}
+## Modes
+
+A *mode* of $M_n$ is the set $M_n$ heard from one of its seven notes, the *home* note. Standard
+theory names the mode by the scale degree of its home: degree 1 is Ionian (the major scale
+itself), 2 Dorian, 3 Phrygian, 4 Lydian, 5 Mixolydian, 6 Aeolian (the natural minor) and 7
+Locrian.
+:::
+
+The naming follows @sec-set-up: the set is named by its major root, and the home note is said
+separately. D Dorian is "$M_0$ heard from 2", A minor is "$M_0$ heard from 9". Only the home note
+changes from one mode of $M_n$ to the next; the notes, the window and the shapes on the guitar
+stay the same.
+
+::: {#prp-modes}
+## The modes read the window from left to right
+
+In fifths coordinates the seven homes of $M_n$ are the seven places of its window. In order
+from left to right, $7n-1, 7n, \dots, 7n+5$, they are the homes of
+$$
+\text{Lydian, Ionian, Mixolydian, Dorian, Aeolian, Phrygian, Locrian},
+$$
+on the notes $n+5$, $n$, $n+7$, $n+2$, $n+9$, $n+4$, $n+11$ (degrees 4, 1, 5, 2, 6, 3, 7). In
+particular the relative minor, the Aeolian mode, is on $n+9 = n-3$, at place $7n+3$: the same
+home note, at the same place, as the minor pentatonic in @sec-fifths.
+:::
+
+::: {.proof}
+The place of the home $n+x$ is $\varphi(n+x) = 7n + \varphi(x)$, and for the degrees
+$x = 5, 0, 7, 2, 9, 4, 11$ the values $\varphi(x) = 35, 0, 49, 14, 63, 28, 77$ are
+$-1, 0, 1, 2, 3, 4, 5$ modulo 12.
+:::
+
+```{python}
+#| label: tbl-modes-of
+#| tbl-cap: "The seven modes of $M_0$, in the order of their homes along the window F C G D A E B. \"Place\" is the home's position in the window, $\\varphi(\\text{home}) - 7n$; the last column gives the mode's notes in semitones above its home."
+Markdown(tables.modes_of())
+```
+
+Read down the last column of @tbl-modes-of and the steps get darker: each row lowers some notes
+against the row above. That pattern is clearest when the home note stays fixed and the set
+changes instead.
+
+## The modes on one home note {.unnumbered}
+
+Play every mode on C. C Lydian is the set in which C sits at the left end of the window, C Ionian
+the set in which C is one place in, and so on to C Locrian, where C is at the right end.
+
+::: {#prp-modes-on}
+## From Lydian to Locrian, one note at a time
+
+On a fixed home note $r$, the modes Lydian, Ionian, Mixolydian, Dorian, Aeolian, Phrygian,
+Locrian belong to the sets
+$$
+M_{r+7},\; M_r,\; M_{r-7},\; M_{r-14},\; M_{r-21},\; M_{r-28},\; M_{r-35},
+$$
+each one fifth below the one before. So each mode has exactly one note one semitone lower than
+the mode before: in turn the degrees 4, 7, 3, 6, 2 and 5 of the major scale on $r$ are lowered
+(♯4 $\to$ 4, 7 $\to$ ♭7, 3 $\to$ ♭3, 6 $\to$ ♭6, 2 $\to$ ♭2, 5 $\to$ ♭5).
+:::
+
+::: {.proof}
+By @prp-modes the home of the $i$-th mode in the list ($i = 0, \dots, 6$) sits at place
+$7n + i - 1$ of the window of its set $M_n$. With the home fixed at $r$, $\varphi(r) = 7n + i - 1$,
+so each step down the list lowers $7n$ by one: one fifth down. By @prp-major-cost with $k=-1$,
+one note changes, down one semitone. It is the note at the right end of the old window, the
+7th degree of the old set, which leaves as the window slides left. Listing those notes for
+$r=0$ (F♯, B, E, A, D, G, each lowered; see @tbl-modes-on) gives the degrees, and transposing gives any $r$.
+:::
+
+```{python}
+#| label: tbl-modes-on
+#| tbl-cap: "The seven modes on C, from the brightest to the darkest. Each row is the set one fifth below the row above, and lowers exactly one note by one semitone."
+Markdown(tables.modes_on())
+```
+
+This is the usual order "from bright to dark". Adding up the seven steps above the home, Lydian
+has 39 semitones and each mode after it one fewer, down to 33 for Locrian. In this book that
+order is not a matter of taste: it is the window of @prp-major-window read from left to right,
+and each step is the one-note change of @prp-major-cost.
+
+## Back to the pentatonic {.unnumbered}
+
+The first part of the book worked with five notes, and the middle five of the major window are
+exactly a pentatonic window.
+
+::: {#prp-pentatonic-in-major}
+## The pentatonic is the major scale without its ends
+
+$$
+P_n = M_n \setminus \{\, n+5,\; n+11 \,\}.
+$$
+The two notes left out are the ends of the window of $M_n$, a tritone apart: the 4th and 7th of
+the major scale on $n$, or the 6th and 2nd of the natural minor on $n-3$.
+:::
+
+::: {.proof}
+By @prp-window and @prp-major-window, $\varphi(P_n) = \{7n,\dots,7n+4\}$ is
+$\varphi(M_n) = \{7n-1,\dots,7n+5\}$ without its two ends, which are $\varphi(n+5)$ and
+$\varphi(n+11)$. On the minor side, $n+5 = (n-3) + 8$ and $n+11 = (n-3)+14 \equiv (n-3)+2$:
+the 6th and the 2nd above the minor home.
+:::
+
+So $P_0$ is C major, or A natural minor, with F and B left out. On the guitar: A minor pentatonic
+is A natural minor without its 2nd (B) and 6th (F); add those two notes to any pentatonic box and
+you have the major scale of the same set. Add them to the minor pentatonic on D, $P_5$, and you
+have D natural minor, $M_5$: F major. Put the other way round, the pentatonic is the major
+scale with its one tritone taken out.

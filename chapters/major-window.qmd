@@ -1,12 +1,69 @@
 # The major scale as a window of seven {#sec-major-window}
 
-*In progress: this chapter is planned but not yet written. The paragraph below says what it will cover.*
+```{python}
+#| include: false
+from fretboard import figures
+from fretboard.display import show
+```
 
-This chapter does for the major scale what @sec-fifths did for the pentatonic sets $P_n$. It
-will write the major scale on $n$ in $\mathbb{Z}_{12}$, as in @def-pitch-classes, and map it to
-fifths coordinates with $\varphi$ from @def-phi. The aim is the seven-note counterpart of
-@prp-window: every major scale as a block of neighbours on the circle of fifths,
-$\{7n-1,\dots,7n+5\}$, the window of $P_n$ with one more fifth at each end (F and B for C major).
-As with $P_n$, the scale is named by its major root and the mode is stated separately.
-Transposition is again translation, so the rest of this part can reuse the arithmetic of the
-first.
+This part asks the questions of the first part again for the seven-note major scale. The
+pentatonic answers came from one fact, @prp-window: in fifths coordinates a pentatonic set is
+five neighbours. The major scale is seven neighbours, and almost everything else follows the
+same way.
+
+::: {#def-major}
+## Major scales
+
+The major scale with root $n$ is the set
+$$
+M_n = n + \{0,2,4,5,7,9,11\}.
+$$
+Example: $M_0 = \{0,2,4,5,7,9,11\}$ = C, D, E, F, G, A, B, the white keys. There are twelve of
+them, one for each $n$, all different.
+:::
+
+As with $P_n$ in @sec-set-up, the set is named by its major root and the home note is stated
+separately, only when it matters. A minor and C major are both $M_0$: A natural minor is "$M_0$
+heard from 9", C major is "$M_0$ heard from 0". @sec-modes gives the other five home notes their
+names.
+
+::: {#prp-major-window}
+## A major scale is a window of seven
+
+In fifths coordinates every major scale is seven consecutive integers:
+$$
+\varphi(M_n) = \{\,7n-1,\; 7n,\; 7n+1,\; \dots,\; 7n+5\,\}.
+$$
+It is the window $\{7n,\dots,7n+4\}$ of $P_n$ with one more fifth at each end: the 4th degree
+$n+5$ at $7n-1$ and the 7th degree $n+11$ at $7n+5$. Conversely, a set of seven notes is a major
+scale exactly when its fifths coordinates are seven consecutive integers.
+:::
+
+::: {.proof}
+$\varphi(\{0,2,4,5,7,9,11\}) = \{0,14,28,35,49,63,77\} \equiv \{0,2,4,11,1,3,5\}$, which is
+$\{-1,0,1,\dots,5\}$ since $11 \equiv -1$. As in @prp-window, $\varphi(n+x) = 7n + \varphi(x)$,
+which gives the window of $M_n$. Its middle five values are the window of $P_n$; at the ends,
+$\varphi(n+5) = 7n + 35 \equiv 7n - 1$ and $\varphi(n+11) = 7n + 77 \equiv 7n + 5$.
+
+Conversely, suppose $\varphi$ of a seven-note set is $\{s, s+1, \dots, s+6\}$. Put
+$n = 7(s+1)$. Then $7n = 49(s+1) \equiv s+1$, so the run starts at $7n - 1$ and the set is $M_n$,
+because $\varphi$ is its own inverse (@prp-automorphism). Each of the twelve starting values $s$
+gives one major scale, so there are no others.
+:::
+
+So C major is the window $\{-1,0,1,2,3,4,5\}$ = F C G D A E B, seven neighbours on the circle of
+fifths (@fig-major-circle). The middle five, C G D A E, are $P_0$; the major scale adds F on
+the left and B on the right. Those two ends are six fifths apart, a tritone: F to B is the only
+tritone inside a major scale, and it will come back in each chapter of this part.
+
+Transposition is again translation. Moving $M_n$ up $t$ semitones gives $M_{n+t}$, whose window
+starts at $7(n+t) - 1$: the window slides by $k = 7t \pmod{12}$ places, the number of fifths
+moved, exactly as in @sec-fifths. So the arithmetic of the first part carries over; only the
+length of the window has changed, from five to seven.
+
+```{python}
+#| label: fig-major-circle
+#| fig-cap: "The circle of fifths. Orange arc: $M_0$ (C major, or A natural minor), F C G D A E B. Dashed blue arc: $M_7$ (G major), C G D A E B F♯. Up a fifth slides the window one step clockwise: F (grey) is dropped and F♯ (blue) is added, one semitone higher."
+#| out-width: 60%
+show(figures.major_circle())
+```
