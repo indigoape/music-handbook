@@ -6,6 +6,22 @@ follows [Keep a Changelog](https://keepachangelog.com/) and the package uses
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-14
+
+The book is complete: every chapter planned in 1.1.0 is written, with no "In progress"
+stubs left.
+
+### Changed
+- Breaking for readers of 1.x: scales are named by their major root ($P_n$, $M_n$) since 1.2.0,
+  so definitions, propositions and tables use the new names and offsets.
+
+### Summary since 1.1.1
+- 1.2.0: major-root notation (#5).
+- 1.3.0: "Moving the anchor" (part 1).
+- 1.4.0: part 3, the sixth-diminished scales, and the Afterword.
+- 1.5.0: part 2, the major scale and its modes.
+- 1.6.0: part 4, "Learning a song: House of the Rising Sun".
+
 ## [1.6.0] - 2026-12-14
 
 ### Added

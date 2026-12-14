@@ -15,4 +15,4 @@ Modules (see ``tests/test_*.py`` for the contract each one must meet):
   and ``chord_pcs`` need music21, from the ``book`` group; nothing else imports it).
 """
 
-__version__ = "1.6.0"
+__version__ = "2.0.0"
