@@ -6,11 +6,12 @@ is n. The minor pentatonic on m is the same set, P_{m+3}. Fifths window: phi(P_n
 ..., 7n+4} (mod 12). Shape numbering, the key-change cost k and the shared-note count 5 - |k|
 are unchanged by the re-indexing.
 
-The old minor-root API (``pitch.minor_pentatonic(m)`` and the ``shapes`` / ``cost`` functions
-whose key argument is a minor root) keeps its meaning, so every existing test stays valid. The
-major-root API is added beside it, and the minor-root functions are now thin wrappers over it.
+Since fretboard 3.0.0 the major-root API is the only one: the ``shapes``, ``cost`` and ``walk``
+functions take the major root n. ``pitch.minor_pentatonic(m)`` and ``pitch.relative_major(m)``
+stay, because the book states the relation; the facts once checked through minor-root functions
+are checked here through ``relative_major`` (minor key m is the set P_{m+3}).
 
-API the implementer should provide (``n`` is a major root, ``m`` a minor root, both 0..11):
+API under test (``n`` is a major root, ``m`` a minor root, both 0..11):
 
 ``fretboard.pitch``
 - ``pentatonic(n) -> frozenset[int]``: P_n = ``{(n + d) % 12 for d in (0, 2, 4, 7, 9)}``.
@@ -18,19 +19,19 @@ API the implementer should provide (``n`` is a major root, ``m`` a minor root, b
 - ``relative_minor(n) -> int``: ``(n - 3) % 12``, the minor home note of P_n.
 - ``minor_pentatonic(m)`` (existing, unchanged): equals ``pentatonic(relative_major(m))``.
 
-``fretboard.shapes`` (same as the minor-root functions, but the key is the major root n)
-- ``p_anchor_pitch(n, shape) -> int``: ``(n + E_shape) % 12`` with E = (-3, 0, 2, 4, 7).
-- ``p_anchor_fret(n, shape) -> int``: fret of that anchor on the low E string, in 1..12.
-- ``p_key_for_anchor(anchor, shape) -> int``: ``(anchor - E_shape) % 12``.
-- ``p_shapes_at_spot(anchor) -> list[(shape, n)]``: shapes 4, 1, 3, 5, 2 with major roots.
-- ``p_shape_positions(n, shape, tun) -> list[(string, fret)]``: as ``shape_positions``.
-- ``p_c(shape) -> int``: c_shape = phi(E_shape) = (3, 0, 2, 4, 1), the anchor's place in the window.
+``fretboard.shapes`` (the key is the major root n)
+- ``anchor_pitch(n, shape) -> int``: ``(n + E_shape) % 12`` with E = (-3, 0, 2, 4, 7).
+- ``anchor_fret(n, shape) -> int``: fret of that anchor on the low E string, in 1..12.
+- ``key_for_anchor(anchor, shape) -> int``: ``(anchor - E_shape) % 12``.
+- ``shapes_at_spot(anchor) -> list[(shape, n)]``: shapes 4, 1, 3, 5, 2 with major roots.
+- ``shape_positions(n, shape, tun) -> list[(string, fret)]``: the 12-note box of shape s of P_n.
+- ``c(shape) -> int``: c_shape = phi(E_shape) = (3, 0, 2, 4, 1), the anchor's place in the window.
 
 ``fretboard.walk``
-- ``p_walk(n, shape, steps) -> list[Stop]``: as ``walk``, with ``Stop.key`` a major root.
+- ``walk(n, shape, steps) -> list[Stop]``: the seam walk, with ``Stop.key`` a major root.
 
 ``fretboard.cost``
-- ``note_changes_p(n, k) -> frozenset[(old, new)]``: as ``note_changes`` for P_n moved k fifths.
+- ``note_changes(n, k) -> frozenset[(old, new)]``: the notes that change when P_n moves k fifths.
 """
 
 import itertools
@@ -131,55 +132,61 @@ def test_major_root_is_where_the_fifths_run_starts(n):
 
 
 def test_p_0_anchors_are_the_a_minor_anchors():
-    assert [shapes.p_anchor_pitch(0, s) for s in range(1, 6)] == [9, 0, 2, 4, 7]  # A C D E G
+    assert [shapes.anchor_pitch(0, s) for s in range(1, 6)] == [9, 0, 2, 4, 7]  # A C D E G
 
 
 @given(pitch_classes, shape_numbers)
-def test_p_anchor_pitch_is_major_root_plus_offset(n, s):
-    assert shapes.p_anchor_pitch(n, s) == (n + E[s - 1]) % 12
-    assert shapes.p_anchor_pitch(n, s) in pitch.pentatonic(n)
+def test_anchor_pitch_is_major_root_plus_offset(n, s):
+    assert shapes.anchor_pitch(n, s) == (n + E[s - 1]) % 12
+    assert shapes.anchor_pitch(n, s) in pitch.pentatonic(n)
 
 
 @given(pitch_classes, shape_numbers)
-def test_p_anchor_pitch_agrees_with_the_minor_root_function(n, s):
-    assert shapes.p_anchor_pitch(n, s) == shapes.anchor_pitch((n - 3) % 12, s)
+def test_anchor_of_minor_key_m_is_m_plus_its_minor_pentatonic_degree(n, s):
+    # The anchor of shape s of the minor key m is m + D_s, D = (0, 3, 5, 7, 10).
+    m = pitch.relative_minor(n)
+    assert (
+        shapes.anchor_pitch(pitch.relative_major(m), s)
+        == (m + pitch.minor_pentatonic_degrees()[s - 1]) % 12
+    )
 
 
 def test_shape_1_of_p_0_is_at_fret_5():
-    assert shapes.p_anchor_fret(0, 1) == 5
-    assert [shapes.p_anchor_fret(0, s) for s in range(1, 6)] == [5, 8, 10, 12, 3]
+    assert shapes.anchor_fret(0, 1) == 5
+    assert [shapes.anchor_fret(0, s) for s in range(1, 6)] == [5, 8, 10, 12, 3]
 
 
 @given(pitch_classes, shape_numbers)
-def test_p_anchor_fret_is_the_fret_of_the_anchor_on_low_e(n, s):
-    f = shapes.p_anchor_fret(n, s)
+def test_anchor_fret_is_the_fret_of_the_anchor_on_low_e(n, s):
+    f = shapes.anchor_fret(n, s)
     assert 1 <= f <= 12
-    assert tuning.note_at(tuning.tuning("standard"), 0, f) == shapes.p_anchor_pitch(n, s)
+    assert tuning.note_at(tuning.tuning("standard"), 0, f) == shapes.anchor_pitch(n, s)
 
 
 @given(pitch_classes, shape_numbers)
-def test_p_key_for_anchor_inverts_p_anchor_pitch(n, s):
-    assert shapes.p_key_for_anchor(shapes.p_anchor_pitch(n, s), s) == n
+def test_key_for_anchor_inverts_anchor_pitch(n, s):
+    assert shapes.key_for_anchor(shapes.anchor_pitch(n, s), s) == n
 
 
 def test_shape_1_of_p_0_is_the_box_at_frets_5_to_8():
-    std = shapes.p_shape_positions(0, 1, tuning.tuning("standard"))
+    std = shapes.shape_positions(0, 1, tuning.tuning("standard"))
     assert std == A_MINOR_SHAPE_1_STANDARD
     assert (min(f for _, f in std), max(f for _, f in std)) == (5, 8)
-    af = shapes.p_shape_positions(0, 1, tuning.tuning("all-fourths"))
+    af = shapes.shape_positions(0, 1, tuning.tuning("all-fourths"))
     assert af == A_MINOR_SHAPE_1_ALL_FOURTHS
 
 
 @given(pitch_classes, shape_numbers, tuning_names)
-def test_p_shape_positions_equal_the_minor_root_shape_positions(n, s, name):
+def test_shape_of_minor_key_m_is_a_box_of_the_minor_pentatonic_on_m(m, s, name):
     tun = tuning.tuning(name)
-    assert shapes.p_shape_positions(n, s, tun) == shapes.shape_positions((n - 3) % 12, s, tun)
+    pos = shapes.shape_positions(pitch.relative_major(m), s, tun)
+    assert {tuning.note_at(tun, string, fret) for string, fret in pos} == pitch.minor_pentatonic(m)
 
 
 @given(pitch_classes, shape_numbers, tuning_names)
 def test_p_shape_is_a_box_of_the_scale_p_n(n, s, name):
     tun = tuning.tuning(name)
-    pos = shapes.p_shape_positions(n, s, tun)
+    pos = shapes.shape_positions(n, s, tun)
     assert len(pos) == 12
     notes = {tuning.note_at(tun, string, fret) for string, fret in pos}
     assert notes == pitch.pentatonic(n)
@@ -190,32 +197,35 @@ def test_p_shape_is_a_box_of_the_scale_p_n(n, s, name):
 
 def test_the_five_keys_at_the_a_spot_are_p5_p0_p7_p2_p9():
     # Issue #5: "now P_5, P_0, P_7, P_2, P_9 for shapes 4, 1, 3, 5, 2".
-    assert shapes.p_shapes_at_spot(9) == [(4, 5), (1, 0), (3, 7), (5, 2), (2, 9)]
+    assert shapes.shapes_at_spot(9) == [(4, 5), (1, 0), (3, 7), (5, 2), (2, 9)]
 
 
 def test_the_five_keys_at_the_g_spot_exercise_2():
     # Minor keys C, G, D, A, E are P_3, P_10, P_5, P_0, P_7.
-    assert shapes.p_shapes_at_spot(7) == [(4, 3), (1, 10), (3, 5), (5, 0), (2, 7)]
+    assert shapes.shapes_at_spot(7) == [(4, 3), (1, 10), (3, 5), (5, 0), (2, 7)]
 
 
 @given(pitch_classes)
 def test_shape_order_is_4_1_3_5_2_at_every_spot_by_major_root(p):
-    assert [s for s, _ in shapes.p_shapes_at_spot(p)] == [4, 1, 3, 5, 2]
+    assert [s for s, _ in shapes.shapes_at_spot(p)] == [4, 1, 3, 5, 2]
 
 
 @given(pitch_classes)
 def test_keys_at_a_spot_by_major_root_are_consecutive_fifths_and_contain_the_anchor(p):
-    pairs = shapes.p_shapes_at_spot(p)
+    pairs = shapes.shapes_at_spot(p)
     keys = [n for _, n in pairs]
     assert [(b - a) % 12 for a, b in itertools.pairwise(keys)] == [7, 7, 7, 7]
     assert set(keys) == {n for n in range(12) if p in pitch.pentatonic(n)}
     for shape, n in pairs:
-        assert shapes.p_anchor_pitch(n, shape) == p
+        assert shapes.anchor_pitch(n, shape) == p
 
 
 @given(pitch_classes)
-def test_p_shapes_at_spot_is_the_minor_root_list_shifted_by_three(p):
-    assert shapes.p_shapes_at_spot(p) == [(s, (m + 3) % 12) for s, m in shapes.shapes_at_spot(p)]
+def test_minor_keys_at_a_spot_are_the_major_roots_shifted_down_three(p):
+    for shape, n in shapes.shapes_at_spot(p):
+        m = pitch.relative_minor(n)
+        assert m == (n - 3) % 12
+        assert (m + pitch.minor_pentatonic_degrees()[shape - 1]) % 12 == p
 
 
 # --- Key-change cost unchanged: k fifths, 5 - |k| shared notes, |k| changes ---------------------
@@ -245,7 +255,7 @@ def test_p_window_moves_k_places_under_phi(n, k):
 def test_p_changed_notes_move_one_semitone_down_for_k_positive(n, k):
     n2 = pitch.transpose(n, fifths.semitones_for_fifths(k))
     old_scale, new_scale = pitch.pentatonic(n), pitch.pentatonic(n2)
-    changes = cost.note_changes_p(n, k)
+    changes = cost.note_changes(n, k)
     assert len(changes) == abs(k)
     assert {old for old, _ in changes} == old_scale - new_scale
     assert {new for _, new in changes} == new_scale - old_scale
@@ -253,19 +263,24 @@ def test_p_changed_notes_move_one_semitone_down_for_k_positive(n, k):
     assert all(new == (old + step) % 12 for old, new in changes)
 
 
-def test_note_changes_p_book_examples():
-    assert cost.note_changes_p(0, 1) == frozenset({(0, 11)})  # C major -> G major: C -> B
-    assert cost.note_changes_p(0, 0) == frozenset()
+def test_note_changes_book_examples():
+    assert cost.note_changes(0, 1) == frozenset({(0, 11)})  # C major -> G major: C -> B
+    assert cost.note_changes(0, 0) == frozenset()
 
 
 @given(pitch_classes, fifths_moves)
-def test_note_changes_p_equals_the_minor_root_changes(n, k):
-    assert cost.note_changes_p(n, k) == cost.note_changes((n - 3) % 12, k)
+def test_note_changes_of_minor_key_m_are_those_of_its_set(m, k):
+    # Minor key m and its set P_{m+3} are the same notes, so the same notes change.
+    m2 = pitch.transpose(m, fifths.semitones_for_fifths(k))
+    old, new = pitch.minor_pentatonic(m), pitch.minor_pentatonic(m2)
+    changes = cost.note_changes(pitch.relative_major(m), k)
+    assert {x for x, _ in changes} == old - new
+    assert {y for _, y in changes} == new - old
 
 
 @given(pitch_classes, shape_numbers, shape_numbers)
 def test_moving_between_shapes_at_a_spot_shares_five_minus_abs_k_by_major_root(p, i, j):
-    ni, nj = shapes.p_key_for_anchor(p, i), shapes.p_key_for_anchor(p, j)
+    ni, nj = shapes.key_for_anchor(p, i), shapes.key_for_anchor(p, j)
     k = shapes.key_change_fifths(i, j)
     assert (nj - ni) % 12 == fifths.semitones_for_fifths(k)
     assert cost.shared_notes(pitch.pentatonic(ni), pitch.pentatonic(nj)) == 5 - abs(k)
@@ -274,7 +289,7 @@ def test_moving_between_shapes_at_a_spot_shares_five_minus_abs_k_by_major_root(p
 # --- Helpers the book's re-indexed text and tables use -------------------------------------------
 # relative_minor(n) = n - 3 (the minor home note of P_n); c_s = phi(a_s) = (3, 0, 2, 4, 1), the
 # place of the anchor in the window {7n, ..., 7n + 4} (Proposition "five shapes at one spot");
-# p_walk is the seam walk with keys given as major roots (table in "The seam").
+# walk is the seam walk with keys given as major roots (table in "The seam").
 
 
 @given(pitch_classes)
@@ -284,28 +299,28 @@ def test_relative_minor_is_three_semitones_down_and_inverts_relative_major(n):
     assert pitch.pentatonic(n) == pitch.minor_pentatonic(pitch.relative_minor(n))
 
 
-def test_p_c_is_phi_of_the_anchor_offsets():
-    assert [shapes.p_c(s) for s in range(1, 6)] == [3, 0, 2, 4, 1]
-    assert [shapes.p_c(s) for s in range(1, 6)] == [fifths.phi(a) for a in E]
+def test_c_is_phi_of_the_anchor_offsets():
+    assert [shapes.c(s) for s in range(1, 6)] == [3, 0, 2, 4, 1]
+    assert [shapes.c(s) for s in range(1, 6)] == [fifths.phi(a) for a in E]
 
 
 @given(pitch_classes, shape_numbers)
-def test_p_c_is_the_place_of_the_anchor_in_the_window_of_p_n(n, s):
-    assert fifths.phi(shapes.p_anchor_pitch(n, s)) == (7 * n + shapes.p_c(s)) % 12
+def test_c_is_the_place_of_the_anchor_in_the_window_of_p_n(n, s):
+    assert fifths.phi(shapes.anchor_pitch(n, s)) == (7 * n + shapes.c(s)) % 12
 
 
 @given(shape_numbers, shape_numbers)
-def test_key_change_in_fifths_is_p_c_i_minus_p_c_j(i, j):
-    assert shapes.key_change_fifths(i, j) == shapes.p_c(i) - shapes.p_c(j)
+def test_key_change_in_fifths_is_c_i_minus_c_j(i, j):
+    assert shapes.key_change_fifths(i, j) == shapes.c(i) - shapes.c(j)
 
 
-def test_sorting_shapes_by_minus_p_c_gives_4_1_3_5_2():
-    assert sorted(range(1, 6), key=lambda s: -shapes.p_c(s)) == [4, 1, 3, 5, 2]
+def test_sorting_shapes_by_minus_c_gives_4_1_3_5_2():
+    assert sorted(range(1, 6), key=lambda s: -shapes.c(s)) == [4, 1, 3, 5, 2]
 
 
-def test_p_walk_from_p_0_shape_1_matches_the_book_table():
+def test_walk_from_p_0_shape_1_matches_the_book_table():
     # P_0 P_7 P_2 P_9 P_4 P_11 P_6 (A E B F# C# G# Eb minor); frets 5 5 5 5 4 4 4.
-    assert [tuple(s) for s in walk.p_walk(0, 1, 6)] == [
+    assert [tuple(s) for s in walk.walk(0, 1, 6)] == [
         (0, 1, 5),
         (7, 3, 5),
         (2, 5, 5),
@@ -317,9 +332,11 @@ def test_p_walk_from_p_0_shape_1_matches_the_book_table():
 
 
 @given(pitch_classes, shape_numbers, st.integers(0, 12))
-def test_p_walk_is_the_minor_root_walk_with_keys_three_up(n, s, steps):
-    minor = walk.walk((n - 3) % 12, s, steps)
-    assert walk.p_walk(n, s, steps) == [m._replace(key=(m.key + 3) % 12) for m in minor]
+def test_walk_from_minor_key_m_steps_its_minor_key_up_a_fifth(m, s, steps):
+    stops = walk.walk(pitch.relative_major(m), s, steps)
+    assert [pitch.relative_minor(stop.key) for stop in stops] == [
+        (m + 7 * i) % 12 for i in range(steps + 1)
+    ]
 
 
 def test_the_walk_table_names_each_stop_by_its_set_and_its_minor_key():
@@ -363,7 +380,7 @@ def test_appendix_b_name_the_set():
 
 def test_appendix_b_d_minor_is_p_5_and_differs_from_p_0_by_e_to_f():
     assert pitch.minor_pentatonic(2) == pitch.pentatonic(5) == frozenset({5, 7, 9, 0, 2})
-    assert cost.note_changes_p(0, -1) == frozenset({(4, 5)})
+    assert cost.note_changes(0, -1) == frozenset({(4, 5)})
 
 
 @given(pitch_classes)

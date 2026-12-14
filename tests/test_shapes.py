@@ -1,23 +1,28 @@
 """Tests for ``fretboard.shapes``: the five shapes and the key change at a fixed spot.
 
 Rule: "One fretboard, every key", Definition "Shapes and the anchor", Proposition "key change at a
-fixed spot" (Delta = D_i - D_j), the 5x5 table (k = c_i - c_j, c = phi(D) = (0, -3, -1, 1, -2)),
-Proposition "five shapes at one spot" (order 4, 1, 3, 5, 2) and Appendix A's shape figures.
+fixed spot" (Delta = D_i - D_j), the 5x5 table (k = c_i - c_j), Proposition "five shapes at one
+spot" (order 4, 1, 3, 5, 2) and Appendix A's shape figures.
+
+Keys are major roots n (the set P_n). The guitar facts below are stated for minor keys (A minor
+is the minor home note 9), so each test turns the minor key r into its set with
+``relative_major(r) = r + 3`` and back with ``relative_minor``; the anchor of shape s of the
+minor key r is r + D_s with D = (0, 3, 5, 7, 10).
 
 API under test (shapes are 1..5, keys and anchors are pitch classes, string 0 is the low E):
 
-- ``anchor_pitch(key, shape) -> int``: ``key + D_shape mod 12``.
-- ``anchor_fret(key, shape) -> int``: fret of the anchor on the low E string, in 1..12
+- ``anchor_pitch(n, shape) -> int``: ``n + a_shape mod 12``, a = (-3, 0, 2, 4, 7).
+- ``anchor_fret(n, shape) -> int``: fret of the anchor on the low E string, in 1..12
   (so A minor shape 4 is fret 12, shape 5 is fret 3). Same in standard and all-fourths.
-- ``key_for_anchor(anchor, shape) -> int``: ``anchor - D_shape mod 12``.
+- ``key_for_anchor(anchor, shape) -> int``: ``anchor - a_shape mod 12``.
 - ``key_change(i, j) -> int``: ``(D_i - D_j) mod 12``, semitones, 0..11.
 - ``key_change_fifths(i, j) -> int``: ``c_i - c_j`` (unreduced; always within -4..4).
 - ``key_change_table()``: 5x5 tuple of tuples, ``table[i - 1][j - 1] == key_change_fifths(i, j)``.
 - ``change_label(k) -> str``: ``"unison"``, or ``"<P5|P4|M2|m3|M3|m2> <up|down>"``.
-- ``shapes_at_spot(anchor) -> list[(shape, key)]``: the five playable shapes by rising key.
-- ``shape_positions(key, shape, tun) -> list[(string, fret)]``: 12 positions, low to high, two
+- ``shapes_at_spot(anchor) -> list[(shape, n)]``: the five playable shapes by rising key.
+- ``shape_positions(n, shape, tun) -> list[(string, fret)]``: 12 positions, low to high, two
   per string. Notes are consecutive scale notes going up from the anchor at
-  ``anchor_fret(key, shape)`` on string 0; frets are unreduced non-negative integers.
+  ``anchor_fret(n, shape)`` on string 0; frets are unreduced non-negative integers.
 """
 
 import itertools
@@ -27,6 +32,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from fretboard import fifths, pitch, shapes, tuning
+from fretboard.pitch import relative_major, relative_minor
 
 D = (0, 3, 5, 7, 10)
 pitch_classes = st.integers(0, 11)
@@ -70,38 +76,48 @@ BOOK_LABELS = {
 
 
 def test_a_minor_anchors():
-    assert [shapes.anchor_pitch(9, s) for s in range(1, 6)] == [9, 0, 2, 4, 7]  # A C D E G
+    assert [shapes.anchor_pitch(relative_major(9), s) for s in range(1, 6)] == [
+        9,
+        0,
+        2,
+        4,
+        7,
+    ]  # A C D E G
 
 
 @given(pitch_classes, shape_numbers)
 def test_anchor_pitch_is_key_plus_degree(r, s):
-    assert shapes.anchor_pitch(r, s) == (r + D[s - 1]) % 12
+    assert shapes.anchor_pitch(relative_major(r), s) == (r + D[s - 1]) % 12
 
 
 @given(pitch_classes, shape_numbers)
 def test_anchor_pitch_is_a_note_of_the_scale(r, s):
-    assert shapes.anchor_pitch(r, s) in pitch.minor_pentatonic(r)
+    assert shapes.anchor_pitch(relative_major(r), s) in pitch.minor_pentatonic(r)
 
 
 def test_a_minor_anchor_frets():
     # Shape 1 at fret 5 (the overlay figure), shape 3 at fret 10 and shape 4 at fret 12, shape 5
     # at fret 3 (the five-shape figure: shape 5 frets 2-5), shape 2 at fret 8.
-    assert [shapes.anchor_fret(9, s) for s in range(1, 6)] == [5, 8, 10, 12, 3]
+    assert [shapes.anchor_fret(relative_major(9), s) for s in range(1, 6)] == [5, 8, 10, 12, 3]
 
 
 def test_other_anchor_frets_from_the_book():
     # Exercise 2: anchor G is at low E fret 3, for G minor shape 1 and C minor shape 4.
-    assert shapes.anchor_fret(7, 1) == 3
-    assert shapes.anchor_fret(0, 4) == 3
-    assert shapes.anchor_fret(1, 4) == 4  # C# minor shape 4 is anchored on G# at fret 4
-    assert shapes.anchor_fret(8, 1) == 4  # G# minor shape 1, same spot
+    assert shapes.anchor_fret(relative_major(7), 1) == 3
+    assert shapes.anchor_fret(relative_major(0), 4) == 3
+    assert (
+        shapes.anchor_fret(relative_major(1), 4) == 4
+    )  # C# minor shape 4 is anchored on G# at fret 4
+    assert shapes.anchor_fret(relative_major(8), 1) == 4  # G# minor shape 1, same spot
 
 
 @given(pitch_classes, shape_numbers)
 def test_anchor_fret_is_the_fret_of_the_anchor_on_low_e(r, s):
-    f = shapes.anchor_fret(r, s)
+    f = shapes.anchor_fret(relative_major(r), s)
     assert 1 <= f <= 12
-    assert tuning.note_at(tuning.tuning("standard"), 0, f) == shapes.anchor_pitch(r, s)
+    assert tuning.note_at(tuning.tuning("standard"), 0, f) == shapes.anchor_pitch(
+        relative_major(r), s
+    )
 
 
 # --- Proposition "key change at a fixed spot": r = p - D_s, Delta = D_i - D_j -------------------
@@ -109,12 +125,13 @@ def test_anchor_fret_is_the_fret_of_the_anchor_on_low_e(r, s):
 
 @given(pitch_classes, shape_numbers)
 def test_key_for_anchor_inverts_anchor_pitch(r, s):
-    assert shapes.key_for_anchor(shapes.anchor_pitch(r, s), s) == r
+    n = relative_major(r)
+    assert shapes.key_for_anchor(shapes.anchor_pitch(n, s), s) == n
 
 
 def test_keys_at_the_a_anchor():
     # Chain figure: shape 1 A, 2 F#, 3 E, 4 D, 5 B.
-    assert [shapes.key_for_anchor(9, s) for s in range(1, 6)] == [9, 6, 4, 2, 11]
+    assert [relative_minor(shapes.key_for_anchor(9, s)) for s in range(1, 6)] == [9, 6, 4, 2, 11]
 
 
 @given(pitch_classes, shape_numbers, shape_numbers)
@@ -191,13 +208,17 @@ def test_exercise_3_exactly_three_notes_change_for_four_moves():
 # --- Proposition "five shapes at one spot": 4 -> 1 -> 3 -> 5 -> 2 --------------------------------
 
 
+def _minor_keys_at_spot(anchor):
+    return [(s, relative_minor(n)) for s, n in shapes.shapes_at_spot(anchor)]
+
+
 def test_shapes_at_the_a_anchor():
-    assert shapes.shapes_at_spot(9) == [(4, 2), (1, 9), (3, 4), (5, 11), (2, 6)]  # D A E B F#
+    assert _minor_keys_at_spot(9) == [(4, 2), (1, 9), (3, 4), (5, 11), (2, 6)]  # D A E B F#
 
 
 def test_shapes_at_the_g_anchor_exercise_2():
     # Keys C (shape 4), G (1), D (3), A (5), E (2): "shapes 4, 1, 3, 5, 2 again".
-    assert shapes.shapes_at_spot(7) == [(4, 0), (1, 7), (3, 2), (5, 9), (2, 4)]
+    assert _minor_keys_at_spot(7) == [(4, 0), (1, 7), (3, 2), (5, 9), (2, 4)]
 
 
 @given(pitch_classes)
@@ -207,14 +228,14 @@ def test_shape_order_is_4_1_3_5_2_at_every_spot(p):
 
 @given(pitch_classes)
 def test_keys_at_a_spot_are_consecutive_fifths_and_contain_the_anchor(p):
-    pairs = shapes.shapes_at_spot(p)
+    pairs = _minor_keys_at_spot(p)
     keys = [k for _, k in pairs]
     assert [(b - a) % 12 for a, b in itertools.pairwise(keys)] == [7, 7, 7, 7]
     assert all(p in pitch.minor_pentatonic(k) for k in keys)
     # Exactly the keys whose pentatonic contains the anchor, no others.
     assert set(keys) == {r for r in range(12) if p in pitch.minor_pentatonic(r)}
     for shape, key in pairs:
-        assert shapes.anchor_pitch(key, shape) == p
+        assert shapes.anchor_pitch(relative_major(key), shape) == p
 
 
 @given(pitch_classes, st.integers(0, 4), st.integers(0, 4))
@@ -246,12 +267,12 @@ A_MINOR_SHAPE_1_ALL_FOURTHS = [
 
 
 def test_a_minor_shape_1_standard():
-    got = shapes.shape_positions(9, 1, tuning.tuning("standard"))
+    got = shapes.shape_positions(relative_major(9), 1, tuning.tuning("standard"))
     assert got == A_MINOR_SHAPE_1_STANDARD
 
 
 def test_a_minor_shape_1_all_fourths():
-    got = shapes.shape_positions(9, 1, tuning.tuning("all-fourths"))
+    got = shapes.shape_positions(relative_major(9), 1, tuning.tuning("all-fourths"))
     assert got == A_MINOR_SHAPE_1_ALL_FOURTHS
 
 
@@ -260,34 +281,36 @@ def test_a_minor_shape_1_all_fourths():
     [(5, 2, 5), (1, 4, 8), (2, 7, 10), (3, 9, 12), (4, 11, 15)],
 )
 def test_a_minor_shapes_in_all_fourths_have_the_figure_fret_ranges(shape, lo, hi):
-    pos = shapes.shape_positions(9, shape, tuning.tuning("all-fourths"))
+    pos = shapes.shape_positions(relative_major(9), shape, tuning.tuning("all-fourths"))
     frets = [f for _, f in pos]
     assert (min(frets), max(frets)) == (lo, hi)
 
 
 def test_issue_observation_shape_3_of_a_minor_starts_d10_then_e12():
-    pos = shapes.shape_positions(9, 3, tuning.tuning("standard"))
+    pos = shapes.shape_positions(relative_major(9), 3, tuning.tuning("standard"))
     assert pos[:2] == [(0, 10), (0, 12)]
 
 
 @given(pitch_classes, shape_numbers, tuning_names)
 def test_shape_is_a_two_notes_per_string_box_of_the_scale(r, s, name):
     tun = tuning.tuning(name)
-    pos = shapes.shape_positions(r, s, tun)
+    pos = shapes.shape_positions(relative_major(r), s, tun)
     assert len(pos) == 12
     assert [string for string, _ in pos] == [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5]
     assert all(f >= 0 for _, f in pos)
     notes = [tuning.note_at(tun, string, fret) for string, fret in pos]
     assert set(notes) == pitch.minor_pentatonic(r)  # all five notes, nothing else
-    assert pos[0] == (0, shapes.anchor_fret(r, s))
-    assert notes[0] == shapes.anchor_pitch(r, s)
+    assert pos[0] == (0, shapes.anchor_fret(relative_major(r), s))
+    assert notes[0] == shapes.anchor_pitch(relative_major(r), s)
 
 
 @given(pitch_classes, shape_numbers, tuning_names)
 def test_shape_notes_rise_through_the_scale_in_order(r, s, name):
     tun = tuning.tuning(name)
     offsets = tuning.open_offsets(tun)
-    heights = [offsets[string] + fret for string, fret in shapes.shape_positions(r, s, tun)]
+    heights = [
+        offsets[string] + fret for string, fret in shapes.shape_positions(relative_major(r), s, tun)
+    ]
     gaps = [b - a for a, b in itertools.pairwise(heights)]
     # Gaps cycle through the pentatonic's 3, 2, 2, 3, 2, starting from degree s.
     cycle = [3, 2, 2, 3, 2]
@@ -297,7 +320,7 @@ def test_shape_notes_rise_through_the_scale_in_order(r, s, name):
 @given(pitch_classes, shape_numbers)
 def test_a_box_spans_at_most_five_frets(r, s):
     for name in ("standard", "all-fourths"):
-        frets = [f for _, f in shapes.shape_positions(r, s, tuning.tuning(name))]
+        frets = [f for _, f in shapes.shape_positions(relative_major(r), s, tuning.tuning(name))]
         assert max(frets) - min(frets) <= 4
 
 
@@ -305,25 +328,25 @@ def test_a_box_spans_at_most_five_frets(r, s):
 def test_main_text_holds_in_both_tunings_only_top_two_strings_differ(r, s):
     # Appendix A: the anchor is on the low E, so shapes agree on the lower four strings and sit
     # one fret lower on the top two in all-fourths.
-    std = shapes.shape_positions(r, s, tuning.tuning("standard"))
-    af = shapes.shape_positions(r, s, tuning.tuning("all-fourths"))
+    std = shapes.shape_positions(relative_major(r), s, tuning.tuning("standard"))
+    af = shapes.shape_positions(relative_major(r), s, tuning.tuning("all-fourths"))
     assert std[:8] == af[:8]
     assert [(string, fret - 1) for string, fret in std[8:]] == af[8:]
 
 
 def test_a_minor_shape_1_to_e_minor_shape_3_moves_three_dots_one_fret_each():
     std = tuning.tuning("standard")
-    a1 = shapes.shape_positions(9, 1, std)
-    e3 = shapes.shape_positions(4, 3, std)
-    assert shapes.anchor_fret(4, 3) == shapes.anchor_fret(9, 1) == 5
+    a1 = shapes.shape_positions(relative_major(9), 1, std)
+    e3 = shapes.shape_positions(relative_major(4), 3, std)
+    assert shapes.anchor_fret(relative_major(4), 3) == shapes.anchor_fret(relative_major(9), 1) == 5
     assert set(a1) - set(e3) == {(0, 8), (3, 5), (5, 8)}  # the three Cs
     assert set(e3) - set(a1) == {(0, 7), (3, 4), (5, 7)}  # now Bs, one fret lower
 
 
 def test_a_minor_shape_1_to_d_minor_shape_4_raises_two_es_to_f():
     std = tuning.tuning("standard")
-    a1 = shapes.shape_positions(9, 1, std)
-    d4 = shapes.shape_positions(2, 4, std)
+    a1 = shapes.shape_positions(relative_major(9), 1, std)
+    d4 = shapes.shape_positions(relative_major(2), 4, std)
     assert set(a1) - set(d4) == {(1, 7), (4, 5)}  # A string 7, B string 5
     assert set(d4) - set(a1) == {(1, 8), (4, 6)}
 
@@ -331,7 +354,8 @@ def test_a_minor_shape_1_to_d_minor_shape_4_raises_two_es_to_f():
 @given(pitch_classes, shape_numbers, shape_numbers)
 def test_moving_between_shapes_at_a_spot_shares_five_minus_abs_k_notes(p, i, j):
     # Same anchor, different shapes: the key change in fifths says how many notes survive.
-    ki, kj = shapes.key_for_anchor(p, i), shapes.key_for_anchor(p, j)
+    ni, nj = shapes.key_for_anchor(p, i), shapes.key_for_anchor(p, j)
+    ki, kj = relative_minor(ni), relative_minor(nj)
     k = shapes.key_change_fifths(i, j)
     assert (kj - ki) % 12 == fifths.semitones_for_fifths(k)
     shared = pitch.minor_pentatonic(ki) & pitch.minor_pentatonic(kj)
@@ -342,19 +366,19 @@ def test_moving_between_shapes_at_a_spot_shares_five_minus_abs_k_notes(p, i, j):
 # moves while the shape changes.
 def _key_at_fret(fret, shape):
     anchor = tuning.note_at(tuning.tuning("standard"), 0, fret)
-    return shapes.key_for_anchor(anchor, shape)
+    return relative_minor(shapes.key_for_anchor(anchor, shape))
 
 
 def test_a_minor_shape_1_at_fret_5_is_the_start_of_the_anchor_examples():
     assert _key_at_fret(5, 1) == 9  # A minor
-    assert shapes.anchor_fret(9, 1) == 5
+    assert shapes.anchor_fret(relative_major(9), 1) == 5
 
 
 def test_anchor_up_two_frets_shape_1_to_4_is_up_a_fifth():
     # A minor shape 1, anchor fret 5 -> shape 4, anchor fret 7: E minor, k = +1.
     new = _key_at_fret(7, 4)
     assert new == 4  # E minor
-    assert shapes.anchor_fret(new, 4) == 7
+    assert shapes.anchor_fret(relative_major(new), 4) == 7
     k = fifths.fifths_moved(new - _key_at_fret(5, 1))
     assert k == +1
     assert shapes.change_label(k) == "P5 up"
@@ -364,5 +388,5 @@ def test_anchor_down_two_frets_shape_1_to_2_is_up_a_fifth():
     # A minor shape 1, anchor fret 5 -> shape 2, anchor fret 3: E minor, k = +1.
     new = _key_at_fret(3, 2)
     assert new == 4  # E minor
-    assert shapes.anchor_fret(new, 2) == 3
+    assert shapes.anchor_fret(relative_major(new), 2) == 3
     assert fifths.fifths_moved(new - _key_at_fret(5, 1)) == +1

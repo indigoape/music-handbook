@@ -31,7 +31,7 @@ API under test (shapes 1..5, keys are major roots 0..11, ``d`` any int, string 0
 
 ``fretboard.shapes``
 
-- ``p_key_after_move(n, from_shape, to_shape, d) -> int``: ``(n + a_i - a_j + d) mod 12``, in
+- ``key_after_move(n, from_shape, to_shape, d) -> int``: ``(n + a_i - a_j + d) mod 12``, in
   0..11: the major root of the set whose ``to_shape`` has its anchor ``d`` frets from the anchor
   of ``from_shape`` of P_n (up for positive d).
 - ``move_key_change(i, j, d) -> int``: ``(a_i - a_j + d) mod 12``, semitones, 0..11. At d = 0 it
@@ -86,18 +86,18 @@ def brute_force_key(n, i, j, d, tun):
     """Major root n' found on the fretboard: put the anchor of shape i of P_n d frets away.
 
     Look at which set P_m has its shape j box anchored there on the low E string. Uses only
-    ``p_shape_positions`` and ``note_at``, not the proposition.
+    ``shape_positions`` and ``note_at``, not the proposition.
     """
-    string, fret = shapes.p_shape_positions(n, i, tun)[0]
+    string, fret = shapes.shape_positions(n, i, tun)[0]
     assert string == 0
     target = fret + d
     hits = [
         m
         for m in range(12)
-        if (box := shapes.p_shape_positions(m, j, tun)[0])[0] == 0 and (box[1] - target) % 12 == 0
+        if (box := shapes.shape_positions(m, j, tun)[0])[0] == 0 and (box[1] - target) % 12 == 0
     ]
     assert len(hits) == 1, "exactly one set has shape j anchored at that fret"
-    assert shapes.p_anchor_pitch(hits[0], j) == tuning.note_at(tun, 0, target)
+    assert shapes.anchor_pitch(hits[0], j) == tuning.note_at(tun, 0, target)
     return hits[0]
 
 
@@ -107,10 +107,10 @@ def brute_force_key(n, i, j, d, tun):
 @pytest.mark.parametrize("name", ["standard", "all-fourths"])
 def test_stub_example_shape_4_two_frets_up_is_e_minor_up_a_fifth(name):
     tun = tuning.tuning(name)
-    assert shapes.p_shape_positions(0, 1, tun)[0] == (0, 5)  # A minor shape 1, anchor fret 5
-    assert shapes.p_shape_positions(7, 4, tun)[0] == (0, 7)  # shape 4 of P_7 at fret 7
-    assert shapes.p_key_after_move(0, 1, 4, +2) == 7
-    assert pitch.relative_minor(shapes.p_key_after_move(0, 1, 4, +2)) == pitch.parse_note("E")
+    assert shapes.shape_positions(0, 1, tun)[0] == (0, 5)  # A minor shape 1, anchor fret 5
+    assert shapes.shape_positions(7, 4, tun)[0] == (0, 7)  # shape 4 of P_7 at fret 7
+    assert shapes.key_after_move(0, 1, 4, +2) == 7
+    assert pitch.relative_minor(shapes.key_after_move(0, 1, 4, +2)) == pitch.parse_note("E")
     assert shapes.move_key_change(1, 4, +2) == 7
     assert shapes.move_key_change_fifths(1, 4, +2) == +1
 
@@ -118,24 +118,24 @@ def test_stub_example_shape_4_two_frets_up_is_e_minor_up_a_fifth(name):
 @pytest.mark.parametrize("name", ["standard", "all-fourths"])
 def test_stub_example_shape_2_two_frets_down_is_also_e_minor(name):
     tun = tuning.tuning(name)
-    assert shapes.p_shape_positions(7, 2, tun)[0] == (0, 3)  # shape 2 of P_7 at fret 3
-    assert shapes.p_key_after_move(0, 1, 2, -2) == 7
-    assert pitch.relative_minor(shapes.p_key_after_move(0, 1, 2, -2)) == pitch.parse_note("E")
+    assert shapes.shape_positions(7, 2, tun)[0] == (0, 3)  # shape 2 of P_7 at fret 3
+    assert shapes.key_after_move(0, 1, 2, -2) == 7
+    assert pitch.relative_minor(shapes.key_after_move(0, 1, 2, -2)) == pitch.parse_note("E")
     assert shapes.move_key_change(1, 2, -2) == 7
     assert shapes.move_key_change_fifths(1, 2, -2) == +1
 
 
 def test_stub_examples_go_down_a_fifth_when_the_move_is_reversed():
     # Shape 4 at fret 7 (P_7) back to shape 1, anchor two frets down: A minor again, k = -1.
-    assert shapes.p_key_after_move(7, 4, 1, -2) == 0
+    assert shapes.key_after_move(7, 4, 1, -2) == 0
     assert shapes.move_key_change_fifths(4, 1, -2) == -1
-    assert shapes.p_key_after_move(7, 2, 1, +2) == 0
+    assert shapes.key_after_move(7, 2, 1, +2) == 0
     assert shapes.move_key_change_fifths(2, 1, +2) == -1
 
 
 def test_a_further_example_shape_1_to_4_two_frets_down_is_c_minor_down_three_fifths():
     # K = a_1 - a_4 - 2 = -9 = 3: P_3 (C minor). Fifths: c_1 - c_4 - 14 = -15 = -3 (mod 12).
-    assert shapes.p_key_after_move(0, 1, 4, -2) == 3
+    assert shapes.key_after_move(0, 1, 4, -2) == 3
     assert pitch.relative_minor(3) == pitch.parse_note("C")
     assert shapes.move_key_change_fifths(1, 4, -2) == -3
 
@@ -149,7 +149,7 @@ def test_p_key_after_move_matches_the_fretboard_for_every_n_and_d(i, j, name):
     tun = tuning.tuning(name)
     for n in range(12):
         for d in range(-12, 13):
-            assert shapes.p_key_after_move(n, i, j, d) == brute_force_key(n, i, j, d, tun), (n, d)
+            assert shapes.key_after_move(n, i, j, d) == brute_force_key(n, i, j, d, tun), (n, d)
 
 
 @pytest.mark.parametrize(("i", "j"), PAIRS)
@@ -176,25 +176,25 @@ def test_fifths_change_on_the_fretboard_is_the_change_in_phi_of_the_root(i, j, n
 
 @given(pitch_classes, shape_numbers, shape_numbers, moves)
 def test_new_root_is_n_plus_a_i_minus_a_j_plus_d(n, i, j, d):
-    assert shapes.p_key_after_move(n, i, j, d) == (n + A[i - 1] - A[j - 1] + d) % 12
+    assert shapes.key_after_move(n, i, j, d) == (n + A[i - 1] - A[j - 1] + d) % 12
 
 
 @given(pitch_classes, shape_numbers, shape_numbers, moves)
 def test_new_anchor_is_the_old_anchor_moved_d_semitones(n, i, j, d):
-    n2 = shapes.p_key_after_move(n, i, j, d)
-    assert shapes.p_anchor_pitch(n2, j) == (shapes.p_anchor_pitch(n, i) + d) % 12
+    n2 = shapes.key_after_move(n, i, j, d)
+    assert shapes.anchor_pitch(n2, j) == (shapes.anchor_pitch(n, i) + d) % 12
 
 
 @given(pitch_classes, shape_numbers, shape_numbers, moves)
 def test_key_change_is_the_difference_of_the_roots(n, i, j, d):
-    n2 = shapes.p_key_after_move(n, i, j, d)
+    n2 = shapes.key_after_move(n, i, j, d)
     assert (n2 - n) % 12 == shapes.move_key_change(i, j, d)
 
 
 @given(pitch_classes, shape_numbers, shape_numbers)
 def test_d_zero_is_the_fixed_anchor_proposition_prp_delta(n, i, j):
-    p = shapes.p_anchor_pitch(n, i)
-    assert shapes.p_key_after_move(n, i, j, 0) == shapes.p_key_for_anchor(p, j)
+    p = shapes.anchor_pitch(n, i)
+    assert shapes.key_after_move(n, i, j, 0) == shapes.key_for_anchor(p, j)
     assert shapes.move_key_change(i, j, 0) == shapes.key_change(i, j)
     assert shapes.move_key_change_fifths(i, j, 0) == shapes.key_change_fifths(i, j)
 
@@ -205,9 +205,9 @@ def test_d_zero_table_is_the_fixed_anchor_table():
 
 @given(pitch_classes, shape_numbers, shape_numbers, moves)
 def test_a_move_of_twelve_frets_gives_the_same_key(n, i, j, d):
-    assert shapes.p_key_after_move(n, i, j, d + 12) == shapes.p_key_after_move(n, i, j, d)
-    assert shapes.p_key_after_move(n, i, j, d - 12) == shapes.p_key_after_move(n, i, j, d)
-    assert shapes.p_key_after_move(n, i, j, 12) == shapes.p_key_after_move(n, i, j, 0)
+    assert shapes.key_after_move(n, i, j, d + 12) == shapes.key_after_move(n, i, j, d)
+    assert shapes.key_after_move(n, i, j, d - 12) == shapes.key_after_move(n, i, j, d)
+    assert shapes.key_after_move(n, i, j, 12) == shapes.key_after_move(n, i, j, 0)
     assert shapes.move_key_change_fifths(i, j, d + 12) == shapes.move_key_change_fifths(i, j, d)
 
 
@@ -216,7 +216,7 @@ def test_fifths_change_is_c_i_minus_c_j_plus_7d_mod_12(i, j, d):
     k = shapes.move_key_change_fifths(i, j, d)
     assert -5 <= k <= 6
     assert k % 12 == (C[i - 1] - C[j - 1] + 7 * d) % 12
-    assert k % 12 == (shapes.p_c(i) - shapes.p_c(j) - 5 * d) % 12  # one fret up is -5 fifths
+    assert k % 12 == (shapes.c(i) - shapes.c(j) - 5 * d) % 12  # one fret up is -5 fifths
     assert k == fifths.fifths_moved(shapes.move_key_change(i, j, d))
 
 
@@ -253,14 +253,14 @@ def test_going_back_reverses_the_key_change(i, j, d):
 
 @given(pitch_classes, shape_numbers, shape_numbers, moves)
 def test_moving_there_and_back_returns_to_the_start_key(n, i, j, d):
-    m = shapes.p_key_after_move(n, i, j, d)
-    assert shapes.p_key_after_move(m, j, i, -d) == n
+    m = shapes.key_after_move(n, i, j, d)
+    assert shapes.key_after_move(m, j, i, -d) == n
 
 
 @given(pitch_classes, shape_numbers, shape_numbers, shape_numbers, moves, moves)
 def test_two_moves_compose_to_one_move_of_the_total_distance(n, i, j, h, d1, d2):
-    first = shapes.p_key_after_move(n, i, j, d1)
-    assert shapes.p_key_after_move(first, j, h, d2) == shapes.p_key_after_move(n, i, h, d1 + d2)
+    first = shapes.key_after_move(n, i, j, d1)
+    assert shapes.key_after_move(first, j, h, d2) == shapes.key_after_move(n, i, h, d1 + d2)
 
 
 @given(shape_numbers, shape_numbers, moves)
@@ -270,7 +270,7 @@ def test_key_change_is_the_fixed_anchor_change_plus_d(i, j, d):
 
 @given(pitch_classes, shape_numbers, shape_numbers, moves)
 def test_moved_sets_share_five_minus_abs_k_notes(n, i, j, d):
-    n2 = shapes.p_key_after_move(n, i, j, d)
+    n2 = shapes.key_after_move(n, i, j, d)
     k = shapes.move_key_change_fifths(i, j, d)
     shared = cost.shared_notes(pitch.pentatonic(n), pitch.pentatonic(n2))
     assert shared == max(0, 5 - abs(k))
@@ -279,9 +279,9 @@ def test_moved_sets_share_five_minus_abs_k_notes(n, i, j, d):
 @given(pitch_classes, shape_numbers, shape_numbers, moves, tuning_names)
 def test_the_moved_box_is_a_shape_of_the_new_set_anchored_at_the_moved_fret(n, i, j, d, name):
     tun = tuning.tuning(name)
-    n2 = shapes.p_key_after_move(n, i, j, d)
-    old_fret = shapes.p_shape_positions(n, i, tun)[0][1]
-    box = shapes.p_shape_positions(n2, j, tun)
+    n2 = shapes.key_after_move(n, i, j, d)
+    old_fret = shapes.shape_positions(n, i, tun)[0][1]
+    box = shapes.shape_positions(n2, j, tun)
     assert (box[0][1] - (old_fret + d)) % 12 == 0
     assert {tuning.note_at(tun, s, f) for s, f in box} == pitch.pentatonic(n2)
 

@@ -10,9 +10,10 @@ smallest possible total movement is |k| semitones. The same for the seven-note m
 API under test:
 
 - ``shared_notes(a, b) -> int``: size of the intersection of two note collections.
-- ``note_changes(r, k) -> frozenset[tuple[int, int]]``: ``(old, new)`` pairs for P(r) moved k
-  fifths. ``old`` is only in P(r), ``new`` only in the new scale, ``new`` is ``old`` one semitone
-  down (k > 0) or up (k < 0). Empty for k = 0.
+- ``note_changes(n, k) -> frozenset[tuple[int, int]]``: ``(old, new)`` pairs for P_n moved k
+  fifths. ``old`` is only in P_n, ``new`` only in the new scale, ``new`` is ``old`` one semitone
+  down (k > 0) or up (k < 0). Empty for k = 0. The book's examples start from minor keys r, so
+  the tests pass the set ``relative_major(r)``.
 - ``min_motion(a, b) -> int``: least total semitone movement over all one-to-one pairings.
 """
 
@@ -21,6 +22,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from fretboard import cost, fifths, pitch
+from fretboard.pitch import relative_major
 
 pitch_classes = st.integers(0, 11)
 fifths_1_to_5 = st.integers(-5, 5).filter(lambda k: k != 0)
@@ -48,7 +50,7 @@ def test_cost_table_from_a_minor(k):
     assert (key - 9) % 12 == fifths.semitones_for_fifths(k)
     a, b = pitch.minor_pentatonic(9), pitch.minor_pentatonic(key)
     assert cost.shared_notes(a, b) == shared
-    assert len(cost.note_changes(9, k)) == changed
+    assert len(cost.note_changes(relative_major(9), k)) == changed
     assert cost.min_motion(a, b) == motion
 
 
@@ -73,14 +75,14 @@ def test_scales_share_five_minus_abs_k_notes(r, k):
 
 @given(pitch_classes, st.integers(-5, 5))
 def test_exactly_abs_k_notes_change(r, k):
-    assert len(cost.note_changes(r, k)) == abs(k)
+    assert len(cost.note_changes(relative_major(r), k)) == abs(k)
 
 
 @given(pitch_classes, fifths_1_to_5)
 def test_each_changed_note_moves_one_semitone_down_for_k_positive(r, k):
     r2 = pitch.transpose(r, fifths.semitones_for_fifths(k))
     old_scale, new_scale = pitch.minor_pentatonic(r), pitch.minor_pentatonic(r2)
-    changes = cost.note_changes(r, k)
+    changes = cost.note_changes(relative_major(r), k)
     assert {old for old, _ in changes} == old_scale - new_scale
     assert {new for _, new in changes} == new_scale - old_scale
     step = -1 if k > 0 else 1
@@ -89,7 +91,7 @@ def test_each_changed_note_moves_one_semitone_down_for_k_positive(r, k):
 
 
 def test_no_change_for_k_zero():
-    assert cost.note_changes(9, 0) == frozenset()
+    assert cost.note_changes(relative_major(9), 0) == frozenset()
 
 
 @pytest.mark.parametrize(
@@ -105,7 +107,7 @@ def test_no_change_for_k_zero():
     ],
 )
 def test_book_examples_of_changed_notes(r, k, expected):
-    assert cost.note_changes(r, k) == frozenset(expected)
+    assert cost.note_changes(relative_major(r), k) == frozenset(expected)
 
 
 # --- (c) the smallest possible total movement is |k| --------------------------------------------
