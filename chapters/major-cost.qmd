@@ -1,11 +1,111 @@
 # What a key change costs, with seven notes {#sec-major-cost}
 
-*In progress: this chapter is planned but not yet written. The paragraph below says what it will cover.*
+```{python}
+#| include: false
+from IPython.display import Markdown
 
-@sec-cost showed that moving a pentatonic scale by one fifth changes one note by one semitone,
-with the direction set by $5\times7\equiv-1 \pmod{12}$. This chapter will prove the seven-note
-version that @exr-major asks for, where the identity is $7\times7\equiv+1 \pmod{12}$ and the
-changed notes move up rather than down. It will give the cost of every move of $k$ fifths, as
-@tbl-cost does for five notes, and connect it with the sharps and flats of the key signatures.
-As in the first part, each fact will be checked by the `fretboard` tests before the chapter
-states it.
+from fretboard import tables
+```
+
+@sec-cost found that moving a pentatonic scale by one fifth changes one note by one semitone,
+downwards, because $5\times7 = 35 \equiv -1 \pmod{12}$. The window of a major scale has length
+seven, and $7\times7 = 49 \equiv +1$: the changed notes move *up*. This is the answer to
+@exr-major, with one exception that the pentatonic did not have.
+
+::: {#prp-major-cost}
+## One fifth, one note, one semitone up
+
+Transposing a major scale $M_n$ by $k$ fifths, to $M_{n+7k}$:
+
+(a) for $1\le |k|\le 5$ the two scales share $7-|k|$ notes;
+(b) exactly $|k|$ notes change, and each moves by one semitone: *up* if $k>0$, *down* if $k<0$;
+(c) this is the smallest possible total movement: $|k|$ semitones;
+(d) the tritone, $k=6$, is different. $M_n$ and $M_{n+6}$ share 2 notes, $n+5$ and $n+11$ (the
+two ends of the window of $M_n$); the other five change, and the smallest total movement is 6
+semitones, so they cannot all move by one semitone.
+:::
+
+::: {.proof}
+Take $1 \le k \le 5$ and the window $\varphi(M_n) = \{7n-1,\dots,7n+5\}$ of
+@prp-major-window. Translating it by $k$ removes $y \in \{7n-1,\dots,7n+k-2\}$ and adds $y+7$ for
+each. Since $k \le 5$, the $7+k \le 12$ values involved are all different modulo 12, so the
+windows share $7-k$ values, which gives (a). Pair each removed $y$ with the added $y+7$ and map
+back to pitch with $\varphi^{-1} = \varphi$:
+$$
+\varphi(y+7) = 7y + 49 \equiv 7y + 1 = \varphi(y) + 1 .
+$$
+So every changed note goes up one semitone, giving (b), and since each changed note must move
+at least one semitone, $|k|$ is a lower bound, giving (c). The case $k<0$ is the same with the
+signs reversed.
+
+For (d), transposition does not change any of the counts, so take $n=0$: C major,
+$\{0,2,4,5,7,9,11\}$, and F♯ major, $\{6,8,10,11,1,3,5\}$. They share F (5) and B (11). The
+other notes of C major, C D E G A, must become C♯ D♯ F♯ G♯ A♯. Suppose each moved one semitone.
+E (4) has neighbours D♯ (3) and F (5), and F is not new, so E goes to D♯; then D (2) must go to
+C♯ (1), and C (0) has neither neighbour, B (11) or C♯ (1), left. So some note moves at least two
+semitones and the total is at least 6. C $\to$ C♯, D $\to$ D♯, E $\to$ F♯, G $\to$ G♯,
+A $\to$ A♯ moves exactly 6.
+:::
+
+> The whole effect is the identity $\quad 7 \times 7 = 49 \equiv +1 \pmod{12}\quad$:
+> *seven fifths up is one semitone up.*
+
+A window of length 7 shifted by one step drops its first element and gains the element seven
+fifths further on, one semitone above what it dropped. From C major to G major, F at the left end
+of the window is dropped and F♯ is added at the right end (@fig-major-circle): F $\to$ F♯. For
+the pentatonic, @prp-cost lowered C to B instead. Same mechanism, opposite sign.
+
+The tritone is honest bad news. In the pentatonic case a move of $k=\pm5$ already changed every
+note, so the tritone had nothing left to share (@prp-move (e)). A major scale is longer, so at
+$k=6$ the two windows wrap round the circle of twelve and overlap at both ends: C major and
+F♯ major share F and B. The five notes that change are exactly $P_0$ becoming $P_6$, and no
+pairing moves each of them by only one semitone. In fifths, $k$ is taken in $-6,\dots,6$, and
+$k=\pm7$ is the same key as $k=\mp5$: seven fifths up from C is C♯, which shares 2 notes with
+C major (F and C, as E♯ and B♯), not 0.
+
+```{python}
+#| label: tbl-major-cost
+#| tbl-cap: "Cost of transposing a major scale by $k$ fifths, from $M_0$ (C major) to $M_{7k}$, with the major key of each set. \"Motion\" is the minimum total number of semitones moved, checked by brute force over all pairings. The tritone, $k=6$, is one set, spelled F♯ or G♭ major."
+Markdown(tables.major_cost())
+```
+
+## Key signatures {#sec-signatures}
+
+The sharps and flats of a key signature are @prp-major-cost applied one fifth at a time. Write
+the key with $k$ sharps ($k>0$) or $|k|$ flats ($k<0$) as $M_{7k}$: G major, one sharp, is
+$M_7$; F major, one flat, is $M_{-7} = M_5$.
+
+::: {#prp-signatures}
+## Key signatures
+
+For $-7 \le k \le 7$, the key $M_{7k}$ is C major with the first $|k|$ letters of
+$$
+\text{F C G D A E B (sharps, } k>0\text{)} \qquad\text{or}\qquad
+\text{B E A D G C F (flats, } k<0\text{)}
+$$
+moved one semitone, up for sharps and down for flats. Each order is the window of C major read
+along the circle of fifths, left to right for sharps and right to left for flats, and each step
+round the circle adds exactly one sharp or one flat: the one note of @prp-major-cost (b).
+:::
+
+::: {.proof}
+$\varphi(M_{7k})$ starts at $7\cdot 7k - 1 \equiv k - 1$, so for $0 \le k \le 7$ the window of
+C major, $\{-1,\dots,5\}$, slides $k$ places to $\{k-1,\dots,k+5\}$. Each $y$ in
+$\{-1,\dots,k-2\}$ leaves and is replaced by $y+7$, which as in the proof of @prp-major-cost is
+the pitch $\varphi(y)+1$: the same letter, sharpened. The values $y = -1, 0, 1, \dots, 5$ are the
+pitches F, C, G, D, A, E, B, so the first $k$ of them are sharpened, in that order. For $k<0$ the
+window slides left: $y = 5, 4, \dots, -1$ (B, E, A, D, G, C, F) leave in turn, each replaced by
+$y-7$, the pitch $\varphi(y)-1$: the same letter, flattened.
+:::
+
+The pairing of $y$ with $y \pm 7$ is letter by letter, so it works for all fifteen signatures,
+even where (d) of @prp-major-cost says the pitch-class count breaks down. For $|k| \ge 6$ the
+signatures spell sets already met: F♯ major and G♭ major ($k = \pm6$) are both $M_6$, C♯ major
+($k=7$) is D♭ major ($k=-5$), and C♭ major ($k=-7$) is B major ($k=5$). Fifteen signatures,
+twelve sets. The minor key of each signature is its Aeolian home, $n+9$ (@sec-modes).
+
+```{python}
+#| label: tbl-signatures
+#| tbl-cap: "The fifteen key signatures, from seven flats to seven sharps. Each row adds one sharp (or removes one flat) to the row above: one fifth up, one note one semitone up."
+Markdown(tables.key_signatures())
+```

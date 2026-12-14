@@ -1,12 +1,195 @@
 # Major-scale shapes at one spot {#sec-major-shapes}
 
-*In progress: this chapter is planned but not yet written. The paragraph below says what it will cover.*
+```{python}
+#| include: false
+from IPython.display import Markdown
 
-On the guitar the major scale is usually learned either as five shapes tied to the CAGED chord
-forms or as seven three-notes-per-string shapes. This chapter will take these shapes, name each
-by the scale degree under the anchor as @def-shapes does, with one numbering for the set whatever
-the mode, and ask the questions of
-@sec-five-shapes and @sec-moving-anchor again: which keys can be played at a fixed spot or a
-few frets away, how far apart they are in fifths, and what each move costs. It will also look
-for the seven-note version of the seam in @sec-seam, where walking round the circle of fifths
-moves the hand. The chapter ends with exercises in the style of @sec-exercises.
+from fretboard import figures, tables
+from fretboard.display import show
+```
+
+This chapter asks the questions of @sec-five-shapes, @sec-moving-anchor and @sec-seam again for
+the major scale: which keys can be played at a fixed spot, how far apart they are in fifths,
+what each move costs, and where walking round the circle of fifths takes the hand.
+
+## Which shapes {.unnumbered}
+
+Guitarists learn the major scale in one of two ways: as five shapes tied to the CAGED chord
+forms, or as seven shapes with three notes on each string. This book uses the second, because it
+is the one that @def-shapes extends. A pentatonic shape is fixed by its anchor, the lowest note on
+the low E string: from there the box is the next twelve notes of the scale, two to a string. With
+three notes to a string the same rule gives one box for every anchor, so the arithmetic of
+@prp-delta carries over word for word. A CAGED shape is not fixed by its anchor: it is built
+round a chord form, and with five shapes for seven notes there is no rule that turns the note on
+the low E string into one shape, so the anchor alone does not say which shape you are in.
+
+::: {#def-major-shapes}
+## Major-scale shapes
+
+Write $(A_1,\dots,A_7) = (0,2,4,5,7,9,11)$, the steps of the major scale. Shape $d$ of $M_n$ is
+the three-notes-per-string box whose lowest note, on the low E string, is the anchor
+$$
+p = n + A_d ,
+$$
+the $d$-th degree of the major scale on $n$. The box is the eighteen notes of $M_n$ going up
+from the anchor, three on each string.
+:::
+
+So shape 1 starts on the major root, shape 6 on the relative minor's home and shape 4 on the 4th
+degree. As in @sec-set-up the numbers belong to the set, not to the mode: shape 1 of $M_0$ is the
+box at frets 8 to 13 (@fig-major-box) whether you hear it as C major, A minor or D Dorian. A book
+that numbers its shapes from the minor root would call our shape 6 its shape 1.
+
+```{python}
+#| label: fig-major-box
+#| fig-cap: "The seven shapes of $M_0$ (C major, or A minor) in standard tuning, three notes to a string, each named by the degree under its anchor on the low E string. Orange: C, the major root. Shape 4 is the one that needs a seventh fret."
+show(figures.major_box())
+```
+
+::: {#prp-major-width}
+## How wide a box is
+
+Let $f$ be the anchor fret of a box. In standard tuning every box fits in frets $f$ to $f+5$,
+except shape 4, which needs $f$ to $f+6$. In all-fourths tuning (@sec-all-fourths) every box fits
+in frets $f$ to $f+4$, except shape 4, which needs $f$ to $f+5$.
+:::
+
+::: {.proof}
+Each note of a box is three scale steps above the note in the same place on the string below.
+Three scale steps are a fourth (5 semitones) from every degree except the 4th, where they are
+F G A B, the tritone (6). Neighbouring strings are a fourth apart, except G to B in standard
+tuning (4). So from one string to the next the first fret and the last fret never fall: the
+lowest note of the box is the anchor, at fret $f$, and the highest is the last note on the high E
+string. That note is seventeen scale steps above the anchor: two octaves (24 semitones) and three
+steps more, which make 5 semitones, or 6 for shape 4. The open high string is 24 semitones above
+the low E in standard tuning and 25 in all-fourths, which gives the top frets $f+5$ or $f+6$, and
+$f+4$ or $f+5$.
+:::
+
+The wide shape is the one that crosses the tritone, F to B in C major: the two ends of the window
+of @prp-major-window.
+
+## Seven shapes at one spot {.unnumbered}
+
+::: {#prp-seven}
+## Seven keys at one spot
+
+At a fixed anchor $p$, shape $d$ belongs to $M_n$ with $n = p - A_d$, so exactly the seven
+major scales that contain $p$ can be played there, one for each shape. They are seven keys in a
+row on the circle of fifths. In order of rising key, each a fifth above the one before, the
+shapes are
+$$
+7 \;\to\; 3 \;\to\; 6 \;\to\; 2 \;\to\; 5 \;\to\; 1 \;\to\; 4 .
+$$
+Moving $j$ places along this list changes the key by $j$ fifths. For $|j| \le 5$ that changes
+$|j|$ notes, each by one semitone, up for $j>0$. The two ends, shapes 7 and 4, are six fifths
+apart: a tritone, which shares only 2 notes and changes 5, with a total motion of 6.
+:::
+
+::: {.proof}
+$n = p - A_d$ is @def-major-shapes with $p$ held fixed, so $\varphi(n) = \varphi(p) - c_d$ with
+$c_d = \varphi(A_d)$, taken in $-1,\dots,5$:
+$$
+(c_1,\dots,c_7) = (0,\,14,\,28,\,35,\,49,\,63,\,77) \equiv (0,\,2,\,4,\,-1,\,1,\,3,\,5).
+$$
+These are seven different values in a row, so the seven keys are seven neighbours in fifths.
+Sorting the shapes by $-c_d$, that is by $\varphi(n)$, gives $7,3,6,2,5,1,4$. Moving from shape
+$i$ to shape $j$ changes the key by $c_i - c_j$ fifths; apply @prp-major-cost.
+:::
+
+As in @sec-five-shapes, $c_d$ is the anchor's place in the window: since
+$\varphi(p) = 7n + c_d$, the anchor of shape $d$ sits $c_d$ places into the window of $M_n$, so
+the shape number says *which* of the seven notes the anchor is. And because the place of a note
+in the window is its mode (@prp-modes), the shape also says which mode you hear if you take the
+anchor as home: shape 4 is Lydian, shape 1 Ionian, and so on to shape 7, Locrian. With the anchor
+fixed, the list $7,3,6,2,5,1,4$ is @prp-modes-on read backwards.
+
+At the C anchor (low E fret 8) the seven sets are $n = 0 - A_d$ (@tbl-major-spot).
+
+```{python}
+#| label: tbl-major-spot
+#| tbl-cap: "The seven major scales at the C anchor, low E fret 8, in order of rising key. $c_d$ is the anchor's place in the window, and $k = c_1 - c_d$ is the key change in fifths from shape 1 (C major). Heard from C, the seven boxes are the seven modes on C."
+Markdown(tables.major_spot())
+```
+
+```{python}
+#| label: fig-major-chain
+#| fig-cap: "The seven keys at one spot (anchor C, low E fret 8), $M_1$, $M_8$, $M_3$, $M_{10}$, $M_5$, $M_0$, $M_7$, each a fifth above the one before. Orange: C, the anchor note and the home of each mode. Blue: the one note that is new compared with the panel above, one semitone higher than the note it replaces: G♭ $\\to$ G, D♭ $\\to$ D, A♭ $\\to$ A, E♭ $\\to$ E, B♭ $\\to$ B, F $\\to$ F♯."
+show(figures.major_chain())
+```
+
+The neighbouring move that matters most on the guitar is shape 1 to shape 4, C major to G major:
+keep the box under your hand and raise every F one fret (@fig-major-move). It is the mirror of
+@fig-overlay, where A minor to E minor lowered every C.
+
+```{python}
+#| label: fig-major-move
+#| fig-cap: "Frets 7–15. White: notes common to C major shape 1 and G major shape 4, both anchored on C at fret 8. Grey: F (5), in C major only. Blue: F♯ (6), in G major only. Each F moves up one fret to F♯."
+show(figures.major_move())
+```
+
+@tbl-major-matrix gives the key change in fifths for every move from shape $i$ (row) to shape
+$j$ (column) at a fixed spot. With @tbl-major-cost the size of each entry is the number of notes
+that change, except for the two entries in bold.
+
+```{python}
+#| label: tbl-major-matrix
+#| tbl-cap: "Key change in fifths, $k = c_i - c_j$, for moving from shape $i$ to shape $j$ of a major scale with the anchor fixed. In bold: shapes 4 and 7, a tritone apart. Check: shape 1 $\\to$ 4 is $+1$, C major to G major."
+Markdown(tables.major_key_change_matrix())
+```
+
+The anchor can move too. @prp-move holds for these shapes with $A_d$ and $c_d$ in place of $a_s$
+and $c_s$, and the same proof: shape $i$ of $M_n$, then the anchor $d$ frets away and shape $j$,
+is the set $M_{n'}$ with $n' = n + A_i - A_j + d$, a change of $k \equiv c_i - c_j + 7d$ fifths.
+For example, from C major shape 1 at fret 8, shape 6 two frets down (fret 6) is
+$n' = 0 + 0 - 9 - 2 \equiv 1$: D♭ major, $k \equiv 0 - 3 - 14 = -17 \equiv -5$, five notes
+changed. Shape 7 one fret down (fret 7) is $n' = 0 - 11 - 1 \equiv 0$: C major again, the same set
+from B, its seventh degree.
+
+## The seam, with seven notes {.unnumbered}
+
+"Up three shapes" is a step to the right along the list $7,3,6,2,5,1,4$ of @prp-seven:
+$7\to3$, $3\to6$, $6\to2$, $2\to5$, $5\to1$ and $1\to4$ are all $k=+1$ in @tbl-major-matrix. The
+seventh pair, $4\to7$, jumps from the right end back to the left: it is $k=-6$, the tritone. So
+walk up a fifth and up three shapes at a time from C major shape 1:
+
+```{python}
+#| label: tbl-major-walk
+#| tbl-cap: "Up a fifth and up three shapes at a time, from shape 1 of $M_0$ (C major) at fret 8. The anchor fret stays put except at the step from shape 4 to shape 7, where it rises one fret. After seven steps the key is C♯ major, one semitone up, in shape 1 again, one fret up."
+Markdown(tables.major_circle_walk())
+```
+
+::: {#prp-major-seam}
+## The seam, with seven notes
+
+Moving up a fifth and up three shapes each time, the hand stays in place for six steps and rises
+exactly one fret at the step from shape 4 to shape 7. After a full lap of seven shapes the key
+has risen seven fifths, one semitone, and the hand has moved up one fret.
+:::
+
+::: {.proof}
+For $s \ne 4$ the step $s \to s+3$ is $k=+1$ at a fixed spot, so the next key up a fifth is
+played with the anchor where it is. The step $4 \to 7$ is $c_4 - c_7 = -6$ at a fixed spot; to go
+up a fifth instead, the anchor must move $d$ frets with $-6 + 7d \equiv 1$, that is
+$7d \equiv 7$, so $d = 1$: one fret up. Over a lap the key rises $7 \times 7 = 49 \equiv +1$
+semitones and the shape number goes round once ($3\times7 = 21 \equiv 0 \bmod 7$), so it is the
+same box, one semitone and one fret higher.
+:::
+
+This is the mirror of @prp-seam. With five notes the lap is five fifths, $35 \equiv -1$, and the
+hand slips down a fret; with seven it is seven fifths, $49 \equiv +1$, and the hand climbs one.
+Both are the same identity that set the direction of every changed note: down for the
+pentatonic, up for the major scale.
+
+## On the guitar {.unnumbered}
+
+- **To the key a fifth up** (C major $\to$ G major): stay in shape 1 and raise every F one fret,
+  and you are in G major shape 4. A fifth down (C $\to$ F) lowers every B to B♭, and you are in
+  F major shape 5.
+- **To another mode on the same home note**: keep the anchor and change shape. From C Ionian
+  (shape 1), shape 5 is C Mixolydian (lower B to B♭) and shape 4 is C Lydian (raise F to F♯).
+- **Practice:** play the seven shapes at fret 8 in the order $7,3,6,2,5,1,4$ over a C drone, from
+  Locrian to Lydian, and listen to one note rise each time.
+
+@exr-major-anchor-g, @exr-name-mode, @exr-tritone-shapes and @exr-seam-down in @sec-exercises
+practise this part.
