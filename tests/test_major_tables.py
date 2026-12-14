@@ -52,11 +52,11 @@ def test_major_cost_table_rows():
         "| $k$ | interval | from $M_0$ | key | shared | changed | motion |",
         "|--:|:--|:--|:--|:-:|:-:|:-:|",
         "| $0$ | unison | $M_0$ | C | 7 | 0 | 0 |",
-        "| $\\pm1$ | up a fifth / up a fourth | $M_7 / M_5$ | G / F | 6 | 1 | 1 |",
-        "| $\\pm2$ | up / down a whole step | $M_2 / M_{10}$ | D / B♭ | 5 | 2 | 2 |",
-        "| $\\pm3$ | down / up a minor third | $M_9 / M_3$ | A / E♭ | 4 | 3 | 3 |",
-        "| $\\pm4$ | up / down a major third | $M_4 / M_8$ | E / A♭ | 3 | 4 | 4 |",
-        "| $\\pm5$ | down / up a semitone | $M_{11} / M_1$ | B / D♭ | 2 | 5 | 5 |",
+        "| $\\pm1$ | up a fifth / up a fourth | $M_7/M_5$ | G / F | 6 | 1 | 1 |",
+        "| $\\pm2$ | up / down a whole step | $M_2/M_{10}$ | D / B♭ | 5 | 2 | 2 |",
+        "| $\\pm3$ | down / up a minor third | $M_9/M_3$ | A / E♭ | 4 | 3 | 3 |",
+        "| $\\pm4$ | up / down a major third | $M_4/M_8$ | E / A♭ | 3 | 4 | 4 |",
+        "| $\\pm5$ | down / up a semitone | $M_{11}/M_1$ | B / D♭ | 2 | 5 | 5 |",
         "| $6$ | a tritone | $M_6$ | F♯ / G♭ | 2 | 5 | 6 |",
     ]
 
@@ -115,7 +115,7 @@ def test_modes_on_needs_a_natural_home():
 
 def test_major_spot_table_at_the_c_anchor():
     rows = tables.major_spot().splitlines()
-    assert rows[0] == "| shape | set | major key | mode from C | place $c_d$ | $k$ from shape 1 |"
+    assert rows[0] == "| shape | set | major key | mode from C | $c_d$ | $k$ from shape 1 |"
     assert rows[2:] == [
         "| 7 | $M_1$ | D♭ | Locrian | $5$ | $-5$ |",
         "| 3 | $M_8$ | A♭ | Phrygian | $4$ | $-4$ |",
@@ -142,7 +142,7 @@ def test_major_key_change_matrix_is_seven_by_seven_with_the_tritone_marked():
 def test_major_circle_walk_table_rises_one_fret_at_4_to_7():
     rows = tables.major_circle_walk().splitlines()
     assert rows == [
-        "| set | $M_0$ | $M_7$ | $M_2$ | $M_9$ | $M_4$ | $M_{11}$ | $M_6$ | $M_1$ |",
+        "| | $M_0$ | $M_7$ | $M_2$ | $M_9$ | $M_4$ | $M_{11}$ | $M_6$ | $M_1$ |",
         "|:--|" + ":-:|" * 8,
         "| major key | C | G | D | A | E | B | F♯ | C♯ |",
         "| shape | 1 | 4 | 7 | 3 | 6 | 2 | 5 | 1 |",
