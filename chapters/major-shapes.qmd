@@ -4,7 +4,8 @@
 
 On the guitar the major scale is usually learned either as five shapes tied to the CAGED chord
 forms or as seven three-notes-per-string shapes. This chapter will take these shapes, name each
-by the scale degree under the anchor as @def-shapes does, and ask the questions of
+by the scale degree under the anchor as @def-shapes does, with one numbering for the set whatever
+the mode, and ask the questions of
 @sec-five-shapes and @sec-moving-anchor again: which keys can be played at a fixed spot or a
 few frets away, how far apart they are in fifths, and what each move costs. It will also look
 for the seven-note version of the seam in @sec-seam, where walking round the circle of fifths

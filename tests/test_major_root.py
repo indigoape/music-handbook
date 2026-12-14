@@ -326,3 +326,48 @@ def test_the_walk_table_names_each_stop_by_its_set_and_its_minor_key():
     rows = tables.circle_walk().splitlines()
     assert "$P_{0}$ | $P_{7}$ | $P_{2}$ | $P_{9}$ | $P_{4}$ | $P_{11}$ | $P_{6}$ |" in rows[0]
     assert rows[2].endswith("| A | E | B | F♯ | C♯ | G♯ | E♭ |")
+
+
+# --- Facts the re-indexed book text states -------------------------------------------------------
+
+
+@given(pitch_classes)
+def test_minor_home_note_sits_at_7n_plus_3_in_the_window(n):
+    # Proposition "A pentatonic scale is an interval": the minor home note n - 3 is at 7n + 3.
+    assert fifths.phi(pitch.relative_minor(n)) == (7 * n + 3) % 12
+
+
+def test_cost_table_sets_from_p_0():
+    # Table "Cost of transposing a pentatonic set by k fifths": P_0 to P_{7k}, with minor keys.
+    expected = {
+        1: (7, "E"), -1: (5, "D"), 2: (2, "B"), -2: (10, "G"), 3: (9, "F#"), -3: (3, "C"),
+        4: (4, "C#"), -4: (8, "F"), 5: (11, "G#"), -5: (1, "Bb"),
+    }  # fmt: skip
+    for k, (n, minor) in expected.items():
+        assert pitch.transpose(0, fifths.semitones_for_fifths(k)) == n
+        assert pitch.relative_minor(n) == pitch.parse_note(minor)
+
+
+def test_appendix_b_name_the_set():
+    # Drill "Name the set": E minor, G major, F# minor, C minor, Bb major, D minor.
+    minors = {"E": 7, "F#": 9, "C": 3, "D": 5}
+    majors = {"G": 7, "Bb": 10}
+    for name, n in minors.items():
+        assert pitch.relative_major(pitch.parse_note(name)) == n
+    for name, n in majors.items():
+        assert pitch.parse_note(name) == n
+    assert pitch.minor_pentatonic(pitch.parse_note("E")) == pitch.pentatonic(pitch.parse_note("G"))
+    assert pitch.relative_minor(2) == pitch.parse_note("B")
+    assert pitch.relative_minor(10) == pitch.parse_note("G")
+
+
+def test_appendix_b_d_minor_is_p_5_and_differs_from_p_0_by_e_to_f():
+    assert pitch.minor_pentatonic(2) == pitch.pentatonic(5) == frozenset({5, 7, 9, 0, 2})
+    assert cost.note_changes_p(0, -1) == frozenset({(4, 5)})
+
+
+@given(pitch_classes)
+def test_major_scale_is_the_window_of_p_n_with_one_more_fifth_each_end(n):
+    # Stub "The major scale as a window of seven": phi(major on n) = {7n - 1, ..., 7n + 5}.
+    assert fifths.phi_set(pitch.major_scale(n)) == frozenset((7 * n + j) % 12 for j in range(-1, 6))
+    assert pitch.pentatonic(n) == pitch.major_scale(n) - {(n + 5) % 12, (n + 11) % 12}

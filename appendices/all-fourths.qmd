@@ -43,19 +43,19 @@ the fingering of the top two strings differs.
 
 ```{python}
 #| label: fig-af1
-#| fig-cap: "A minor pentatonic shape 1, frets 4–9. Grey (left): the four notes on the top two strings that sit one fret higher in standard tuning because of the G–B third. Blue (right): the same notes in all-fourths, now in line with the rest of the box."
+#| fig-cap: "Shape 1 of $P_0$ (A minor pentatonic shape 1), frets 4–9. Grey (left): the four notes on the top two strings that sit one fret higher in standard tuning because of the G–B third. Blue (right): the same notes in all-fourths, now in line with the rest of the box."
 show(figures.standard_vs_all_fourths())
 ```
 
 ```{python}
 #| label: fig-af5
-#| fig-cap: "The five A minor pentatonic shapes in all-fourths tuning. Orange: A (9), the root. Each box is two notes per string, as in standard tuning, but nothing bends at the third string."
+#| fig-cap: "The five shapes of $P_0$ (A minor pentatonic) in all-fourths tuning. Orange: A (9), the minor home note. Each box is two notes per string, as in standard tuning, but nothing bends at the third string."
 show(figures.all_fourths_shapes())
 ```
 
 ```{python}
 #| label: fig-afneck
-#| fig-cap: "A minor pentatonic over frets 0–17 in all-fourths tuning, with the five shapes outlined. Compared with standard tuning, the pattern no longer shifts by a fret at the third string."
+#| fig-cap: "$P_0$ (A minor pentatonic) over frets 0–17 in all-fourths tuning, with the five shapes outlined. Compared with standard tuning, the pattern no longer shifts by a fret at the third string."
 show(figures.all_fourths_neck())
 ```
 
