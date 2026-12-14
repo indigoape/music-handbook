@@ -41,3 +41,12 @@ def note_at(tun: Tuning, string: int, fret: int) -> int:
 def fret_for(tun: Tuning, string: int, note: int) -> int:
     """Lowest fret in 0..11 on ``string`` that sounds pitch class ``note``."""
     return (note - tun[string]) % 12
+
+
+LOW_E_MIDI = 40
+"""MIDI number of the open low string (E2) in both tunings here."""
+
+
+def midi_at(tun: Tuning, string: int, fret: int) -> int:
+    """MIDI number sounded at ``(string, fret)``: E2 (40) plus the open offset plus the fret."""
+    return LOW_E_MIDI + open_offsets(tun)[string] + fret

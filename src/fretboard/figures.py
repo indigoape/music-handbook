@@ -13,7 +13,7 @@ from collections.abc import Callable, Iterable, Sequence
 
 from . import pitch, shapes
 from .fifths import phi, run_start
-from .tuning import Tuning, note_at, tuning
+from .tuning import Tuning, midi_at, note_at, tuning
 
 STANDARD = tuning("standard")
 ALL_FOURTHS = tuning("all-fourths")
@@ -793,3 +793,54 @@ def sd_moves(n: int = 0, moves: Sequence[int] = (3, 7), lo: int = 7, hi: int = 1
         board = fretboard(notes, lo, hi, label=name, fret_numbers=i == len(moves) - 1)
         panels.append((board, f"{NAMES[n % 12]} to {NAMES[(n + t) % 12]}\n(+{t} semitones)"))
     return grid(panels, label_left=True)
+
+
+# --- The song chapter ----------------------------------------------------------------------------
+
+
+def song_spot(sounding: Iterable[int], lo: int = 4, hi: int = 10) -> str:
+    """The melody at the A anchor (fret 5): the M_0 shape 6 box, then the P_0 shape 1 box.
+
+    ``sounding`` are the melody's MIDI numbers at guitar pitch. A dot is white (orange for the
+    home note A) where the box sounds a melody note at that exact pitch, grey where it sounds a
+    note the melody does not use. Blue marks the melody notes outside P_0 (F and B): inside the
+    M_0 box, and, for the P_0 box, the reaches in frets ``lo..hi`` to the pitches it lacks.
+    """
+    wanted = set(sounding)
+    outside = pitch.major_scale(0) - pitch.pentatonic(0)
+
+    def style(s: int, f: int) -> str:
+        if midi_at(STANDARD, s, f) not in wanted:
+            return "dim"
+        x = note_at(STANDARD, s, f)
+        return "root" if x == 9 else "shared" if x in outside else "note"
+
+    major = shapes.m_shape_positions(0, 6, STANDARD)
+    penta = shapes.p_shape_positions(0, 1, STANDARD)
+    have = {midi_at(STANDARD, s, f) for s, f in penta}
+    reaches = [
+        (s, f, "shared")
+        for s in range(6)
+        for f in range(lo, hi + 1)
+        if midi_at(STANDARD, s, f) in wanted - have
+    ]
+    left = fretboard(
+        [(s, f, style(s, f)) for s, f in major],
+        lo,
+        hi,
+        label="M₀ shape 6, A Aeolian, with the melody's pitches",
+        fret_numbers=False,
+    )
+    right = fretboard(
+        [(s, f, style(s, f)) for s, f in penta] + reaches,
+        lo,
+        hi,
+        label="P₀ shape 1, A minor pentatonic, and the reaches for F and B",
+    )
+    return grid(
+        [
+            (left, f"{set_name(0, 'M')} shape 6\nA Aeolian\nfrets 5{chr(0x2013)}10"),
+            (right, f"{set_name(0)} shape 1\nA minor pent.\nand reaches"),
+        ],
+        label_left=True,
+    )

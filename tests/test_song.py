@@ -89,7 +89,6 @@ from fretboard import cost, fifths, pitch, shapes, tuning
 
 SCORE = Path(__file__).resolve().parent.parent / "scores" / "house-of-the-rising-sun.abc"
 
-pending = pytest.mark.xfail(strict=True, reason="awaiting implementation of fretboard.song")
 
 STD = tuning.tuning("standard")
 
@@ -172,7 +171,6 @@ def test_s1_music21_reads_sixteen_bars_with_a_chord_each():
 # --- S1/S2: loading and the melody ---------------------------------------------------------------
 
 
-@pending
 def test_s1_load_header_and_key():
     """S1: ``load`` gives title, composer, 6/8, 16 bars and the key A Aeolian (tonic 9)."""
     _, s = _load()
@@ -184,7 +182,6 @@ def test_s1_load_header_and_key():
     assert s.bars == 16
 
 
-@pending
 def test_s1_load_accepts_str_and_path():
     """S1: ``load`` takes a ``str`` or a ``Path`` and gives the same song."""
     from fretboard import song
@@ -192,7 +189,6 @@ def test_s1_load_accepts_str_and_path():
     assert song.load(str(SCORE)) == song.load(SCORE)
 
 
-@pending
 def test_s2_melody_notes():
     """S2: 43 melody notes from E4 (64) to G5 (79), starting A A C, ending B E."""
     _, s = _load()
@@ -202,7 +198,6 @@ def test_s2_melody_notes():
     assert s.melody[-2:] == (71, 64)
 
 
-@pending
 def test_s2_melody_pitch_class_set():
     """S2: the melody's pitch classes are exactly C D E F G A B, the whole of M_0."""
     song, s = _load()
@@ -210,7 +205,6 @@ def test_s2_melody_pitch_class_set():
     assert song.melody_pcs(s) == pitch.major_scale(0)
 
 
-@pending
 def test_s2_melody_pitch_class_counts():
     """S2: how often each pitch class sounds; the counts add up to the 43 notes."""
     song, s = _load()
@@ -223,14 +217,12 @@ def test_s2_melody_pitch_class_counts():
 # --- S3: the window and the mode -----------------------------------------------------------------
 
 
-@pending
 def test_s3_only_m0_contains_the_melody():
     """S3: heard from A, the melody is in one set only: M_0 as A Aeolian."""
     song, s = _load()
     assert song.covering_modes(song.melody_pcs(s), 9) == [(0, "Aeolian")]
 
 
-@pending
 def test_s3_same_notes_other_homes():
     """S3: the same melody from another home of M_0 is another mode of M_0 (shapes unchanged)."""
     song, s = _load()
@@ -239,7 +231,6 @@ def test_s3_same_notes_other_homes():
     assert song.covering_modes(pcs, 2) == [(0, "Dorian")]
 
 
-@pending
 def test_s3_no_melody_note_outside_m0():
     """S3: every melody note is in M_0; the tune is all inside A natural minor."""
     song, s = _load()
@@ -247,7 +238,6 @@ def test_s3_no_melody_note_outside_m0():
     assert song.melody_pcs(s) <= pitch.mode_scale(s.tonic, s.mode)
 
 
-@pending
 @pytest.mark.parametrize(
     ("chord", "home", "expected"),
     [
@@ -263,14 +253,12 @@ def test_s3_each_chord_fits_three_windows(chord, home, expected):
     assert song.covering_modes(chord, home) == expected
 
 
-@pending
 def test_s3_no_window_for_the_whole_cycle():
     """S3: no major scale contains all the chords, so none reads the cycle (empty list)."""
     song, s = _load()
     assert song.covering_modes(frozenset().union(*song.chord_pcs(s)), 9) == []
 
 
-@pending
 @given(
     pcs=st.frozensets(st.integers(0, 11), min_size=1, max_size=7),
     home=st.integers(0, 11),
@@ -290,7 +278,6 @@ def test_s3_covering_modes_matches_brute_force(pcs, home):
 # --- S4: the chords ------------------------------------------------------------------------------
 
 
-@pending
 def test_s4_chord_symbols_in_bar_order():
     """S4: the traditional chord cycle, one chord a bar."""
     song, s = _load()
@@ -298,7 +285,6 @@ def test_s4_chord_symbols_in_bar_order():
     assert s.chords == CYCLE
 
 
-@pending
 def test_s4_chord_pitch_class_sets():
     """S4: every bar's chord as a set of pitch classes (Am C D F E are triads)."""
     song, s = _load()
@@ -306,7 +292,6 @@ def test_s4_chord_pitch_class_sets():
     assert all(len(c) == 3 for c in song.chord_pcs(s))
 
 
-@pending
 def test_s4_chord_notes_outside_m0_are_f_sharp_and_g_sharp():
     """S4: the cycle has nine notes; the two outside M_0 are F# (D chord) and G# (E chord)."""
     song, s = _load()
@@ -327,7 +312,6 @@ def test_s4_chord_notes_outside_m0_are_f_sharp_and_g_sharp():
 # --- S5: what a chord change costs ---------------------------------------------------------------
 
 
-@pending
 def test_s5_cost_of_each_change_in_the_verse():
     """S5: shared notes, minimum motion and key change for the 15 changes of the verse."""
     song, s = _load()
@@ -337,7 +321,6 @@ def test_s5_cost_of_each_change_in_the_verse():
     assert [c._fields for c in costs[:1]] == [("shared", "motion", "k")]
 
 
-@pending
 def test_s5_costs_use_the_books_cost_functions():
     """S5: ``shared`` and ``motion`` are ``cost.shared_notes`` and ``cost.min_motion``."""
     song, s = _load()
@@ -348,7 +331,6 @@ def test_s5_costs_use_the_books_cost_functions():
         assert change.motion == cost.min_motion(a, b)
 
 
-@pending
 def test_s5_key_change_only_between_transposed_chords():
     """S5: k exists only where the chords are transpositions: major to major (C D F E), not Am."""
     song, s = _load()
@@ -362,7 +344,6 @@ def test_s5_key_change_only_between_transposed_chords():
             assert change.k is None
 
 
-@pending
 def test_s5_c_to_d_is_two_fifths_and_d_to_f_three_fifths_back():
     """S5: C D is +2 fifths (C G D), D to F is -3 (D G C F); C to E is +4 (C G D A E)."""
     song, _ = _load()
@@ -372,7 +353,6 @@ def test_s5_c_to_d_is_two_fifths_and_d_to_f_three_fifths_back():
     assert song.chord_change_costs([E, E]) == [(3, 0, 0)]
 
 
-@pending
 def test_s5_different_sizes_are_an_error():
     """S5: like ``cost.min_motion``, two chords of different sizes are a ``ValueError``."""
     from fretboard import song
@@ -381,7 +361,6 @@ def test_s5_different_sizes_are_an_error():
         song.chord_change_costs([AM, AM | {2}])
 
 
-@pending
 @given(
     a=st.frozensets(st.integers(0, 11), min_size=3, max_size=3),
     b=st.frozensets(st.integers(0, 11), min_size=3, max_size=3),
@@ -411,7 +390,6 @@ def _chords_inside(scale):
     return {sym for sym, chord in CHORDS.items() if chord <= scale}
 
 
-@pending
 def test_s6_no_sixth_diminished_scale_holds_the_cycle():
     """S6: nine notes in the cycle, eight in S_n and in the minor version: none holds it all."""
     song, s = _load()
@@ -421,7 +399,6 @@ def test_s6_no_sixth_diminished_scale_holds_the_cycle():
         assert not union <= pitch.minor_sixth_diminished(n)
 
 
-@pending
 def test_s6_best_scales_hold_four_of_five_chords():
     """S6: over all 24 scales the most distinct chords held is four, by S_0 and minor on A only."""
     song, s = _load()
@@ -436,7 +413,6 @@ def test_s6_best_scales_hold_four_of_five_chords():
     assert best[("minor S", 9)] == {"Am", "D", "E", "F"}
 
 
-@pending
 def test_s6_s0_holds_the_melody_and_misses_only_d():
     """S6: S_0 = M_0 plus G#: the whole melody and every chord but D (its F# is outside)."""
     song, s = _load()
@@ -447,7 +423,6 @@ def test_s6_s0_holds_the_melody_and_misses_only_d():
     assert frozenset().union(*song.chord_pcs(s)) - s0 == frozenset({6})
 
 
-@pending
 def test_s6_minor_sixth_diminished_on_a_holds_both_outside_notes_but_misses_g():
     """S6: the minor S on A has F# and G# but no G, so it loses the C chord and the melody's G."""
     song, s = _load()
@@ -459,7 +434,6 @@ def test_s6_minor_sixth_diminished_on_a_holds_both_outside_notes_but_misses_g():
     assert song.melody_pcs(s) - ms == frozenset({7})
 
 
-@pending
 def test_s6_g_sharp_diminished_seventh_is_in_both_scales_and_the_e_chord():
     """S6: the G# diminished seventh {8,11,2,5} and the E chord lie in S_0 and minor S on A."""
     song, s = _load()
@@ -488,7 +462,6 @@ def test_s7_the_spot_offers_the_a_boxes():
     assert shapes.m_anchor_fret(0, 6) == shapes.p_anchor_fret(0, 1) == 5
 
 
-@pending
 def test_s7_three_notes_per_string_box_covers_the_melody():
     """S7: the M_0 A box (frets 5 to 10) sounds every melody note, checked on the fretboard."""
     song, s = _load()
@@ -502,7 +475,6 @@ def test_s7_three_notes_per_string_box_covers_the_melody():
     assert song.spot_coverage(song.melody_pcs(s), window, STD) == song.melody_pcs(s)
 
 
-@pending
 def test_s7_pentatonic_box_misses_f_and_b():
     """S7: the P_0 A box has {0,2,4,7,9}; the melody's F and B are outside it."""
     song, s = _load()
@@ -514,7 +486,6 @@ def test_s7_pentatonic_box_misses_f_and_b():
     assert song.melody_pcs(s) - covered == frozenset({5, 11})
 
 
-@pending
 def test_s7_melody_notes_outside_the_pentatonic_box_are_seven_of_forty_three():
     """S7: F sounds twice and B five times in the melody: 7 of 43 notes need a note off the box."""
     song, s = _load()
@@ -525,7 +496,6 @@ def test_s7_melody_notes_outside_the_pentatonic_box_are_seven_of_forty_three():
     assert sum(1 for midi in s.melody if midi % 12 in outside) == 7
 
 
-@pending
 def test_s7_f_and_b_near_the_pentatonic_box():
     """S7: inside frets 5 to 8 the F is at (1, 8) and (4, 6), the B at (0, 7) and (5, 7)."""
     song, _ = _load()
@@ -536,7 +506,6 @@ def test_s7_f_and_b_near_the_pentatonic_box():
     assert song.spot_coverage({5, 11}, shapes.p_shape_positions(0, 1, STD), STD) == frozenset()
 
 
-@pending
 @given(
     pcs=st.frozensets(st.integers(0, 11)),
     lo=st.integers(0, 12),
