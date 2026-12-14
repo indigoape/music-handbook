@@ -11,6 +11,8 @@ Modules (see ``tests/test_*.py`` for the contract each one must meet):
 - ``figures``: the book's figures, as SVG strings.
 - ``tables``: the book's computed tables, as Markdown.
 - ``display``: show a figure in a Quarto code cell (needs the ``book`` dependency group).
+- ``song``: one song read from an ABC score: its window, chords and chord-change costs (``load``
+  and ``chord_pcs`` need music21, from the ``book`` group; nothing else imports it).
 """
 
-__version__ = "1.5.0"
+__version__ = "1.6.0"

@@ -1,0 +1,20 @@
+X:1
+T:House of the Rising Sun
+C:Traditional
+O:American folk song
+S:Traditional; this is our own plain setting of the melody, one verse.
+S:Early recordings: Clarence Ashley and Gwen Foster, "Rising Sun Blues"
+S:(Vocalion, 1933); Georgia Turner, recorded by Alan Lomax in Middlesboro,
+S:Kentucky, 1937, for the Library of Congress (AFS 1404A1).
+Z:Indigo Ape (transcription, own setting, melody and chord symbols only)
+N:Follows no recorded arrangement: no intro, riff or accompaniment pattern.
+N:Chord cycle, one chord a bar: Am C D F | Am C E E | Am C D F | Am E Am E.
+N:No lyrics. Note values are plain on purpose.
+M:6/8
+L:1/8
+Q:3/8=60
+K:Am
+"Am" A3 A2 c | "C" e3 e2 d | "D" d3 d2 c | "F" c3 A2 F |
+"Am" A3 A2 c | "C" e3 g2 e | "E" d3 B3 | "E" B6 |
+"Am" A3 A2 c | "C" e3 e2 d | "D" d3 d2 c | "F" c3 A2 F |
+"Am" c3 e2 c | "E" B3 B2 d | "Am" c3 A3 | "E" B3 E3 |]

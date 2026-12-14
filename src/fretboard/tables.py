@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from . import cost, fifths, pitch, shapes, walk
+import itertools
+from collections.abc import Iterable, Sequence
+
+from . import cost, fifths, pitch, shapes, song, walk
 from .fifths import phi, semitones_for_fifths
 from .figures import NAMES, key_fifths, key_name, spell
 from .pitch import (
@@ -347,3 +350,92 @@ def scale_families() -> str:
         keys = len({scale(n) for n in range(12)})
         rows.append(f"| {name} | {steps} | {len(notes)} | {keys} | {fifths.longest_run(notes)} |")
     return "\n".join(rows)
+
+
+# --- The song chapter ----------------------------------------------------------------------------
+
+_TRIADS = {frozenset({0, 4, 7}): "major", frozenset({0, 3, 7}): "minor"}
+
+
+def _triad(chord: frozenset[int]) -> tuple[int, str] | None:
+    """Root and kind of a major or minor triad, or None for any other set."""
+    for root in sorted(chord):
+        kind = _TRIADS.get(frozenset((x - root) % 12 for x in chord))
+        if kind is not None:
+            return root, kind
+    return None
+
+
+def _spelled(notes: frozenset[int], home: int = 9) -> str:
+    """Note names, a triad from its root up, anything else in order from ``home``."""
+    triad = _triad(notes) if len(notes) == 3 else None
+    start = triad[0] if triad else home
+    return " ".join(_MINOR_NAMES[x] for x in sorted(notes, key=lambda x: (x - start) % 12))
+
+
+def melody_notes(counts: dict[int, int], against: frozenset[int], name: str) -> str:
+    """Each melody pitch class, how many notes have it, and whether the scale ``against`` has it."""
+    rows = [f"| note | $x$ | times | in {name} |", "|:--|:-:|:-:|:-:|"]
+    for x, times in sorted(counts.items()):
+        rows.append(f"| {_MINOR_NAMES[x]} | {x} | {times} | {'yes' if x in against else 'no'} |")
+    inside = sum(times for x, times in counts.items() if x in against)
+    rows.append(f"| all | | {sum(counts.values())} | {inside} |")
+    return "\n".join(rows)
+
+
+def chord_changes(symbols: Sequence[str], chords: Sequence[Iterable[int]]) -> str:
+    """Each different chord change once, in the order first made: times, cost and key change.
+
+    Shared notes, motion and ``k`` come from ``song.chord_change_costs``; ``k`` is "none" when the
+    two chords are of different kinds (a minor and a major triad), which have no key-change reading.
+    """
+    chords = [frozenset(c) for c in chords]
+    if len(symbols) != len(chords):
+        raise ValueError("chord_changes needs one pitch-class set for each chord symbol")
+    pairs = list(itertools.pairwise(symbols))
+    changes = song.chord_change_costs(chords)
+    rows = [
+        "| change | times | shared | motion | $k$ | as a key change |",
+        "|:--|:-:|:-:|:-:|:-:|:--|",
+    ]
+    seen = set()
+    for i, ((a, b), change) in enumerate(zip(pairs, changes, strict=True)):
+        if (a, b) in seen:
+            continue
+        seen.add((a, b))
+        if change.k is None:
+            kinds = [_triad(c) for c in (chords[i], chords[i + 1])]
+            if all(kinds):
+                words, k = f"{kinds[0][1]} to {kinds[1][1]}", "none"
+            else:
+                words, k = "different chords", "none"
+        elif change.k == 0:
+            words, k = "same chord", _num(0)
+        else:
+            words, k = shapes.change_label(change.k), _num(change.k)
+        times = pairs.count((a, b))
+        rows.append(
+            f"| {a} $\\to$ {b} | {times} | {change.shared} | {change.motion} | {k} | {words} |"
+        )
+    return "\n".join(rows)
+
+
+def song_scales(
+    rows: Sequence[tuple[str, Iterable[int]]], scales: Sequence[tuple[str, frozenset[int]]]
+) -> str:
+    """Each ``(name, notes)`` row against each ``(name, scale)``: "yes", or "no" and the gaps.
+
+    Missing notes are named as A minor spells them (F♯, G♯).
+    """
+    out = [
+        "| | notes | " + " | ".join(name for name, _ in scales) + " |",
+        "|:--|:--|" + ":-:|" * len(scales),
+    ]
+    for name, row in rows:
+        notes = frozenset(row)
+        cells = []
+        for _, scale in scales:
+            missing = notes - scale
+            cells.append("yes" if not missing else "no " + _spelled(missing))
+        out.append(f"| {name} | {_spelled(notes)} | " + " | ".join(cells) + " |")
+    return "\n".join(out)

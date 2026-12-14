@@ -4,7 +4,8 @@ Music theory for guitarists, with the maths shown. A Quarto book (web, PDF, EPUB
 
 The first book is **Same place, new key**: pentatonic shapes, the circle of fifths, and the
 arithmetic of the twelve notes mod 12, going on to the major and minor scales and the
-sixth-diminished scales (Barry Harris's ideas). It explains why A minor pentatonic shape 1 and E minor
+sixth-diminished scales (Barry Harris's ideas), and ending with one traditional song worked
+through with all of them. It explains why A minor pentatonic shape 1 and E minor
 pentatonic shape 3 sit in almost the same place on the neck, and what happens for every other
 pair of shapes.
 
@@ -15,12 +16,18 @@ pair of shapes.
 | `_quarto.yml`, `index.qmd` | The Quarto book: HTML, PDF and EPUB from one source |
 | `chapters/` | The main text |
 | `appendices/` | All-fourths tuning; an integer pitch notation primer |
+| `scores/` | Tunes the book reads, as plain ABC text (melody and chord symbols), parsed with music21 |
 | `src/fretboard/` | Python package: pitch classes, tunings, fifths coordinates, shapes, the walk round the circle, and the figures and tables |
 | `tests/` | pytest + Hypothesis: every fact the book states |
 | `epub.css` | Styles for the EPUB |
 
 The figures and the computed tables are drawn at render time by code cells that call
 `fretboard`, so they cannot drift from the text or the tests.
+
+Scores are stored in [ABC notation](https://abcnotation.com/) (`scores/*.abc`): plain text with
+a header (`T:` title, `C:` composer, `S:` source, `Z:` transcriber, `M:` metre, `K:` key) and
+the notes with chord symbols in quotes. `fretboard.song` reads them with
+[music21](https://web.mit.edu/music21/), which is in the `book` dependency group.
 
 ## Build
 

@@ -6,6 +6,38 @@ follows [Keep a Changelog](https://keepachangelog.com/) and the package uses
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-14
+
+### Added
+- Part 4, "Putting it together", with the final chapter "Learning a song: House of the Rising
+  Sun" (`sec-song`). It prints our own setting of the traditional tune from
+  `scores/house-of-the-rising-sun.abc` and walks through the book's tools: the melody's pitch
+  classes are exactly $M_0$, heard from A as A Aeolian; the chords leave the window twice, the
+  D chord's F♯ (the D bars read as A Dorian, one fifth away) and the E chord's G♯; no
+  sixth-diminished scale holds the nine-note cycle, $S_0$ holds all but the D chord and the
+  minor sixth-diminished scale on A misses the C chord and the melody's G, with the G♯
+  diminished seventh shared; the cost of each chord change, with why the fifths do not predict
+  it for triads and what it means for the hands; one spot at fret 5, where the $M_0$ shape 6
+  box has the whole melody and the $P_0$ shape 1 box lacks F and B (7 of 43 notes), with where
+  to reach at the pitch the guitar sounds. Exercises `exr-song-box`, `exr-song-pentatonic`,
+  `exr-song-chords`, `exr-song-dorian`, `exr-song-e-bars`, `exr-song-transpose`, with answers.
+- `fretboard.song`: `load`, `Song`, `melody_pcs`, `melody_pc_counts`, `chord_symbols`,
+  `chord_pcs`, `bar_pcs`, `covering_modes`, `ChordChange`, `chord_change_costs`,
+  `spot_coverage`, `sounding`, `positions_of`; `tuning.midi_at`; `tables.melody_notes`,
+  `chord_changes`, `song_scales`; `figures.song_spot`. Tests in `tests/test_song.py`
+  (propositions S1 to S7) and `tests/test_song_book.py`.
+- Decision: using music21 for reading scores; ABC for stored tunes. Tunes are kept as plain
+  ABC text (readable, diffable, printable in the book) and parsed with music21 (BSD-3, in the
+  `book` dependency group) rather than a parser of our own. music21 is imported only inside
+  `fretboard.song`, in the functions that parse, so the rest of the package does not need it.
+
+### Changed
+- The score's `S:` lines name the early recordings exactly (Clarence Ashley and Gwen Foster,
+  "Rising Sun Blues", Vocalion, 1933; Georgia Turner, recorded by Alan Lomax in Middlesboro,
+  Kentucky, 1937, for the Library of Congress, AFS 1404A1), checked against the Library of
+  Congress catalogue, and every line of the score fits an 80-column code block.
+- The preface mentions the final chapter.
+
 ## [1.5.0] - 2026-12-14
 
 ### Added
