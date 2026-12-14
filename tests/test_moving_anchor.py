@@ -61,8 +61,6 @@ from hypothesis import strategies as st
 
 from fretboard import cost, fifths, pitch, shapes, tables, tuning
 
-pytestmark = pytest.mark.xfail(strict=True, reason="awaiting implementation: moving anchor")
-
 A = (-3, 0, 2, 4, 7)  # a_1..a_5: anchor offset from the major root
 C = (3, 0, 2, 4, 1)  # c_1..c_5 = phi(a_s)
 
