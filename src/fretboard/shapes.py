@@ -1,9 +1,17 @@
-"""The five shapes and the key change at a fixed spot (book: "Set-up" to "The five shapes")."""
+"""The five shapes and the key change at a fixed spot (book: "Set-up" to "The five shapes").
+
+The major-root functions (``p_*``, where the key ``n`` names the set P_n) hold the logic. The
+minor-root functions (key ``r`` is the minor home note, P_{r+3}) are thin wrappers kept for the
+tests and callers that use them. Shape numbers belong to the set, not the mode: shape 1 of P_0
+is the A minor shape 1 box at frets 5 to 8.
+"""
 
 from __future__ import annotations
 
+import itertools
+
 from .fifths import phi
-from .pitch import MINOR_PENTATONIC
+from .pitch import relative_major, relative_minor
 from .tuning import Tuning, open_offsets
 
 Position = tuple[int, int]
@@ -13,8 +21,13 @@ SHAPES = (1, 2, 3, 4, 5)
 FIFTHS_ORDER = (4, 1, 3, 5, 2)
 """The shapes at one spot, in order of rising key (Proposition "five shapes at one spot")."""
 
+ANCHOR_OFFSETS: tuple[int, ...] = (-3, 0, 2, 4, 7)
+"""a_1..a_5: the anchor of shape s of P_n is n + a_s (shape 1 is on the minor home note)."""
+
 _LOW_E = 4
-_GAPS = (3, 2, 2, 3, 2)  # steps between consecutive minor pentatonic degrees
+_GAPS = tuple(
+    (b - a) % 12 for a, b in itertools.pairwise((*ANCHOR_OFFSETS, ANCHOR_OFFSETS[0]))
+)  # (3, 2, 2, 3, 2): steps from each shape's anchor up to the next shape's
 _LABELS = {
     0: "unison",
     1: "P5 up",
@@ -30,40 +43,66 @@ _LABELS = {
 }
 
 
-def degree(shape: int) -> int:
-    """D_shape, the scale degree the anchor of shape ``shape`` sits on."""
-    return MINOR_PENTATONIC[shape - 1]
+def anchor_offset(shape: int) -> int:
+    """a_shape, the anchor's offset from the major root: (-3, 0, 2, 4, 7) for shapes 1..5."""
+    return ANCHOR_OFFSETS[shape - 1]
 
 
-def c(shape: int) -> int:
-    """c_shape = phi(D_shape), taken in -6..5: (0, -3, -1, 1, -2) for shapes 1..5."""
-    x = phi(degree(shape))
-    return x - 12 if x > 6 else x
+def p_c(shape: int) -> int:
+    """c_shape = phi(a_shape) = (3, 0, 2, 4, 1): the anchor's place in the window of P_n.
+
+    The window is phi(P_n) = {7n, ..., 7n + 4}; the anchor of shape s sits at 7n + c_s.
+    """
+    return phi(anchor_offset(shape))
 
 
-def anchor_pitch(key: int, shape: int) -> int:
-    """Pitch class of the anchor of shape ``shape`` (1..5) of key ``key``: ``key + D_shape``."""
-    return (key + degree(shape)) % 12
+def p_anchor_pitch(n: int, shape: int) -> int:
+    """Pitch class of the anchor of shape ``shape`` (1..5) of P_n: ``n + a_shape``."""
+    return (n + anchor_offset(shape)) % 12
 
 
-def anchor_fret(key: int, shape: int) -> int:
-    """Fret on the low E string (standard or all-fourths) of the anchor, in 1..12."""
-    return (anchor_pitch(key, shape) - _LOW_E - 1) % 12 + 1
+def p_anchor_fret(n: int, shape: int) -> int:
+    """Fret on the low E string (standard or all-fourths) of that anchor, in 1..12."""
+    return (p_anchor_pitch(n, shape) - _LOW_E - 1) % 12 + 1
 
 
-def key_for_anchor(anchor: int, shape: int) -> int:
-    """Key whose shape ``shape`` has the given anchor: ``anchor - D_shape``."""
-    return (anchor - degree(shape)) % 12
+def p_key_for_anchor(anchor: int, shape: int) -> int:
+    """Major root of the set whose shape ``shape`` has the given anchor: ``anchor - a_shape``."""
+    return (anchor - anchor_offset(shape)) % 12
+
+
+def p_shapes_at_spot(anchor: int) -> list[tuple[int, int]]:
+    """The five ``(shape, n)`` pairs playable at ``anchor``, in order of rising key."""
+    return [(s, p_key_for_anchor(anchor, s)) for s in FIFTHS_ORDER]
+
+
+def p_shape_positions(n: int, shape: int, tun: Tuning) -> list[Position]:
+    """The 12 ``(string, fret)`` positions of shape ``shape`` of P_n, low note to high note.
+
+    Two notes per string, string 0 first. The notes are consecutive scale notes going up from
+    the anchor on string 0 at ``p_anchor_fret(n, shape)``; frets are unreduced integers.
+    """
+    offsets = open_offsets(tun)
+    height = offsets[0] + p_anchor_fret(n, shape)
+    out: list[Position] = []
+    for i in range(12):
+        string = i // 2
+        out.append((string, height - offsets[string]))
+        height += _GAPS[(shape - 1 + i) % 5]
+    return out
 
 
 def key_change(i: int, j: int) -> int:
-    """Semitones the key rises going from shape ``i`` to shape ``j`` at a fixed spot, 0..11."""
-    return (degree(i) - degree(j)) % 12
+    """Semitones the key rises going from shape ``i`` to shape ``j`` at a fixed spot, 0..11.
+
+    ``a_i - a_j``, the same whether keys are named by major root or minor home note.
+    """
+    return (anchor_offset(i) - anchor_offset(j)) % 12
 
 
 def key_change_fifths(i: int, j: int) -> int:
-    """Fifths moved going from shape ``i`` to shape ``j``: ``c_i - c_j`` with ``c = phi(D)``."""
-    return c(i) - c(j)
+    """Fifths moved going from shape ``i`` to shape ``j``: ``c_i - c_j`` with ``c = phi(a)``."""
+    return p_c(i) - p_c(j)
 
 
 def key_change_table() -> tuple[tuple[int, ...], ...]:
@@ -83,22 +122,40 @@ def change_label(k: int) -> str:
         raise ValueError(f"no interval label for {k} fifths; need -5..5") from None
 
 
+# --- Minor-root wrappers: key r is the minor home note, the set is P_{r+3} -----------------------
+
+
+def degree(shape: int) -> int:
+    """D_shape, the minor-pentatonic degree under the anchor (the anchor of minor key 0)."""
+    return anchor_pitch(0, shape)
+
+
+def c(shape: int) -> int:
+    """c_shape = phi(D_shape), taken in -6..5: (0, -3, -1, 1, -2) for shapes 1..5."""
+    x = phi(degree(shape))
+    return x - 12 if x > 6 else x
+
+
+def anchor_pitch(key: int, shape: int) -> int:
+    """Pitch class of the anchor of shape ``shape`` (1..5) of key ``key``: ``key + D_shape``."""
+    return p_anchor_pitch(relative_major(key), shape)
+
+
+def anchor_fret(key: int, shape: int) -> int:
+    """Fret on the low E string (standard or all-fourths) of the anchor, in 1..12."""
+    return p_anchor_fret(relative_major(key), shape)
+
+
+def key_for_anchor(anchor: int, shape: int) -> int:
+    """Key whose shape ``shape`` has the given anchor: ``anchor - D_shape``."""
+    return relative_minor(p_key_for_anchor(anchor, shape))
+
+
 def shapes_at_spot(anchor: int) -> list[tuple[int, int]]:
-    """The five ``(shape, key)`` pairs playable at ``anchor``, in order of rising key."""
-    return [(s, key_for_anchor(anchor, s)) for s in FIFTHS_ORDER]
+    """The five ``(shape, key)`` pairs playable at ``anchor``, keys as minor home notes."""
+    return [(s, relative_minor(n)) for s, n in p_shapes_at_spot(anchor)]
 
 
 def shape_positions(key: int, shape: int, tun: Tuning) -> list[Position]:
-    """The 12 ``(string, fret)`` positions of a shape, low note to high note.
-
-    Two notes per string, string 0 first. The notes are consecutive scale notes going up from
-    the anchor on string 0 at ``anchor_fret(key, shape)``; frets are unreduced integers.
-    """
-    offsets = open_offsets(tun)
-    height = offsets[0] + anchor_fret(key, shape)
-    out: list[Position] = []
-    for n in range(12):
-        string = n // 2
-        out.append((string, height - offsets[string]))
-        height += _GAPS[(shape - 1 + n) % 5]
-    return out
+    """The 12 ``(string, fret)`` positions of shape ``shape`` of the minor key ``key``."""
+    return p_shape_positions(relative_major(key), shape, tun)

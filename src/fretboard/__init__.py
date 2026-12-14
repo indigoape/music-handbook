@@ -2,7 +2,7 @@
 
 Modules (see ``tests/test_*.py`` for the contract each one must meet):
 
-- ``pitch``: pitch classes mod 12, note names, scales.
+- ``pitch``: pitch classes mod 12, note names, scales; pentatonics P_n by major root.
 - ``tuning``: open strings and fret arithmetic.
 - ``fifths``: the map x -> 7x (fifths coordinates).
 - ``cost``: what a key change costs (shared notes, changed notes, motion).

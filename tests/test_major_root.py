@@ -8,8 +8,7 @@ are unchanged by the re-indexing.
 
 The old minor-root API (``pitch.minor_pentatonic(m)`` and the ``shapes`` / ``cost`` functions
 whose key argument is a minor root) keeps its meaning, so every existing test stays valid. The
-major-root API is added beside it. Every test here is a strict xfail until it exists; the
-implementer removes the marker.
+major-root API is added beside it, and the minor-root functions are now thin wrappers over it.
 
 API the implementer should provide (``n`` is a major root, ``m`` a minor root, both 0..11):
 
@@ -41,8 +40,6 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from fretboard import cost, fifths, pitch, shapes, tables, tuning, walk
-
-pytestmark = pytest.mark.xfail(strict=True, reason="awaiting implementation (#5)")
 
 pitch_classes = st.integers(0, 11)
 shape_numbers = st.integers(1, 5)

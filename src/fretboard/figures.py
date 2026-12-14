@@ -12,6 +12,7 @@ import re
 from collections.abc import Iterable, Sequence
 
 from . import pitch, shapes
+from .fifths import phi
 from .tuning import Tuning, note_at, tuning
 
 STANDARD = tuning("standard")
@@ -39,6 +40,14 @@ PALETTE = {
 
 NAMES = ("C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B")
 """Display names (with real sharp and flat signs) for figure labels."""
+
+_SUBSCRIPTS = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
+
+
+def set_name(n: int) -> str:
+    """Display name of the pentatonic set P_n with a Unicode subscript, e.g. ``"P₁₁"``."""
+    return "P" + str(n % 12).translate(_SUBSCRIPTS)
+
 
 MONO = "DejaVu Sans Mono, monospace"
 SANS = "DejaVu Sans, sans-serif"
@@ -176,7 +185,10 @@ def _place(svg: str, x: float, y: float) -> str:
 
 
 def grid(panels: Sequence[tuple[str, str]], *, columns: int = 1, label_left: bool = False) -> str:
-    """Arrange ``(svg, caption)`` panels in a grid, one SVG; captions above or to the left."""
+    """Arrange ``(svg, caption)`` panels in a grid, one SVG; captions above or to the left.
+
+    A left caption may have several lines, split at newlines; they are centred on the panel.
+    """
     w, h = _size(panels[0][0])
     gap, cap_h = 24, 0 if label_left else 44
     cap_w = 330 if label_left else 0
@@ -192,10 +204,13 @@ def grid(panels: Sequence[tuple[str, str]], *, columns: int = 1, label_left: boo
         col, row = i % columns, i // columns
         px, py = col * (cell_w + gap), row * (cell_h + gap)
         if label_left:
-            p.append(
-                f'<text x="{px + cap_w - 16:.1f}" y="{py + h / 2 + 10:.1f}" text-anchor="end" '
-                f'font-size="30" font-weight="700" fill="#2E2822">{caption}</text>'
-            )
+            lines = caption.split("\n")
+            top = py + h / 2 + 10 - 19 * (len(lines) - 1)
+            for j, line in enumerate(lines):
+                p.append(
+                    f'<text x="{px + cap_w - 16:.1f}" y="{top + 38 * j:.1f}" text-anchor="end" '
+                    f'font-size="30" font-weight="700" fill="#2E2822">{line}</text>'
+                )
         else:
             p.append(
                 f'<text x="{px + cell_w / 2:.1f}" y="{py + 32:.1f}" text-anchor="middle" '
@@ -206,17 +221,17 @@ def grid(panels: Sequence[tuple[str, str]], *, columns: int = 1, label_left: boo
     return "".join(p)
 
 
-def _style(key: int, s: int, f: int, tun: Tuning = STANDARD) -> str:
-    return "root" if note_at(tun, s, f) == key else "note"
+def _style(home: int, s: int, f: int, tun: Tuning = STANDARD) -> str:
+    return "root" if note_at(tun, s, f) == home else "note"
 
 
 # --- Main text -----------------------------------------------------------------------------------
 
 
 def overlay() -> str:
-    """A minor shape 1 against E minor shape 3 at the same spot; the dropped Cs move to B."""
-    a = shapes.shape_positions(9, 1, STANDARD)
-    e = shapes.shape_positions(4, 3, STANDARD)
+    """Shape 1 of P_0 (A minor) against shape 3 of P_7 (E minor); the dropped Cs move to B."""
+    a = shapes.p_shape_positions(0, 1, STANDARD)
+    e = shapes.p_shape_positions(7, 3, STANDARD)
     lost = [q for q in a if q not in e]
     gained = [q for q in e if q not in a]
     notes = (
@@ -226,22 +241,30 @@ def overlay() -> str:
     )
     arrows = [((s, f), (s, f - 1)) for s, f in lost]
     return fretboard(
-        notes, 4, 9, arrows=arrows, label="A minor shape 1 and E minor shape 3 at frets 4 to 9"
+        notes,
+        4,
+        9,
+        arrows=arrows,
+        label="Shape 1 of P₀ (A minor) and shape 3 of P₇ (E minor) at frets 4 to 9",
     )
 
 
 def chain(anchor: int = 9) -> str:
-    """The five keys playable at one anchor, in fifths order, each against the one before."""
+    """The five sets playable at one anchor, in fifths order, each against the one before.
+
+    Orange marks each set's minor home note.
+    """
     panels = []
     prev = None
-    pairs = shapes.shapes_at_spot(anchor)
-    for i, (shape, key) in enumerate(pairs):
+    pairs = shapes.p_shapes_at_spot(anchor)
+    for i, (shape, n) in enumerate(pairs):
+        home = pitch.relative_minor(n)
         notes = []
-        for s, f in shapes.shape_positions(key, shape, STANDARD):
+        for s, f in shapes.p_shape_positions(n, shape, STANDARD):
             x = note_at(STANDARD, s, f)
-            if x == key:
+            if x == home:
                 style = "root"
-            elif prev is not None and x not in pitch.minor_pentatonic(prev):
+            elif prev is not None and x not in pitch.pentatonic(prev):
                 style = "shared"
             else:
                 style = "note"
@@ -250,16 +273,16 @@ def chain(anchor: int = 9) -> str:
             notes,
             2,
             10,
-            label=f"{NAMES[key]} minor shape {shape}",
+            label=f"{set_name(n)}, {NAMES[home]} minor, shape {shape}",
             fret_numbers=i == len(pairs) - 1,
         )
-        panels.append((board, f"{NAMES[key]} minor, shape {shape}"))
-        prev = key
+        panels.append((board, f"{set_name(n)}, shape {shape}\n{NAMES[home]} minor"))
+        prev = n
     return grid(panels, label_left=True)
 
 
-def circle() -> str:
-    """The circle of fifths with the A minor and E minor pentatonic windows."""
+def circle(n: int = 0) -> str:
+    """The circle of fifths with the windows of P_n and P_(n+7) (A and E minor for n = 0)."""
     order = [(7 * i) % 12 for i in range(12)]
     size, cx, cy, r = 900, 450, 450, 280
 
@@ -280,16 +303,16 @@ def circle() -> str:
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" width="{size}" '
         f'height="{size}" role="img" aria-label="Circle of fifths" font-family="{SANS}">',
         f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="#D8CFBF" stroke-width="2"/>',
-        arc(0, 4, r + 62, "#E8A33D", 22),
-        arc(1, 5, r + 98, "#4E8FD6", 10, 'stroke-dasharray="14 10"'),
+        arc(phi(n), phi(n) + 4, r + 62, "#E8A33D", 22),
+        arc(phi(n + 7), phi(n + 7) + 4, r + 98, "#4E8FD6", 10, 'stroke-dasharray="14 10"'),
     ]
-    a_minor, e_minor = pitch.minor_pentatonic(9), pitch.minor_pentatonic(4)
+    old, new = pitch.pentatonic(n), pitch.pentatonic(n + 7)
     for i, x in enumerate(order):
         px, py = pt(i, r)
         fill = "#FFFFFF"
-        if x in a_minor - e_minor:
+        if x in old - new:
             fill = "#E6DFD3"
-        if x in e_minor - a_minor:
+        if x in new - old:
             fill = "#4E8FD6"
         text_col = "#FFFFFF" if fill == "#4E8FD6" else "#1F1A15"
         p.append(
@@ -317,10 +340,10 @@ def circle() -> str:
 
 
 def staircase(anchor: int = 9) -> str:
-    """Fifths coordinates: each key at the anchor is a bar of five consecutive values."""
+    """Fifths coordinates: each set P_n at the anchor is a bar of five values from 7n."""
     ys = list(range(-1, 8))
     cw, ch, x0, y0 = 104, 64, 190, 70
-    pairs = shapes.shapes_at_spot(anchor)
+    pairs = shapes.p_shapes_at_spot(anchor)
     width = x0 + cw * len(ys) + 30
     height = y0 + ch * (len(pairs) + 1) + 40
     p = [
@@ -346,9 +369,9 @@ def staircase(anchor: int = 9) -> str:
         )
     p.append(f'<text x="20" y="{y0 - 24}" font-size="22" fill="#5A5046">y = 7x mod 12</text>')
     p.append(f'<text x="20" y="{y0 + 4}" font-size="22" fill="#5A5046">pitch x</text>')
-    for i, (shape, key) in enumerate(pairs):
+    for i, (shape, n) in enumerate(pairs):
         y = y0 + 24 + i * ch
-        start = (7 * key - 3) % 12
+        start = phi(n)
         if start > 6:
             start -= 12
         bx0 = x0 + ys.index(start) * cw + 6
@@ -358,7 +381,7 @@ def staircase(anchor: int = 9) -> str:
         )
         p.append(
             f'<text x="20" y="{y + 34}" font-size="24" font-weight="700" fill="#2E2822">'
-            f"{NAMES[key]} minor</text>"
+            f"{set_name(n)} ({NAMES[pitch.relative_minor(n)]}m)</text>"
         )
         p.append(
             f'<text x="{bx0 + 5 * cw - 24}" y="{y + 34}" text-anchor="end" font-size="20" '
@@ -371,41 +394,46 @@ def staircase(anchor: int = 9) -> str:
 # --- Appendix A: all-fourths tuning --------------------------------------------------------------
 
 
-def shape_frets(key: int, shape: int, tun: Tuning) -> tuple[int, int]:
-    """Lowest and highest fret of a shape."""
-    frets = [f for _, f in shapes.shape_positions(key, shape, tun)]
+def shape_frets(n: int, shape: int, tun: Tuning) -> tuple[int, int]:
+    """Lowest and highest fret of shape ``shape`` of P_n."""
+    frets = [f for _, f in shapes.p_shape_positions(n, shape, tun)]
     return min(frets), max(frets)
 
 
-def standard_vs_all_fourths(key: int = 9, shape: int = 1) -> str:
-    """Shape 1 in standard and in all-fourths tuning, side by side; moved notes highlighted."""
-    std = shapes.shape_positions(key, shape, STANDARD)
-    af = shapes.shape_positions(key, shape, ALL_FOURTHS)
+def standard_vs_all_fourths(n: int = 0, shape: int = 1) -> str:
+    """A shape of P_n in standard and all-fourths tuning, side by side; moved notes highlighted.
+
+    Orange marks the minor home note.
+    """
+    home = pitch.relative_minor(n)
+    std = shapes.p_shape_positions(n, shape, STANDARD)
+    af = shapes.p_shape_positions(n, shape, ALL_FOURTHS)
     left = fretboard(
-        [(s, f, "dim" if (s, f) not in af else _style(key, s, f)) for s, f in std],
+        [(s, f, "dim" if (s, f) not in af else _style(home, s, f)) for s, f in std],
         4,
         9,
-        label="Shape 1, standard tuning",
+        label=f"Shape {shape}, standard tuning",
     )
     right = fretboard(
-        [(s, f, "shared" if (s, f) not in std else _style(key, s, f, ALL_FOURTHS)) for s, f in af],
+        [(s, f, "shared" if (s, f) not in std else _style(home, s, f, ALL_FOURTHS)) for s, f in af],
         4,
         9,
         tun=ALL_FOURTHS,
-        label="Shape 1, all-fourths tuning",
+        label=f"Shape {shape}, all-fourths tuning",
     )
     return grid([(left, "Standard (E A D G B E)"), (right, "All-fourths (E A D G C F)")], columns=2)
 
 
-def all_fourths_shapes(key: int = 9) -> str:
-    """The five shapes of ``key`` in all-fourths tuning, ordered up the neck."""
-    order = sorted(shapes.SHAPES, key=lambda s: shapes.anchor_fret(key, s))
+def all_fourths_shapes(n: int = 0) -> str:
+    """The five shapes of P_n in all-fourths tuning, ordered up the neck; home note in orange."""
+    home = pitch.relative_minor(n)
+    order = sorted(shapes.SHAPES, key=lambda s: shapes.p_anchor_fret(n, s))
     panels = []
     for shape in order:
-        lo, hi = shape_frets(key, shape, ALL_FOURTHS)
-        pos = shapes.shape_positions(key, shape, ALL_FOURTHS)
+        lo, hi = shape_frets(n, shape, ALL_FOURTHS)
+        pos = shapes.p_shape_positions(n, shape, ALL_FOURTHS)
         board = fretboard(
-            [(s, f, _style(key, s, f, ALL_FOURTHS)) for s, f in pos],
+            [(s, f, _style(home, s, f, ALL_FOURTHS)) for s, f in pos],
             lo - 1,
             hi + 1,
             tun=ALL_FOURTHS,
@@ -416,16 +444,17 @@ def all_fourths_shapes(key: int = 9) -> str:
     return grid(panels, columns=2)
 
 
-def all_fourths_neck(key: int = 9, hi: int = 17) -> str:
-    """The minor pentatonic over frets 0..hi in all-fourths tuning, the five shapes outlined."""
-    scale = pitch.minor_pentatonic(key)
+def all_fourths_neck(n: int = 0, hi: int = 17) -> str:
+    """P_n over frets 0..hi in all-fourths tuning, the five shapes outlined; home note orange."""
+    home = pitch.relative_minor(n)
+    scale = pitch.pentatonic(n)
     notes = [
-        (s, f, _style(key, s, f, ALL_FOURTHS))
+        (s, f, _style(home, s, f, ALL_FOURTHS))
         for s in range(6)
         for f in range(hi + 1)
         if note_at(ALL_FOURTHS, s, f) in scale
     ]
-    bands = sorted((*shape_frets(key, k, ALL_FOURTHS), str(k)) for k in shapes.SHAPES)
+    bands = sorted((*shape_frets(n, k, ALL_FOURTHS), str(k)) for k in shapes.SHAPES)
     return fretboard(
         notes,
         0,
@@ -433,5 +462,5 @@ def all_fourths_neck(key: int = 9, hi: int = 17) -> str:
         tun=ALL_FOURTHS,
         width=1400,
         bands=bands,
-        label=f"{NAMES[key]} minor pentatonic, all-fourths, frets 0 to {hi}",
+        label=f"{set_name(n)}, {NAMES[home]} minor pentatonic, all-fourths, frets 0 to {hi}",
     )
