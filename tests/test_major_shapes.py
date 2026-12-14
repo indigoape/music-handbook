@@ -78,8 +78,6 @@ from hypothesis import strategies as st
 
 from fretboard import cost, fifths, pitch, shapes, tuning, walk
 
-awaiting = pytest.mark.xfail(strict=True, reason="awaiting implementation")
-
 pitch_classes = st.integers(0, 11)
 shape_numbers = st.integers(1, 7)
 tuning_names = st.sampled_from(["standard", "all-fourths"])
@@ -137,7 +135,6 @@ def fretboard_keys_at_spot(fret, tun):
 # --- D2: definition -------------------------------------------------------------------------
 
 
-@awaiting
 def test_shape_constants():
     assert shapes.M_SHAPES == (1, 2, 3, 4, 5, 6, 7)
     assert shapes.M_FIFTHS_ORDER == ORDER
@@ -145,7 +142,6 @@ def test_shape_constants():
     assert [shapes.m_anchor_offset(s) for s in range(1, 8)] == list(A)
 
 
-@awaiting
 @given(pitch_classes, shape_numbers)
 def test_m_anchor_pitch_is_the_scale_degree_under_the_anchor(n, s):
     assert shapes.m_anchor_pitch(n, s) == (n + A[s - 1]) % 12
@@ -156,13 +152,11 @@ def test_m_anchor_pitch_is_the_scale_degree_under_the_anchor(n, s):
     )
 
 
-@awaiting
 def test_shape_1_of_m_0_is_the_c_box_at_fret_8_and_shape_6_the_a_box():
     assert [shapes.m_anchor_fret(0, s) for s in range(1, 8)] == [8, 10, 12, 1, 3, 5, 7]
     assert shapes.m_anchor_pitch(0, 6) == 9  # A: the same box as shape 1 of the A minor pentatonic
 
 
-@awaiting
 @given(pitch_classes, shape_numbers)
 def test_m_anchor_fret_is_the_fret_of_the_anchor_on_low_e(n, s):
     f = shapes.m_anchor_fret(n, s)
@@ -170,13 +164,11 @@ def test_m_anchor_fret_is_the_fret_of_the_anchor_on_low_e(n, s):
     assert tuning.note_at(tuning.tuning("standard"), 0, f) == shapes.m_anchor_pitch(n, s)
 
 
-@awaiting
 @given(pitch_classes, shape_numbers)
 def test_m_key_for_anchor_inverts_m_anchor_pitch(n, s):
     assert shapes.m_key_for_anchor(shapes.m_anchor_pitch(n, s), s) == n
 
 
-@awaiting
 def test_shape_1_of_m_0_in_both_tunings_is_the_book_box():
     assert shapes.m_shape_positions(0, 1, tuning.tuning("standard")) == C_MAJOR_SHAPE_1_STANDARD
     assert (
@@ -185,7 +177,6 @@ def test_shape_1_of_m_0_in_both_tunings_is_the_book_box():
     assert shapes.m_shape_positions(0, 4, tuning.tuning("standard")) == C_MAJOR_SHAPE_4_STANDARD
 
 
-@awaiting
 @given(pitch_classes, shape_numbers, tuning_names)
 def test_m_shape_is_three_notes_a_string_all_of_the_scale_going_up(n, s, name):
     tun = tuning.tuning(name)
@@ -200,7 +191,6 @@ def test_m_shape_is_three_notes_a_string_all_of_the_scale_going_up(n, s, name):
     assert all(fret >= 1 for _, fret in pos)
 
 
-@awaiting
 @given(pitch_classes, shape_numbers, tuning_names)
 def test_m_shape_notes_are_consecutive_notes_of_the_scale(n, s, name):
     tun = tuning.tuning(name)
@@ -210,7 +200,6 @@ def test_m_shape_notes_are_consecutive_notes_of_the_scale(n, s, name):
     assert notes == expected
 
 
-@awaiting
 @pytest.mark.parametrize("name", all_tunings)
 def test_m_shape_positions_equal_the_brute_force_fretboard_box_for_every_key_and_shape(name):
     tun = tuning.tuning(name)
@@ -228,7 +217,6 @@ def test_the_brute_force_box_reproduces_the_book_box(name):
 # --- P8: width of a box ----------------------------------------------------------------------
 
 
-@awaiting
 @pytest.mark.parametrize(("name", "normal", "wide"), [("standard", 5, 6), ("all-fourths", 4, 5)])
 def test_a_box_is_five_frets_wide_or_six_for_shape_4(name, normal, wide):
     tun = tuning.tuning(name)
@@ -249,7 +237,6 @@ def test_brute_force_boxes_have_the_same_widths(name, normal, wide):
 # --- P7: seven shapes at one spot -------------------------------------------------------------
 
 
-@awaiting
 def test_c_values_are_the_anchor_places_in_the_window():
     assert [shapes.m_c(s) for s in range(1, 8)] == list(C)
     assert [shapes.m_c(s) for s in range(1, 8)] == [
@@ -257,27 +244,23 @@ def test_c_values_are_the_anchor_places_in_the_window():
     ]  # phi in -1..10
 
 
-@awaiting
 @given(pitch_classes, shape_numbers)
 def test_m_c_is_the_place_of_the_anchor_in_the_window_of_m_n(n, s):
     assert fifths.phi(shapes.m_anchor_pitch(n, s)) == (7 * n + shapes.m_c(s)) % 12
     assert -1 <= shapes.m_c(s) <= 5
 
 
-@awaiting
 def test_the_seven_keys_at_the_c_and_a_spots():
     assert shapes.m_shapes_at_spot(0) == [(7, 1), (3, 8), (6, 3), (2, 10), (5, 5), (1, 0), (4, 7)]
     # C D♭ A♭ E♭ B♭ F G: Db, Ab, Eb, Bb, F, C, G major, each a fifth above the one before.
     assert shapes.m_shapes_at_spot(9) == [(7, 10), (3, 5), (6, 0), (2, 7), (5, 2), (1, 9), (4, 4)]
 
 
-@awaiting
 @given(pitch_classes)
 def test_shape_order_is_7_3_6_2_5_1_4_at_every_spot(p):
     assert [s for s, _ in shapes.m_shapes_at_spot(p)] == list(ORDER)
 
 
-@awaiting
 @given(pitch_classes)
 def test_keys_at_a_spot_are_seven_consecutive_fifths_that_contain_the_anchor(p):
     pairs = shapes.m_shapes_at_spot(p)
@@ -289,12 +272,10 @@ def test_keys_at_a_spot_are_seven_consecutive_fifths_that_contain_the_anchor(p):
         assert shapes.m_anchor_pitch(n, shape) == p
 
 
-@awaiting
 def test_sorting_shapes_by_minus_m_c_gives_7_3_6_2_5_1_4():
     assert sorted(range(1, 8), key=lambda s: -shapes.m_c(s)) == list(ORDER)
 
 
-@awaiting
 @pytest.mark.parametrize("name", all_tunings)
 def test_brute_force_scan_of_the_fretboard_finds_the_same_seven_keys_at_every_spot(name):
     tun = tuning.tuning(name)
@@ -315,7 +296,6 @@ def test_brute_force_scan_orders_the_seven_keys_as_consecutive_fifths(name):
         assert [(b - a) % 12 for a, b in itertools.pairwise(keys)] == [7] * 6, fret
 
 
-@awaiting
 @pytest.mark.parametrize("name", all_tunings)
 def test_the_seven_boxes_at_one_spot_start_at_the_same_fret_on_the_low_e(name):
     tun = tuning.tuning(name)
@@ -330,14 +310,12 @@ def test_the_seven_boxes_at_one_spot_start_at_the_same_fret_on_the_low_e(name):
 # --- P7: the key change between shapes, and what it costs ------------------------------------
 
 
-@awaiting
 @given(shape_numbers, shape_numbers)
 def test_key_change_in_fifths_is_m_c_i_minus_m_c_j(i, j):
     assert shapes.m_key_change_fifths(i, j) == shapes.m_c(i) - shapes.m_c(j)
     assert -6 <= shapes.m_key_change_fifths(i, j) <= 6
 
 
-@awaiting
 @given(pitch_classes, shape_numbers, shape_numbers)
 def test_moving_between_shapes_at_a_spot_changes_the_key_by_that_many_fifths(p, i, j):
     ni, nj = shapes.m_key_for_anchor(p, i), shapes.m_key_for_anchor(p, j)
@@ -345,13 +323,11 @@ def test_moving_between_shapes_at_a_spot_changes_the_key_by_that_many_fifths(p, 
     assert (nj - ni) % 12 == fifths.semitones_for_fifths(k)
 
 
-@awaiting
 @given(st.integers(0, 6), st.integers(0, 6))
 def test_moving_j_places_along_the_list_is_j_fifths(a, b):
     assert shapes.m_key_change_fifths(ORDER[a], ORDER[b]) == b - a
 
 
-@awaiting
 @given(pitch_classes, shape_numbers, shape_numbers)
 def test_shapes_at_a_spot_share_seven_minus_abs_k_notes_except_the_tritone_pair(p, i, j):
     ni, nj = shapes.m_key_for_anchor(p, i), shapes.m_key_for_anchor(p, j)
@@ -360,7 +336,6 @@ def test_shapes_at_a_spot_share_seven_minus_abs_k_notes_except_the_tritone_pair(
     assert shared == (2 if abs(k) == 6 else 7 - abs(k))
 
 
-@awaiting
 @given(pitch_classes, shape_numbers, shape_numbers)
 def test_shapes_at_a_spot_change_abs_k_notes_each_one_semitone_up_for_k_positive(p, i, j):
     k = shapes.m_key_change_fifths(i, j)
@@ -372,7 +347,6 @@ def test_shapes_at_a_spot_change_abs_k_notes_each_one_semitone_up_for_k_positive
     assert all(new == (old + step) % 12 for old, new in changes)
 
 
-@awaiting
 @given(pitch_classes)
 def test_the_two_ends_of_the_list_are_a_tritone_apart(p):
     (_, first), *_, (_, last) = shapes.m_shapes_at_spot(p)
@@ -384,7 +358,6 @@ def test_the_two_ends_of_the_list_are_a_tritone_apart(p):
     assert cost.min_motion(a, b) == 6
 
 
-@awaiting
 def test_a_move_of_a_few_frets_between_the_c_and_g_spots():
     # Two spots a whole step apart (anchors C and D, frets 8 and 10): a key can be played at both
     # iff it contains both notes, and a whole step lies in exactly five major scales.
@@ -402,7 +375,6 @@ def next_shape(s):
     return (s + 2) % 7 + 1
 
 
-@awaiting
 def test_m_walk_from_c_major_shape_1_matches_the_seven_note_table():
     # C G D A E B F# C# major (keys M_0 M_7 M_2 M_9 M_4 M_11 M_6 M_1); shape 1 4 7 3 6 2 5 1;
     # anchor fret 8 8 9 9 9 9 9 9: the hand rises one fret at the 4 -> 7 step.
@@ -418,7 +390,6 @@ def test_m_walk_from_c_major_shape_1_matches_the_seven_note_table():
     ]
 
 
-@awaiting
 def test_m_walk_stops_are_stop_tuples_and_zero_steps_is_the_start():
     stops = walk.m_walk(5, 3, 0)
     assert len(stops) == 1
@@ -426,7 +397,6 @@ def test_m_walk_stops_are_stop_tuples_and_zero_steps_is_the_start():
     assert tuple(stops[0]) == (5, 3, shapes.m_anchor_fret(5, 3))
 
 
-@awaiting
 @given(pitch_classes, shape_numbers, st.integers(0, 14))
 def test_each_step_is_one_fifth_up_and_three_shapes_up(n, s, steps):
     stops = walk.m_walk(n, s, steps)
@@ -437,7 +407,6 @@ def test_each_step_is_one_fifth_up_and_three_shapes_up(n, s, steps):
         assert b.shape == next_shape(a.shape)
 
 
-@awaiting
 @given(pitch_classes, shape_numbers, st.integers(1, 14))
 def test_the_hand_stays_put_except_at_the_4_to_7_step_where_it_rises_one_fret(n, s, steps):
     stops = walk.m_walk(n, s, steps)
@@ -445,14 +414,12 @@ def test_the_hand_stays_put_except_at_the_4_to_7_step_where_it_rises_one_fret(n,
         assert b.anchor_fret - a.anchor_fret == (1 if (a.shape, b.shape) == (4, 7) else 0)
 
 
-@awaiting
 @given(pitch_classes, shape_numbers)
 def test_every_stop_is_a_real_anchor_up_to_unwrapping_the_frets(n, s):
     for stop in walk.m_walk(n, s, 14):
         assert (stop.anchor_fret - shapes.m_anchor_fret(stop.key, stop.shape)) % 12 == 0
 
 
-@awaiting
 @given(pitch_classes, shape_numbers)
 def test_after_a_lap_of_seven_the_key_is_one_semitone_up_and_the_hand_one_fret_up(n, s):
     first, *_, last = walk.m_walk(n, s, 7)
@@ -461,7 +428,6 @@ def test_after_a_lap_of_seven_the_key_is_one_semitone_up_and_the_hand_one_fret_u
     assert last.anchor_fret == first.anchor_fret + 1
 
 
-@awaiting
 @given(pitch_classes, shape_numbers)
 def test_a_lap_of_seven_crosses_the_seam_exactly_once(n, s):
     stops = walk.m_walk(n, s, 7)
@@ -471,7 +437,6 @@ def test_a_lap_of_seven_crosses_the_seam_exactly_once(n, s):
     assert jumps == [(4, 7)]
 
 
-@awaiting
 def test_walking_up_three_shapes_is_up_one_fifth_at_a_spot_except_across_the_seam():
     # 1 -> 4 -> 7 -> 3 -> 6 -> 2 -> 5 -> 1 are all +1 fifth except 4 -> 7, which is -6.
     steps = [(s, next_shape(s)) for s in range(1, 8)]

@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import NamedTuple
 
 from .pitch import minor_pentatonic_degrees, relative_major, relative_minor
-from .shapes import p_anchor_fret, p_anchor_pitch
+from .shapes import m_anchor_fret, m_anchor_pitch, p_anchor_fret, p_anchor_pitch
 
 
 class Stop(NamedTuple):
@@ -19,8 +20,17 @@ class Stop(NamedTuple):
     anchor_fret: int
 
 
-def _up_two_shapes(shape: int) -> int:
-    return (shape + 1) % 5 + 1
+def _walk(
+    start: Stop, steps: int, next_shape: Callable[[int], int], anchor: Callable[[int, int], int]
+) -> list[Stop]:
+    """Up a fifth and to ``next_shape`` each step; the fret follows the anchor, taken in -6..5."""
+    stops = [start]
+    for _ in range(steps):
+        prev = stops[-1]
+        k, s = (prev.key + 7) % 12, next_shape(prev.shape)
+        change = (anchor(k, s) - anchor(prev.key, prev.shape) + 6) % 12 - 6
+        stops.append(Stop(k, s, prev.anchor_fret + change))
+    return stops
 
 
 def p_walk(n: int, shape: int, steps: int) -> list[Stop]:
@@ -30,13 +40,19 @@ def p_walk(n: int, shape: int, steps: int) -> list[Stop]:
     ``p_anchor_fret(n, shape)``; each later fret is the previous one plus the change in anchor
     pitch (0 or -1), not wrapped into 1..12, so the drift down the neck shows.
     """
-    stops = [Stop(n % 12, shape, p_anchor_fret(n, shape))]
-    for _ in range(steps):
-        prev = stops[-1]
-        k, s = (prev.key + 7) % 12, _up_two_shapes(prev.shape)
-        change = (p_anchor_pitch(k, s) - p_anchor_pitch(prev.key, prev.shape)) % 12
-        stops.append(Stop(k, s, prev.anchor_fret + (change - 12 if change > 6 else change)))
-    return stops
+    start = Stop(n % 12, shape, p_anchor_fret(n, shape))
+    return _walk(start, steps, lambda s: (s + 1) % 5 + 1, p_anchor_pitch)
+
+
+def m_walk(n: int, shape: int, steps: int) -> list[Stop]:
+    """Walk up a fifth and up three shapes each time from shape ``shape`` of M_n.
+
+    Shape numbers wrap 7 to 1 (``1 -> 4 -> 7 -> 3 -> 6 -> 2 -> 5 -> 1``). The first stop's
+    anchor fret is ``m_anchor_fret(n, shape)``; each later fret is the previous one plus the
+    change in anchor pitch (0 or +1), not wrapped, so the drift up the neck shows.
+    """
+    start = Stop(n % 12, shape, m_anchor_fret(n, shape))
+    return _walk(start, steps, lambda s: (s + 2) % 7 + 1, m_anchor_pitch)
 
 
 def walk(key: int, shape: int, steps: int) -> list[Stop]:
