@@ -37,6 +37,26 @@ $d \equiv 7(c_j - c_i + 1) \pmod{12}$. Starting from A minor shape 1 at fret 5, 
 (1 to 12) where each shape $j$ of $P_7$ (E minor) is anchored.
 :::
 
+::: {#exr-major-anchor-g}
+With the anchor on G (low E fret 3), list the seven major scales $M_n$ you can play, the shape
+each uses, and the mode each one gives if G is home. Put them in order of rising key.
+:::
+
+::: {#exr-name-mode}
+Name the set $M_n$ and its major key for D Dorian, G Mixolydian, F♯ Locrian, B♭ Lydian and
+E♭ Dorian.
+:::
+
+::: {#exr-tritone-shapes}
+At the C anchor, shapes 4 and 7 are a tritone apart (@prp-seven). Which keys are they, which
+notes do they share, and where do those notes sit in the window of each key?
+:::
+
+::: {#exr-seam-down}
+Walk *down* a fifth and *down* three shapes at a time from C major shape 1 at fret 8. Where does
+the hand move, and where is it after seven steps?
+:::
+
 ## Answers {.unnumbered}
 
 **@exr-five-x.** $5\cdot5=25\equiv1$, so it is its own inverse. It maps pitches a fourth apart to
@@ -66,6 +86,27 @@ using $7 \times 7 = 49 \equiv 1$. From shape 1 ($c_1 = 3$): $j=2$, $d \equiv -14
 fret 3; $j=3$, $d=0$, fret 5; $j=4$, $d \equiv 14 \equiv 2$, fret 7; $j=5$,
 $d \equiv -7 \equiv 5$, fret 10; $j=1$, $d \equiv 7$, fret 12. Up the neck these are shapes 2,
 3, 4, 5, 1 of E minor.
+
+**@exr-major-anchor-g.** $n = 7 - A_d$: $M_7$ (shape 1, G major, G Ionian), $M_5$ (2, F, G
+Dorian), $M_3$ (3, E♭, G Phrygian), $M_2$ (4, D, G Lydian), $M_0$ (5, C, G Mixolydian), $M_{10}$
+(6, B♭, G Aeolian), $M_8$ (7, A♭, G Locrian). In fifths order: A♭, E♭, B♭, F, C, G, D, the
+shapes 7, 3, 6, 2, 5, 1, 4 again, and the modes on G from Locrian to Lydian.
+
+**@exr-name-mode.** The home of a mode is $n$ plus 2 (Dorian), 7 (Mixolydian), 11 (Locrian) or
+5 (Lydian), so $n$ is the home minus that. D Dorian: $2-2=0$, $M_0$, C major. G Mixolydian:
+$7-7=0$, $M_0$ again. F♯ Locrian: $6-11 \equiv 7$, $M_7$, G major. B♭ Lydian: $10-5=5$, $M_5$,
+F major. E♭ Dorian: $3-2=1$, $M_1$, D♭ major.
+
+**@exr-tritone-shapes.** Shape 4 is $M_7$, G major, and shape 7 is $M_1$, D♭ major. They share C
+and F♯ (G♭ in D♭ major). In G major these are the ends of the window, the 4th and 7th degrees;
+in D♭ major they are the 7th and the 4th, the ends of its window too. The other five notes change,
+with a total motion of 6 (@prp-major-cost (d)).
+
+**@exr-seam-down.** Down three shapes is a step to the left along $7,3,6,2,5,1,4$, so the hand
+stays put through F (shape 5), B♭ (2), E♭ (6), A♭ (3) and D♭ (7), all at fret 8. The step
+$7 \to 4$ is $+6$ at a fixed spot; going down a fifth needs $6 + 7d \equiv -1$, so $d=-1$: G♭
+major shape 4 at fret 7. One more step gives B major shape 1 at fret 7: a semitone down and one
+fret down, @prp-major-seam run backwards.
 
 ## Further reading {.unnumbered}
 
