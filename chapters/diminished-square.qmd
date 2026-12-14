@@ -138,3 +138,6 @@ semitone instead of two by a whole step. So for this scale the circle of fifths 
 right map of distance. The square is: keep the diminished seventh and move the sixth chord.
 That is the arithmetic behind the habit, common in jazz harmony, of treating one diminished
 seventh as the shared hinge of four keys.
+
+On the guitar the square has a simple form: slide any position of the scale three frets and you
+are at the next corner. @sec-sixth-diminished-keys works this out with the shapes at one spot.

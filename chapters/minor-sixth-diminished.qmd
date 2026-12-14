@@ -1,10 +1,169 @@
 # The minor sixth-diminished scale {#sec-minor-sixth-diminished}
 
-*In progress: this chapter is planned but not yet written. The paragraph below says what it will cover.*
+```{python}
+#| include: false
+from IPython.display import Markdown
 
-Barry Harris paired the minor sixth chord with the same diminished seventh chord: in C, Cm6
-(C E♭ G A) alternates with B D F A♭, giving the scale C D E♭ F G A♭ A B. It differs from the
-major sixth-diminished scale of @sec-sixth-diminished in one note, the third: E♭ in place of E.
-This chapter will write it in $\mathbb{Z}_{12}$ and in fifths coordinates, compare it with the
-major version and with the natural minor of @sec-modes, and play it at the same spots on the
-guitar. It closes the book's arc from five notes to eight.
+from fretboard import figures, tables
+from fretboard.display import show
+```
+
+Barry Harris paired the minor sixth chord with the same diminished seventh as the major one. In C,
+Cm6 (C E♭ G A) takes turns with B D F A♭, and the two together give the scale
+C D E♭ F G A♭ A B. It differs from C6 diminished in one note, the third. That one note turns
+out to change a good deal: the minor scale is not a window of fifths with a note added, and its
+cheap key changes are not the same as the major scale's.
+
+## The scale {.unnumbered}
+
+::: {#def-msd}
+## Minor sixth-diminished scales
+
+The minor sixth-diminished scale with root $n$ is
+$$
+S^-_n \;=\; n + \{0,2,3,5,7,8,9,11\},
+$$
+the minor sixth chord $n + \{0,3,7,9\}$ together with the diminished seventh
+$D_{n+11} = n + \{11,2,5,8\}$ of @def-dim7. Read in order from $n$, its notes alternate between
+the two chords, as in @prp-sd-alternation.
+:::
+
+The alternation is checked as before: the places $1,3,5,7$ of $(0,2,3,5,7,8,9,11)$ hold
+$0,3,7,9$, and the places $2,4,6,8$ hold $2,5,8,11$. There are twelve minor sixth-diminished
+scales, and none of them is a major one, so with the twelve $S_n$ there are twenty-four
+sixth-diminished scales in all.
+
+::: {#prp-msd}
+## The minor scale beside its neighbours
+
+(a) $S^-_n$ is $S_n$ with the third lowered: $n+3$ in place of $n+4$.
+
+(b) It is the melodic minor $n + \{0,2,3,5,7,9,11\}$ with $n+8$ added, and the harmonic minor
+$n + \{0,2,3,5,7,8,11\}$ with $n+9$ added. Against the natural minor on $n$, which is the major
+scale $M_{n+3}$ (@sec-modes), it leaves out $n+10$ and adds $n+9$ and $n+11$.
+
+(c) It is the octatonic scale $n + \{0,2,3,5,6,8,9,11\}$ with $n+6$ raised to $n+7$.
+:::
+
+::: {.proof}
+Each part is a comparison of two lists of eight or seven numbers. For (c), the octatonic scale
+is two diminished sevenths, $D_n \cup D_{n+2}$, and the minor sixth chord holds three notes of
+$D_n$, namely $n$, $n+3$ and $n+9$, with $n+7$ where the fourth, $n+6$, would be.
+:::
+
+In C: Cm6 diminished is the melodic minor C D E♭ F G A B with A♭ added, the harmonic minor
+C D E♭ F G A♭ B with A added, and the octatonic C D E♭ F F♯ A♭ A B with G in place of F♯.
+@fig-msd-circles shows it on the two circles.
+
+```{python}
+#| label: fig-msd-circles
+#| fig-cap: "Cm6 diminished. Left: the chromatic circle, with the Cm6 chord C E♭ G A (orange) and the diminished seventh B D F A♭ (blue). Right: the circle of fifths. The orange arc is the longest run of neighbours, F C G D A, five notes, the pentatonic $P_5$."
+show(figures.sd_circles(minor=True))
+```
+
+## Fifths coordinates {.unnumbered}
+
+The major scale $S_n$ was a run of seven in fifths coordinates and one note more
+(@prp-sd-fifths). It is tempting to expect the same of the minor scale. It is not so.
+
+::: {#prp-msd-fifths}
+## A run of five, not seven
+
+In fifths coordinates
+$$
+\varphi(S^-_n) \;=\; \{\,7n-1,\dots,7n+3\,\} \,\cup\, \{\,7n+8,\; 7n+9\,\} \,\cup\, \{\,7n+5\,\}.
+$$
+The longest run of neighbours has five notes, and it is the window of the pentatonic scale
+$P_{n+5}$. The scale is not a major scale with a note added.
+:::
+
+::: {.proof}
+$S^-_n$ is $S_n$ with $n+4$ replaced by $n+3$. In $\varphi(S_n)$ the third sits at
+$\varphi(n+4) = 7n+28 \equiv 7n+4$, inside the window $\{7n-1,\dots,7n+5\}$; the minor third
+sits at $\varphi(n+3) = 7n+21 \equiv 7n+9$, five places further on, in the gap beside the added
+note $7n+8$. Taking out $7n+4$ cuts the run of seven into $\{7n-1,\dots,7n+3\}$ and $\{7n+5\}$.
+The window of $P_m$ is $\{7m,\dots,7m+4\}$, and $7m = 7n-1$ gives $m \equiv n - 7 \equiv n+5$.
+None of the three blocks can join another, since $7n+4$, $7n+6$, $7n+7$ and $7n+10$ are all
+missing.
+:::
+
+For C the coordinates are F C G D A (11 to 3), then B on its own (5), then A♭ E♭ (8 and 9). So
+the minor scale is the F major pentatonic, which is the D minor pentatonic, with three notes
+around it: the leading note B and the pair A♭ E♭. In the language of the first two parts it is
+not one window but three pieces. The window argument that counts shared notes, @prp-cost and
+@prp-sd-shared, therefore says little about it, and the counts in @tbl-msd-cost follow no simple
+rule in $|k|$: $8, 5, 5, 6, 5, 4, 6$. One fifth, the cheapest move of the pentatonic, already
+changes three notes.
+
+## The whole square {.unnumbered}
+
+What the minor scale loses on the circle of fifths it gains on the square.
+
+::: {#prp-msd-square}
+## Every corner of the square costs 2
+
+A key change $S^-_n \to S^-_{n+t}$ costs 2 semitones if $t \equiv 0 \pmod 3$, that is, up or down
+a minor third or a tritone, and 4 semitones otherwise. The cheap changes are exactly those that
+keep the diminished seventh.
+:::
+
+::: {.proof}
+For $t \equiv 0 \pmod 3$ the two scales contain the same diminished seventh by @prp-dim-square,
+so only the minor sixth chords differ. Against $n + \{0,3,7,9\}$: up a minor third the chord is
+$n + \{3,6,10,0\}$, so $n+7$ falls to $n+6$ and $n+9$ rises to $n+10$; a tritone gives
+$n + \{6,9,1,3\}$, so $n$ rises to $n+1$ and $n+7$ falls to $n+6$; down a minor third gives
+$n + \{9,0,4,6\}$, so $n+3$ rises to $n+4$ and $n+7$ falls to $n+6$. Each time two notes move a
+semitone. For the other $t$ the diminished sevenths differ, and the brute-force minimum over all
+pairings is 4, as @tbl-msd-cost shows.
+:::
+
+```{python}
+#| label: tbl-msd-cost
+#| tbl-cap: "Cost of moving Cm6 diminished by $k$ fifths. \"Motion\" is the smallest total number of semitones moved, found by trying every pairing of old and new notes. The minor thirds ($k = \\pm3$) and the tritone ($k = 6$) cost 2."
+Markdown(tables.sd_cost(minor=True))
+```
+
+The tritone is the difference from the major scale. C6 and F♯6 share no note, so the major
+tritone keeps the diminished seventh but moves all four notes of the sixth chord. Cm6, C E♭ G A,
+has three of its notes in one diminished seventh, C E♭ F♯ A, with G standing in for F♯; F♯m6,
+F♯ A C♯ E♭, keeps A and E♭ of them. So from Cm6 diminished all three other corners of the square,
+E♭, F♯ and A, are two semitones away. The minor scale is the one for which the square is the
+whole map.
+
+## At one spot {.unnumbered}
+
+Shapes are defined as in @def-sd-shapes, with the degrees of the minor scale,
+$d \in \{0,2,3,5,7,8,9,11\}$, and the key at anchor $p$ is again $n = p - d$.
+
+```{python}
+#| label: tbl-msd-keys
+#| tbl-cap: "The eight minor sixth-diminished keys with A ($p = 9$) under the anchor. In fifths the keys are $\\{0,\\dots,4\\} \\cup \\{6, 7\\} \\cup \\{10\\}$: a run of five, a pair and a single, the pattern of @prp-msd-fifths turned round."
+Markdown(tables.sd_keys_at_spot(9, minor=True))
+```
+
+```{python}
+#| label: tbl-msd-matrix
+#| tbl-cap: "Moving between minor shapes at one spot: the key goes up $d_i - d_j$ semitones; shared notes in brackets. The bold moves share six notes; they are exactly the moves by 3, 6 or 9 semitones, and each costs 2."
+Markdown(tables.sd_shape_matrix(minor=True))
+```
+
+Nine of the 28 pairs of shapes share six notes, and they are the nine pairs whose degrees differ
+by a multiple of three (@tbl-msd-matrix). Here the two ways of counting agree: the moves that
+share the most notes are the moves that cost least. On the neck, @fig-msd-position shows Cm6
+diminished at the same frets as C6 diminished in @fig-sd-position. Only the dots for E become
+dots for E♭, one fret lower.
+
+```{python}
+#| label: fig-msd-position
+#| fig-cap: "Cm6 diminished between frets 7 and 11 in standard tuning. Orange: the Cm6 chord, C E♭ G A (0, 3, 7, 9). Blue: the diminished seventh B D F A♭ (11, 2, 5, 8), as in C6 diminished."
+show(figures.sd_position(minor=True))
+```
+
+::: {#exr-msd-tritone}
+From Am6 diminished, which minor sixth-diminished keys are two semitones away, and which notes
+move?
+:::
+
+**Answer.** C, E♭ and F♯ (the corners of the square through A, keeping G♯ B D F). To Cm6
+diminished, E falls to E♭ and F♯ rises to G; to E♭m6 diminished, A rises to B♭ and E falls to E♭;
+to F♯m6 diminished, C rises to C♯ and E falls to E♭.

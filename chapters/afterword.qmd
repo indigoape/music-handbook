@@ -1,13 +1,68 @@
 # Afterword {.unnumbered #sec-afterword}
 
-*In progress: this afterword is planned but not yet written. The paragraph below says what it will cover.*
+```{python}
+#| include: false
+from IPython.display import Markdown
 
-Every part of the book rests on one idea: in fifths coordinates a scale is a run of neighbouring
-fifths, and changing key slides it along $\mathbb{Z}_{12}$. The pentatonic and the major scale
-are runs of five and seven, and the sixth-diminished scale is the seven-note run with one note
-added, so the afterword will look back at all three as cases of the same arithmetic. It will
-also say what the method does not reach, the whole-tone scale, the eight-note diminished scale
-and the harmonic minor, and why: none is a run of neighbouring fifths, and the first two repeat
-under transposition, so they have only two and three different keys. It will argue for seeing
-the neck as one surface rather than a row of boxes, and point to where to go next: Barry
-Harris's own teaching, and the all-fourths tuning of @sec-all-fourths.
+from fretboard import tables
+```
+
+The book has rested on one idea. Number the pitch classes by fifths, $\varphi(x) = 7x$, and a
+familiar scale becomes a run of neighbours: five for the pentatonic (@prp-window), seven for the
+major scale and its modes (@sec-major-window). Changing key by $t$ semitones slides the run
+$7t$ places along $\mathbb{Z}_{12}$, so the questions a guitarist asks, which notes stay, which
+move and how far, become questions about two overlapping runs. The answers were short: for the pentatonic, $|k|$
+fifths change $|k|$ notes, each by a semitone, and the major scale follows the same rule up to
+five fifths.
+
+The major sixth-diminished scale of part 3 is the seven-note run with one more note
+(@prp-sd-fifths), and that one note is enough to bend the rules. It sits as far from the run as
+a note can, so the count of shared notes is no longer $8 - |k|$ (@prp-sd-shared), and the cheap
+key change is no longer the fifth but the minor third, the move that keeps the diminished seventh
+(@prp-sd-minor-third). The minor sixth-diminished scale goes further: its longest run is five
+notes, the pentatonic $P_{n+5}$, and its cheap moves are all three other corners of the
+diminished square (@prp-msd-square). Along the way the circle of fifths gave way to a second
+picture, the three squares of @prp-dim-square. Neither picture is the true one: each measures
+distance well for some scales and badly for others.
+
+## What the method does not reach {.unnumbered}
+
+@tbl-families sets the scales of the book beside three others that guitarists meet.
+
+```{python}
+#| label: tbl-families
+#| tbl-cap: "Scales of the book and three others, with root $n = 0$: their pitch classes, the number of different keys they have (transpositions that give a different set), and the longest run of neighbours in fifths coordinates. A scale is a single run exactly when the last two columns agree."
+Markdown(tables.scale_families())
+```
+
+The pentatonic, the major and the natural minor are single runs, so everything in parts 1 and 2
+applies to them as it stands. The major sixth-diminished scale is a run of seven and one note
+more, and the minor sixth-diminished a run of five and three notes more. The harmonic minor, a
+seven-note scale, has a longest run of only four. The whole-tone scale and the octatonic, or
+diminished, scale are further still from a run, and they also repeat under transposition: the
+whole-tone scale has only 2 different keys and the octatonic only 3, because moving them by a
+whole step or a minor third gives the same notes back. For them "which key am I in" is a
+smaller question, and the arithmetic of runs has little to say. They are better seen the way
+part 3 saw the diminished seventh, as shapes on the chromatic circle with symmetry of their own.
+
+## The neck as one surface {.unnumbered}
+
+The practical lesson is the one the title states. A guitarist who knows a scale as a row of boxes
+has to learn each box again in each key. A guitarist who knows which notes are shared and which
+move can stay in one place, change one or two notes, and be in a new key. Seen this way the neck
+is one surface on which every scale is a pattern of the same twelve pitch classes, and a key
+change is a small, countable edit to the pattern rather than a jump to another box. The
+sixth-diminished scales make the point sharply: slide three frets and the diminished half of the
+scale does not move at all.
+
+## Where to go next {.unnumbered}
+
+The sixth-diminished scales come from the teaching of Barry Harris, who spent decades passing on
+his approach to harmony and improvisation in workshops and classes, much of it through students
+who teach it in turn. His way of using the scales, moving lines through the alternation of the
+sixth chord and the diminished seventh and harmonising each scale note with its own chord, goes
+far beyond the counting in these pages and is worth learning from those who studied with him.
+
+On the instrument, @sec-all-fourths shows what happens when the one irregular interval of
+standard tuning is removed: the shapes no longer shift by a fret at the G–B third, and the arithmetic of
+this book turns into geometry you can see on the neck.
