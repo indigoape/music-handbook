@@ -8,13 +8,16 @@ down) and the hand has moved down one fret. Also the planned chapter on sliding 
 shape s of key r has its second low-E note at r + D_(s+1); reading that note as a root gives
 shape 1 of key r + D_(s+1) (shape 5 gives the same key, D_6 = 12).
 
+Keys are major roots n (the set P_n); the book's minor keys r are turned into sets with
+``relative_major(r) = r + 3``. The slide moves the key by D_(s+1) however the key is named.
+
 API under test:
 
-- ``Stop(key, shape, anchor_fret)``: a ``NamedTuple``.
-- ``walk(key, shape, steps) -> list[Stop]``: ``steps + 1`` stops. Each step is key + 7 semitones
-  and shape + 2 wrapping 5 -> 1. The first fret is ``shapes.anchor_fret(key, shape)``; each next
+- ``Stop(key, shape, anchor_fret)``: a ``NamedTuple``; ``key`` is a major root.
+- ``walk(n, shape, steps) -> list[Stop]``: ``steps + 1`` stops. Each step is key + 7 semitones
+  and shape + 2 wrapping 5 -> 1. The first fret is ``shapes.anchor_fret(n, shape)``; each next
   fret is the previous plus the change in anchor pitch (0 or -1), never wrapped into 1..12.
-- ``slide_new_key(key, shape) -> int``: ``(key + D_(shape+1)) mod 12`` with ``D_6 = 12``.
+- ``slide_new_key(n, shape) -> int``: ``(n + D_(shape+1)) mod 12`` with ``D_6 = 12``.
 """
 
 import itertools
@@ -23,6 +26,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from fretboard import cost, shapes, tuning, walk
+from fretboard.pitch import relative_major, relative_minor
 
 D = (0, 3, 5, 7, 10)
 pitch_classes = st.integers(0, 11)
@@ -39,8 +43,8 @@ def next_shape(s):
 
 def test_walk_from_a_minor_shape_1_matches_the_book_table():
     # key A E B F# C# G# Eb; shape 1 3 5 2 4 1 3; anchor fret 5 5 5 5 4 4 4.
-    stops = walk.walk(9, 1, 6)
-    assert [tuple(s) for s in stops] == [
+    stops = walk.walk(relative_major(9), 1, 6)
+    assert [(relative_minor(k), s, f) for k, s, f in stops] == [
         (9, 1, 5),
         (4, 3, 5),
         (11, 5, 5),
@@ -52,13 +56,14 @@ def test_walk_from_a_minor_shape_1_matches_the_book_table():
 
 
 def test_walk_stops_are_stop_tuples():
-    first = walk.walk(9, 1, 1)[0]
+    first = walk.walk(relative_major(9), 1, 1)[0]
     assert isinstance(first, walk.Stop)
-    assert (first.key, first.shape, first.anchor_fret) == (9, 1, 5)
+    assert (first.key, first.shape, first.anchor_fret) == (relative_major(9), 1, 5)
 
 
 def test_walk_with_zero_steps_is_the_start():
-    assert [tuple(s) for s in walk.walk(9, 3, 0)] == [(9, 3, shapes.anchor_fret(9, 3))]
+    n = relative_major(9)
+    assert [tuple(s) for s in walk.walk(n, 3, 0)] == [(n, 3, shapes.anchor_fret(n, 3))]
 
 
 def test_the_shape_cycle_is_1_3_5_2_4():
@@ -111,8 +116,8 @@ def test_four_steps_in_five_stay_and_one_drops(key, shape, start):
 
 
 def test_c_sharp_minor_cannot_be_played_at_the_a_anchor():
-    keys_at_a = [key for _, key in shapes.shapes_at_spot(9)]
-    assert 1 not in keys_at_a  # C# minor does not contain A
+    keys_at_a = [n for _, n in shapes.shapes_at_spot(9)]
+    assert relative_major(1) not in keys_at_a  # C# minor does not contain A
 
 
 # --- Sliding to a new root -----------------------------------------------------------------------
@@ -120,7 +125,8 @@ def test_c_sharp_minor_cannot_be_played_at_the_a_anchor():
 
 def test_slide_from_a_minor_matches_the_issue_table():
     # Shapes 1..5 -> C, D, E, G, A: up 3, 5, 7, 10, 12 semitones.
-    assert [walk.slide_new_key(9, s) for s in range(1, 6)] == [0, 2, 4, 7, 9]
+    new = [walk.slide_new_key(relative_major(9), s) for s in range(1, 6)]
+    assert [relative_minor(n) for n in new] == [0, 2, 4, 7, 9]
 
 
 @given(pitch_classes, shape_numbers)
@@ -136,19 +142,21 @@ def test_sliding_from_shape_5_stays_in_the_same_key(key):
 
 @given(pitch_classes, shape_numbers, st.sampled_from(["standard", "all-fourths"]))
 def test_the_second_low_e_note_is_the_anchor_of_shape_1_of_the_new_key(key, shape, name):
+    # Shape 1 is anchored on the minor home note, relative_minor(new_key).
     tun = tuning.tuning(name)
     new_key = walk.slide_new_key(key, shape)
     second = shapes.shape_positions(key, shape, tun)[1]
     assert second[0] == 0
-    assert tuning.note_at(tun, 0, second[1]) == shapes.anchor_pitch(new_key, 1) == new_key
+    note = tuning.note_at(tun, 0, second[1])
+    assert note == shapes.anchor_pitch(new_key, 1) == relative_minor(new_key)
     assert (second[1] - shapes.anchor_fret(new_key, 1)) % 12 == 0
 
 
 def test_a_minor_shape_3_slides_to_e_minor_shape_1_at_the_12th_fret():
     std = tuning.tuning("standard")
-    a3 = shapes.shape_positions(9, 3, std)
-    e1 = shapes.shape_positions(4, 1, std)
-    assert walk.slide_new_key(9, 3) == 4
+    a3 = shapes.shape_positions(relative_major(9), 3, std)
+    e1 = shapes.shape_positions(relative_major(4), 1, std)
+    assert walk.slide_new_key(relative_major(9), 3) == relative_major(4)
     assert a3[:2] == [(0, 10), (0, 12)]  # D then E on the low E string
     assert e1[0] == (0, 12)
     overlap = set(a3) & set(e1)
@@ -157,6 +165,6 @@ def test_a_minor_shape_3_slides_to_e_minor_shape_1_at_the_12th_fret():
 
 
 def test_the_fifth_slide_is_the_cheapest_a_to_e_changes_only_c_to_b():
-    new_key = walk.slide_new_key(9, 3)
-    assert new_key == 4
-    assert cost.note_changes(9, 1) == frozenset({(0, 11)})
+    new_key = walk.slide_new_key(relative_major(9), 3)
+    assert relative_minor(new_key) == 4
+    assert cost.note_changes(relative_major(9), 1) == frozenset({(0, 11)})

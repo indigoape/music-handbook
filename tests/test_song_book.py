@@ -163,7 +163,7 @@ def test_s7b_the_m0_box_holds_every_sounding_note(tune):
 def test_s7b_the_p0_box_lacks_only_f3_and_b3(tune):
     """S7b: off the P_0 shape 1 box are F3 (twice) and B3 (five times), 7 of 43 notes."""
     song, s = tune
-    box = shapes.p_shape_positions(0, 1, STD)
+    box = shapes.shape_positions(0, 1, STD)
     missing = [m for m in song.sounding(s) if not song.positions_of(m, box, STD)]
     assert sorted(set(missing)) == [53, 59]
     assert (missing.count(53), missing.count(59), len(missing)) == (2, 5, 7)
@@ -175,7 +175,7 @@ def test_s7b_where_to_reach_for_f3_and_b3(tune):
     assert song.positions_of(53, _window(5, 8), STD) == [(1, 8)]
     assert song.positions_of(59, _window(5, 8), STD) == []
     assert song.positions_of(59, _window(4, 9), STD) == [(2, 9), (3, 4)]
-    assert (3, 5) in shapes.p_shape_positions(0, 1, STD)  # the box's lowest G-string note
+    assert (3, 5) in shapes.shape_positions(0, 1, STD)  # the box's lowest G-string note
 
 
 # --- Tables --------------------------------------------------------------------------------------

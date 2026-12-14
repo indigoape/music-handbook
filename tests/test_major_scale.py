@@ -65,7 +65,7 @@ of fifths, ``mode`` is one of ``pitch.MODE_NAMES``):
   {s, s + 1, ..., s + len - 1} (mod 12), else ``None``.
 
 ``fretboard.cost``
-- ``note_changes_m(n, k) -> frozenset[(old, new)]``: as ``note_changes_p`` for M_n moved k
+- ``note_changes_m(n, k) -> frozenset[(old, new)]``: as ``note_changes`` for M_n moved k
   fifths, 1 <= |k| <= 5 (``k = 0`` gives empty); ``new = old + 1`` if k > 0, ``old - 1`` if
   k < 0. ``ValueError`` for |k| > 5 (the tritone is not one-note-per-step).
 

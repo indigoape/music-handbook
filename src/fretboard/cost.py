@@ -6,7 +6,7 @@ from collections.abc import Iterable
 from itertools import permutations
 
 from .fifths import semitones_for_fifths
-from .pitch import major_scale, pentatonic, relative_major
+from .pitch import major_scale, pentatonic
 
 
 def shared_notes(a: Iterable[int], b: Iterable[int]) -> int:
@@ -14,7 +14,7 @@ def shared_notes(a: Iterable[int], b: Iterable[int]) -> int:
     return len(set(a) & set(b))
 
 
-def note_changes_p(n: int, k: int) -> frozenset[tuple[int, int]]:
+def note_changes(n: int, k: int) -> frozenset[tuple[int, int]]:
     """Notes that change when P_n moves ``k`` fifths, 1 <= |k| <= 5 (``k = 0`` gives empty).
 
     Returns pairs ``(old, new)``: ``old`` is in P_n only, ``new`` is in the transposed scale
@@ -28,7 +28,7 @@ def note_changes_p(n: int, k: int) -> frozenset[tuple[int, int]]:
 def note_changes_m(n: int, k: int) -> frozenset[tuple[int, int]]:
     """Notes that change when the major scale M_n moves ``k`` fifths, |k| <= 5.
 
-    Pairs ``(old, new)`` as in ``note_changes_p``, but ``new`` is ``old`` moved one semitone UP
+    Pairs ``(old, new)`` as in ``note_changes``, but ``new`` is ``old`` moved one semitone UP
     if ``k > 0`` and down if ``k < 0`` (7 x 7 = +1, where the pentatonic has 5 x 7 = -1).
     ``ValueError`` for |k| > 5: at the tritone five notes change but not each by one semitone.
     """
@@ -42,11 +42,6 @@ def note_changes_m(n: int, k: int) -> frozenset[tuple[int, int]]:
 def _changes(old: frozenset[int], new: frozenset[int], step: int) -> frozenset[tuple[int, int]]:
     """Pair each note of ``old`` not in ``new`` with that note moved ``step`` semitones."""
     return frozenset((x, (x + step) % 12) for x in old - new)
-
-
-def note_changes(r: int, k: int) -> frozenset[tuple[int, int]]:
-    """As ``note_changes_p`` for the minor pentatonic on ``r`` (the set P_{r+3})."""
-    return note_changes_p(relative_major(r), k)
 
 
 def _distance(x: int, y: int) -> int:

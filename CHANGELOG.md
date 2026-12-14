@@ -6,6 +6,36 @@ follows [Keep a Changelog](https://keepachangelog.com/) and the package uses
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-14
+
+The book text is unchanged; this release changes only the `fretboard` package API.
+
+### Changed (breaking for the fretboard package API)
+- One API: every key argument and returned key is a major root $n$ (the set $P_n$). The
+  major-root functions lose their `p_` prefix and replace the minor-root ones of the same name:
+  - `shapes.p_c` -> `shapes.c` (now $c_s = \varphi(a_s) = (3, 0, 2, 4, 1)$, was
+    $(0, -3, -1, 1, -2)$ by minor degree)
+  - `shapes.p_anchor_pitch` -> `shapes.anchor_pitch`
+  - `shapes.p_anchor_fret` -> `shapes.anchor_fret`
+  - `shapes.p_key_for_anchor` -> `shapes.key_for_anchor`
+  - `shapes.p_shapes_at_spot` -> `shapes.shapes_at_spot`
+  - `shapes.p_shape_positions` -> `shapes.shape_positions`
+  - `shapes.p_key_after_move` -> `shapes.key_after_move`
+  - `cost.note_changes_p` -> `cost.note_changes`
+  - `walk.p_walk` -> `walk.walk`
+- `walk.slide_new_key(n, shape)` takes and returns a major root: $n + D_{s+1}$, the same
+  offset as before, so only the naming of the key changes.
+- `pitch.minor_pentatonic(m)` and `pitch.relative_major(m)` stay, since the book states the
+  minor/major relation; for a minor key $m$, pass `relative_major(m)`.
+
+### Removed
+- The minor-root wrappers that held those names (`shapes.degree`, and the old `shapes.c`,
+  `anchor_pitch`, `anchor_fret`, `key_for_anchor`, `shapes_at_spot`, `shape_positions`,
+  `cost.note_changes`, `walk.walk`). The tests that used them now state the same facts through
+  `relative_major` / `relative_minor`.
+
+The major-scale `m_*` functions were already a single API and are unchanged.
+
 ## [2.0.0] - 2026-12-14
 
 The book is complete: every chapter planned in 1.1.0 is written, with no "In progress"

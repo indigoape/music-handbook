@@ -260,8 +260,8 @@ def _style(home: int, s: int, f: int, tun: Tuning = STANDARD) -> str:
 
 def overlay() -> str:
     """Shape 1 of P_0 (A minor) against shape 3 of P_7 (E minor); the dropped Cs move to B."""
-    a = shapes.p_shape_positions(0, 1, STANDARD)
-    e = shapes.p_shape_positions(7, 3, STANDARD)
+    a = shapes.shape_positions(0, 1, STANDARD)
+    e = shapes.shape_positions(7, 3, STANDARD)
     lost = [q for q in a if q not in e]
     gained = [q for q in e if q not in a]
     notes = (
@@ -286,11 +286,11 @@ def chain(anchor: int = 9) -> str:
     """
     panels = []
     prev = None
-    pairs = shapes.p_shapes_at_spot(anchor)
+    pairs = shapes.shapes_at_spot(anchor)
     for i, (shape, n) in enumerate(pairs):
         home = pitch.relative_minor(n)
         notes = []
-        for s, f in shapes.p_shape_positions(n, shape, STANDARD):
+        for s, f in shapes.shape_positions(n, shape, STANDARD):
             x = note_at(STANDARD, s, f)
             if x == home:
                 style = "root"
@@ -385,7 +385,7 @@ def staircase(anchor: int = 9) -> str:
     """Fifths coordinates: each set P_n at the anchor is a bar of five values from 7n."""
     ys = list(range(-1, 8))
     cw, ch, x0, y0 = 104, 64, 190, 70
-    pairs = shapes.p_shapes_at_spot(anchor)
+    pairs = shapes.shapes_at_spot(anchor)
     width = x0 + cw * len(ys) + 30
     height = y0 + ch * (len(pairs) + 1) + 40
     p = [
@@ -438,15 +438,15 @@ def moved_anchor(
 ) -> str:
     """Shape ``shape`` of P_n, then each ``(to_shape, d)``: that shape with the anchor d frets away.
 
-    The new set is ``shapes.p_key_after_move``. Orange marks each set's minor home note; blue
+    The new set is ``shapes.key_after_move``. Orange marks each set's minor home note; blue
     marks the notes that are not in P_n.
     """
-    start = shapes.p_shape_positions(n, shape, STANDARD)
+    start = shapes.shape_positions(n, shape, STANDARD)
     fret0 = start[0][1]
     boxes = [(n, shape, 0, start)]
     for to_shape, d in moves:
-        m = shapes.p_key_after_move(n, shape, to_shape, d)
-        pos = shapes.p_shape_positions(m, to_shape, STANDARD)
+        m = shapes.key_after_move(n, shape, to_shape, d)
+        pos = shapes.shape_positions(m, to_shape, STANDARD)
         shift = fret0 + d - pos[0][1]  # a multiple of 12: put the anchor exactly d frets away
         boxes.append((m, to_shape, d, [(s, f + shift) for s, f in pos]))
     frets = [f for *_, pos in boxes for _, f in pos]
@@ -575,7 +575,7 @@ def major_chain(anchor: int = 0) -> str:
 
 def shape_frets(n: int, shape: int, tun: Tuning) -> tuple[int, int]:
     """Lowest and highest fret of shape ``shape`` of P_n."""
-    frets = [f for _, f in shapes.p_shape_positions(n, shape, tun)]
+    frets = [f for _, f in shapes.shape_positions(n, shape, tun)]
     return min(frets), max(frets)
 
 
@@ -585,8 +585,8 @@ def standard_vs_all_fourths(n: int = 0, shape: int = 1) -> str:
     Orange marks the minor home note.
     """
     home = pitch.relative_minor(n)
-    std = shapes.p_shape_positions(n, shape, STANDARD)
-    af = shapes.p_shape_positions(n, shape, ALL_FOURTHS)
+    std = shapes.shape_positions(n, shape, STANDARD)
+    af = shapes.shape_positions(n, shape, ALL_FOURTHS)
     left = fretboard(
         [(s, f, "dim" if (s, f) not in af else _style(home, s, f)) for s, f in std],
         4,
@@ -606,11 +606,11 @@ def standard_vs_all_fourths(n: int = 0, shape: int = 1) -> str:
 def all_fourths_shapes(n: int = 0) -> str:
     """The five shapes of P_n in all-fourths tuning, ordered up the neck; home note in orange."""
     home = pitch.relative_minor(n)
-    order = sorted(shapes.SHAPES, key=lambda s: shapes.p_anchor_fret(n, s))
+    order = sorted(shapes.SHAPES, key=lambda s: shapes.anchor_fret(n, s))
     panels = []
     for shape in order:
         lo, hi = shape_frets(n, shape, ALL_FOURTHS)
-        pos = shapes.p_shape_positions(n, shape, ALL_FOURTHS)
+        pos = shapes.shape_positions(n, shape, ALL_FOURTHS)
         board = fretboard(
             [(s, f, _style(home, s, f, ALL_FOURTHS)) for s, f in pos],
             lo - 1,
@@ -816,7 +816,7 @@ def song_spot(sounding: Iterable[int], lo: int = 4, hi: int = 10) -> str:
         return "root" if x == 9 else "shared" if x in outside else "note"
 
     major = shapes.m_shape_positions(0, 6, STANDARD)
-    penta = shapes.p_shape_positions(0, 1, STANDARD)
+    penta = shapes.shape_positions(0, 1, STANDARD)
     have = {midi_at(STANDARD, s, f) for s, f in penta}
     reaches = [
         (s, f, "shared")

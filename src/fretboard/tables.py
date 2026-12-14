@@ -72,7 +72,7 @@ def circle_walk(n: int = 0, shape: int = 1, steps: int = 6) -> str:
 
     Each stop is named by its set P_n and by its minor key; the first fret that drops is in bold.
     """
-    stops = walk.p_walk(n, shape, steps)
+    stops = walk.walk(n, shape, steps)
     frets = []
     for i, stop in enumerate(stops):
         dropped = i > 0 and stop.anchor_fret < stops[i - 1].anchor_fret

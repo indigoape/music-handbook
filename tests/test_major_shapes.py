@@ -60,7 +60,7 @@ API the implementer should provide (``n`` is a major root, 0..11; shapes are 1..
 - ``m_key_change_fifths(i, j) -> int``: ``m_c(i) - m_c(j)``, in -6..6.
 
 ``fretboard.walk``
-- ``m_walk(n, shape, steps) -> list[Stop]``: as ``p_walk`` but the shape step is
+- ``m_walk(n, shape, steps) -> list[Stop]``: as ``walk`` but the shape step is
   ``(s + 2) % 7 + 1`` (up three, wrapping 7 to 1); the first fret is ``m_anchor_fret(n, shape)``;
   each next fret is the previous plus the change in anchor pitch taken in -6..5 (0 or +1),
   not wrapped into 1..12. ``Stop.key`` is a major root.

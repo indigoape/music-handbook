@@ -458,8 +458,8 @@ def test_s7_the_spot_offers_the_a_boxes():
     """S7: at anchor A (fret 5 on the low E) shape 6 of M_0 and shape 1 of P_0 are playable."""
     assert tuning.note_at(STD, 0, 5) == 9
     assert (6, 0) in shapes.m_shapes_at_spot(9)
-    assert (1, 0) in shapes.p_shapes_at_spot(9)
-    assert shapes.m_anchor_fret(0, 6) == shapes.p_anchor_fret(0, 1) == 5
+    assert (1, 0) in shapes.shapes_at_spot(9)
+    assert shapes.m_anchor_fret(0, 6) == shapes.anchor_fret(0, 1) == 5
 
 
 def test_s7_three_notes_per_string_box_covers_the_melody():
@@ -478,7 +478,7 @@ def test_s7_three_notes_per_string_box_covers_the_melody():
 def test_s7_pentatonic_box_misses_f_and_b():
     """S7: the P_0 A box has {0,2,4,7,9}; the melody's F and B are outside it."""
     song, s = _load()
-    positions = shapes.p_shape_positions(0, 1, STD)
+    positions = shapes.shape_positions(0, 1, STD)
     assert len(positions) == 12
     assert {fret for _, fret in positions} <= set(range(5, 9))
     covered = song.spot_coverage(song.melody_pcs(s), positions, STD)
@@ -503,7 +503,7 @@ def test_s7_f_and_b_near_the_pentatonic_box():
     assert [p for p in window if tuning.note_at(STD, *p) == 5] == [(1, 8), (4, 6)]
     assert [p for p in window if tuning.note_at(STD, *p) == 11] == [(0, 7), (5, 7)]
     assert song.spot_coverage({5, 11}, window, STD) == frozenset({5, 11})
-    assert song.spot_coverage({5, 11}, shapes.p_shape_positions(0, 1, STD), STD) == frozenset()
+    assert song.spot_coverage({5, 11}, shapes.shape_positions(0, 1, STD), STD) == frozenset()
 
 
 @given(

@@ -1,9 +1,10 @@
 """Pitch classes mod 12, note names and scales (book: Definition "Pitch classes", Appendix B).
 
 Pentatonics are indexed by their major root: ``pentatonic(n)`` is P_n = n + {0, 2, 4, 7, 9}. The
-minor pentatonic on m is the same set heard from another home note, P_{m+3}; the minor-root
-functions here are thin wrappers over the major-root ones. Major scales are M_n, also named by
-their major root, and the modes are M_n heard from each of its seven notes (book part 2).
+minor pentatonic on m is the same set heard from another home note, P_{m+3};
+``minor_pentatonic(m)`` and ``relative_major(m)`` state that relation. Major scales are M_n,
+also named by their major root, and the modes are M_n heard from each of its seven notes (book
+part 2).
 """
 
 from __future__ import annotations
