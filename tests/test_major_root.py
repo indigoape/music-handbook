@@ -16,6 +16,7 @@ API the implementer should provide (``n`` is a major root, ``m`` a minor root, b
 ``fretboard.pitch``
 - ``pentatonic(n) -> frozenset[int]``: P_n = ``{(n + d) % 12 for d in (0, 2, 4, 7, 9)}``.
 - ``relative_major(m) -> int``: ``(m + 3) % 12``, the major root of the minor pentatonic on m.
+- ``relative_minor(n) -> int``: ``(n - 3) % 12``, the minor home note of P_n.
 - ``minor_pentatonic(m)`` (existing, unchanged): equals ``pentatonic(relative_major(m))``.
 
 ``fretboard.shapes`` (same as the minor-root functions, but the key is the major root n)
@@ -24,6 +25,10 @@ API the implementer should provide (``n`` is a major root, ``m`` a minor root, b
 - ``p_key_for_anchor(anchor, shape) -> int``: ``(anchor - E_shape) % 12``.
 - ``p_shapes_at_spot(anchor) -> list[(shape, n)]``: shapes 4, 1, 3, 5, 2 with major roots.
 - ``p_shape_positions(n, shape, tun) -> list[(string, fret)]``: as ``shape_positions``.
+- ``p_c(shape) -> int``: c_shape = phi(E_shape) = (3, 0, 2, 4, 1), the anchor's place in the window.
+
+``fretboard.walk``
+- ``p_walk(n, shape, steps) -> list[Stop]``: as ``walk``, with ``Stop.key`` a major root.
 
 ``fretboard.cost``
 - ``note_changes_p(n, k) -> frozenset[(old, new)]``: as ``note_changes`` for P_n moved k fifths.
@@ -35,7 +40,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from fretboard import cost, fifths, pitch, shapes, tuning
+from fretboard import cost, fifths, pitch, shapes, tables, tuning, walk
 
 pytestmark = pytest.mark.xfail(strict=True, reason="awaiting implementation (#5)")
 
@@ -267,3 +272,60 @@ def test_moving_between_shapes_at_a_spot_shares_five_minus_abs_k_by_major_root(p
     k = shapes.key_change_fifths(i, j)
     assert (nj - ni) % 12 == fifths.semitones_for_fifths(k)
     assert cost.shared_notes(pitch.pentatonic(ni), pitch.pentatonic(nj)) == 5 - abs(k)
+
+
+# --- Helpers the book's re-indexed text and tables use -------------------------------------------
+# relative_minor(n) = n - 3 (the minor home note of P_n); c_s = phi(a_s) = (3, 0, 2, 4, 1), the
+# place of the anchor in the window {7n, ..., 7n + 4} (Proposition "five shapes at one spot");
+# p_walk is the seam walk with keys given as major roots (table in "The seam").
+
+
+@given(pitch_classes)
+def test_relative_minor_is_three_semitones_down_and_inverts_relative_major(n):
+    assert pitch.relative_minor(n) == (n - 3) % 12
+    assert pitch.relative_major(pitch.relative_minor(n)) == n
+    assert pitch.pentatonic(n) == pitch.minor_pentatonic(pitch.relative_minor(n))
+
+
+def test_p_c_is_phi_of_the_anchor_offsets():
+    assert [shapes.p_c(s) for s in range(1, 6)] == [3, 0, 2, 4, 1]
+    assert [shapes.p_c(s) for s in range(1, 6)] == [fifths.phi(a) for a in E]
+
+
+@given(pitch_classes, shape_numbers)
+def test_p_c_is_the_place_of_the_anchor_in_the_window_of_p_n(n, s):
+    assert fifths.phi(shapes.p_anchor_pitch(n, s)) == (7 * n + shapes.p_c(s)) % 12
+
+
+@given(shape_numbers, shape_numbers)
+def test_key_change_in_fifths_is_p_c_i_minus_p_c_j(i, j):
+    assert shapes.key_change_fifths(i, j) == shapes.p_c(i) - shapes.p_c(j)
+
+
+def test_sorting_shapes_by_minus_p_c_gives_4_1_3_5_2():
+    assert sorted(range(1, 6), key=lambda s: -shapes.p_c(s)) == [4, 1, 3, 5, 2]
+
+
+def test_p_walk_from_p_0_shape_1_matches_the_book_table():
+    # P_0 P_7 P_2 P_9 P_4 P_11 P_6 (A E B F# C# G# Eb minor); frets 5 5 5 5 4 4 4.
+    assert [tuple(s) for s in walk.p_walk(0, 1, 6)] == [
+        (0, 1, 5),
+        (7, 3, 5),
+        (2, 5, 5),
+        (9, 2, 5),
+        (4, 4, 4),
+        (11, 1, 4),
+        (6, 3, 4),
+    ]
+
+
+@given(pitch_classes, shape_numbers, st.integers(0, 12))
+def test_p_walk_is_the_minor_root_walk_with_keys_three_up(n, s, steps):
+    minor = walk.walk((n - 3) % 12, s, steps)
+    assert walk.p_walk(n, s, steps) == [m._replace(key=(m.key + 3) % 12) for m in minor]
+
+
+def test_the_walk_table_names_each_stop_by_its_set_and_its_minor_key():
+    rows = tables.circle_walk().splitlines()
+    assert "$P_{0}$ | $P_{7}$ | $P_{2}$ | $P_{9}$ | $P_{4}$ | $P_{11}$ | $P_{6}$ |" in rows[0]
+    assert rows[2].endswith("| A | E | B | F♯ | C♯ | G♯ | E♭ |")
