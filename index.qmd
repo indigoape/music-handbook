@@ -9,6 +9,11 @@ fifths up is one semitone down*. We derive the key change for every pair of shap
 spot or with the anchor moved along the neck, the cost of each change, and why walking round the
 circle of fifths drifts your hand down exactly one fret per lap.
 
+The title is the idea in one line: a guitarist learns one fretboard, not twelve. Every key is
+already under your hand, either at the same spot in another shape or a few frets away. We start
+by changing key without moving, and then let the hand move: A minor shape 1 at fret 5 becomes
+shape 4 two frets higher, and that move is exactly a fifth, to E minor.
+
 That is the first part, on the five-note pentatonic scale. The second part does the same for the
 seven-note major scale, its relative minor and its modes. There the identity is
 $7 \times 7 = 49 \equiv +1$: a fifth up raises one note a semitone, the seven modes on one note

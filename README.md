@@ -2,7 +2,7 @@
 
 Music theory for guitarists, with the maths shown. A Quarto book (web, PDF, EPUB) by Indigo Ape.
 
-The first book is **Same place, new key**: pentatonic shapes, the circle of fifths, and the
+The first book is **One fretboard, every key**: pentatonic shapes, the circle of fifths, and the
 arithmetic of the twelve notes mod 12, going on to the major and minor scales and the
 sixth-diminished scales (Barry Harris's ideas), and ending with one traditional song worked
 through with all of them. It explains why A minor pentatonic shape 1 and E minor

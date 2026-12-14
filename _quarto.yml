@@ -3,13 +3,13 @@ project:
   output-dir: _book
 
 book:
-  title: "Same place, new key"
+  title: "One fretboard, every key"
   subtitle: "From pentatonic shapes to major, minor and sixth-diminished scales"
   author: "Indigo Ape"
   date: "2026-12-14"
   date-format: "D MMMM YYYY"
   repo-url: https://github.com/indigoape/music-handbook
-  output-file: same-place-new-key
+  output-file: one-fretboard-every-key
   downloads: [pdf, epub]
   chapters:
     - index.qmd

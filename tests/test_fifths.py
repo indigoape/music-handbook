@@ -1,6 +1,6 @@
 """Tests for ``fretboard.fifths``: fifths coordinates, phi(x) = 7x mod 12.
 
-Rule: "Same place, new key", section "Fifths coordinates": phi is an involutive automorphism of
+Rule: "One fretboard, every key", section "Fifths coordinates": phi is an involutive automorphism of
 Z_12; phi(P(r)) is five consecutive integers; transposing by t semitones moves the window k =
 7t mod 12 fifths (representative in -6..6).
 

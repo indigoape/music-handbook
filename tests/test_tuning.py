@@ -1,6 +1,6 @@
 """Tests for ``fretboard.tuning``: open strings and fret arithmetic.
 
-Rule: "Same place, new key", Appendix A (all-fourths tuning) and Appendix B, Proposition
+Rule: "One fretboard, every key", Appendix A (all-fourths tuning) and Appendix B, Proposition
 "Fret arithmetic" (on a string whose open note is o, fret n sounds o + n mod 12).
 
 API under test (string 0 is the low E; a ``Tuning`` is a tuple of six open pitch classes):

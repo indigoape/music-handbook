@@ -1,6 +1,7 @@
 """Tests for ``fretboard.cost``: what a key change costs.
 
-Rule: "Same place, new key", Proposition "One fifth, one note, one semitone" and the cost table.
+Rule: "One fretboard, every key", Proposition "One fifth, one note, one semitone" and the cost
+table.
 Transposing a pentatonic scale by k fifths, 1 <= |k| <= 5: (a) the scales share 5 - |k| notes;
 (b) exactly |k| notes change, each by one semitone, down if k > 0 and up if k < 0; (c) the
 smallest possible total movement is |k| semitones. The same for the seven-note major scale
