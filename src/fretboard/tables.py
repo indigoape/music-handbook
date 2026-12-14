@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from . import cost, pitch, shapes, walk
+from . import cost, fifths, pitch, shapes, walk
 from .fifths import phi, semitones_for_fifths
 from .figures import NAMES
 from .pitch import relative_minor
@@ -134,4 +134,28 @@ def sd_shape_matrix(*, minor: bool = False) -> str:
             cell = f"{t} ({shared})"
             cells.append(f"**{cell}**" if shared == 6 else cell)
         rows.append(f"| **{_DEGREE_NAMES[di]}** | " + " | ".join(cells) + " |")
+    return "\n".join(rows)
+
+
+def scale_families() -> str:
+    """The Afterword's survey: each scale's steps, size, number of keys and longest fifths run."""
+    families = (
+        ("pentatonic $P_n$", pitch.pentatonic),
+        ("major $M_n$", pitch.major_scale),
+        ("natural minor", lambda n: pitch.major_scale(n + 3)),
+        ("sixth-diminished $S_n$", pitch.sixth_diminished),
+        ("minor sixth-diminished", pitch.minor_sixth_diminished),
+        ("harmonic minor", pitch.harmonic_minor),
+        ("whole-tone", pitch.whole_tone),
+        ("octatonic", pitch.octatonic),
+    )
+    rows = [
+        "| scale | pitch classes for $n = 0$ | notes | different keys | longest run in fifths |",
+        "|:--|:--|:-:|:-:|:-:|",
+    ]
+    for name, scale in families:
+        notes = scale(0)
+        steps = ", ".join(str(x) for x in sorted(notes))
+        keys = len({scale(n) for n in range(12)})
+        rows.append(f"| {name} | {steps} | {len(notes)} | {keys} | {fifths.longest_run(notes)} |")
     return "\n".join(rows)
