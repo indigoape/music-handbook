@@ -82,3 +82,83 @@ def minor_pentatonic(m: int) -> frozenset[int]:
 def major_scale(r: int) -> frozenset[int]:
     """The seven-note major scale on root ``r``, as a set of pitch classes."""
     return frozenset((r + d) % 12 for d in MAJOR)
+
+
+# --- Part 3 and the Afterword: eight-note scales and the scales the method does not reach --------
+
+SIXTH_DIMINISHED: tuple[int, ...] = (0, 2, 4, 5, 7, 8, 9, 11)
+"""The degrees of the major sixth-diminished scale: the major scale plus the flat sixth, 8."""
+
+MINOR_SIXTH_DIMINISHED: tuple[int, ...] = (0, 2, 3, 5, 7, 8, 9, 11)
+"""The degrees of the minor sixth-diminished scale: the major version with 3 in place of 4."""
+
+SIXTH_CHORD: tuple[int, ...] = (0, 4, 7, 9)
+"""The major sixth chord (C6 = C E G A for n = 0)."""
+
+MINOR_SIXTH_CHORD: tuple[int, ...] = (0, 3, 7, 9)
+"""The minor sixth chord (Cm6 = C Eb G A for n = 0)."""
+
+DIMINISHED_SEVENTH: tuple[int, ...] = (0, 3, 6, 9)
+"""A stack of minor thirds, the same set from any of its four notes."""
+
+HARMONIC_MINOR: tuple[int, ...] = (0, 2, 3, 5, 7, 8, 11)
+WHOLE_TONE: tuple[int, ...] = (0, 2, 4, 6, 8, 10)
+OCTATONIC: tuple[int, ...] = (0, 2, 3, 5, 6, 8, 9, 11)
+"""Whole step first; the half-step-first octatonic on n is ``octatonic(n + 1)``."""
+
+
+def _on(n: int, steps: tuple[int, ...]) -> frozenset[int]:
+    return frozenset((n + d) % 12 for d in steps)
+
+
+def sixth_diminished(n: int) -> frozenset[int]:
+    """S_n = n + {0, 2, 4, 5, 7, 8, 9, 11}: the major scale M_n plus the note n + 8."""
+    return _on(n, SIXTH_DIMINISHED)
+
+
+def sixth_diminished_notes(n: int) -> tuple[int, ...]:
+    """The eight notes of S_n in scale order from ``n``."""
+    return tuple((n + d) % 12 for d in SIXTH_DIMINISHED)
+
+
+def sixth_chord(n: int) -> frozenset[int]:
+    """The major sixth chord on ``n``: n + {0, 4, 7, 9}."""
+    return _on(n, SIXTH_CHORD)
+
+
+def diminished_seventh(x: int) -> frozenset[int]:
+    """D_x = x + {0, 3, 6, 9}; any of its four notes names the same chord."""
+    return _on(x, DIMINISHED_SEVENTH)
+
+
+def minor_sixth_diminished(n: int) -> frozenset[int]:
+    """The minor sixth-diminished scale on ``n``: n + {0, 2, 3, 5, 7, 8, 9, 11}."""
+    return _on(n, MINOR_SIXTH_DIMINISHED)
+
+
+def minor_sixth_diminished_notes(n: int) -> tuple[int, ...]:
+    """The eight notes of the minor sixth-diminished scale on ``n`` in scale order from ``n``."""
+    return tuple((n + d) % 12 for d in MINOR_SIXTH_DIMINISHED)
+
+
+def minor_sixth_chord(n: int) -> frozenset[int]:
+    """The minor sixth chord on ``n``: n + {0, 3, 7, 9}."""
+    return _on(n, MINOR_SIXTH_CHORD)
+
+
+def harmonic_minor(n: int) -> frozenset[int]:
+    """The harmonic minor scale on ``n``: n + {0, 2, 3, 5, 7, 8, 11}."""
+    return _on(n, HARMONIC_MINOR)
+
+
+def whole_tone(n: int) -> frozenset[int]:
+    """The whole-tone scale through ``n``: n + {0, 2, 4, 6, 8, 10}."""
+    return _on(n, WHOLE_TONE)
+
+
+def octatonic(n: int) -> frozenset[int]:
+    """The octatonic (diminished) scale on ``n``, whole step first.
+
+    n + {0, 2, 3, 5, 6, 8, 9, 11}: the two diminished sevenths D_n and D_(n+2).
+    """
+    return _on(n, OCTATONIC)
