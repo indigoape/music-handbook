@@ -1,11 +1,126 @@
 # The sixth-diminished scale {#sec-sixth-diminished}
 
-*In progress: this chapter is planned but not yet written. The paragraph below says what it will cover.*
+```{python}
+#| include: false
+from fretboard import figures
+from fretboard.display import show
+```
 
-Barry Harris taught the major sixth scale with an added flat sixth: C D E F G A♭ A B in C, the
-major scale with one extra note. Played in order, its notes alternate between the C6 chord
-(C E G A) and the diminished seventh chord B D F A♭, so every note of the scale belongs to one of
-the two chords. This chapter will write the scale in $\mathbb{Z}_{12}$, pick out the two
-four-note chords inside it, and place its eight notes in fifths coordinates beside the
-major-scale window of @sec-major-window. It opens the third part of the book, where the scales
-have eight notes rather than five or seven.
+The jazz pianist and teacher Barry Harris (1929–2021) built much of his teaching on a scale of
+eight notes: the major scale with one note added between the fifth and the sixth. In C it is
+C D E F G A♭ A B. He taught it through the two chords hidden inside it, a sixth chord and a
+diminished seventh, and through the way a line moving up or down the scale passes from one
+chord to the other. This part of the book takes that scale, and its minor partner, and puts
+them through the arithmetic of the first two parts. The scales now have eight notes rather
+than five or seven, and some of the earlier rules survive while others do not.
+
+## The scale in $\mathbb{Z}_{12}$ {.unnumbered}
+
+Write $M_n = n + \{0,2,4,5,7,9,11\}$ for the major scale with root $n$, as in
+@sec-major-window. In fifths coordinates it is a run of seven neighbours,
+$$
+\varphi(M_n) = \{\,7n-1,\; 7n,\; \dots,\; 7n+5\,\},
+$$
+because $\varphi(\{0,2,4,5,7,9,11\}) = \{0,14,28,35,49,63,77\} \equiv \{0,2,4,11,1,3,5\}$,
+which is $\{-1,0,1,2,3,4,5\}$. For C major the run is F C G D A E B: the window of $P_0$ with
+one more fifth at each end.
+
+::: {#def-sd}
+## Sixth-diminished scales
+
+The (major) sixth-diminished scale with root $n$ is the major scale with the note $n+8$
+added:
+$$
+S_n \;=\; M_n \cup \{n+8\} \;=\; n + \{0,2,4,5,7,8,9,11\}.
+$$
+Example: $S_0 = \{0,2,4,5,7,8,9,11\}$ = C, D, E, F, G, A♭, A, B. There are twelve of them,
+one for each $n$, and each has eight notes.
+:::
+
+The added note $n+8$ is the minor sixth, which the major scale does not have, so $S_n$ really
+has eight notes. In order from the root its steps are $2,2,1,2,1,1,2$ semitones, and $1$ back
+up to the octave. No shift by $t \not\equiv 0$ turns this pattern of steps into itself, so the
+twelve scales $S_n$ are all different.
+
+## Two chords taking turns {.unnumbered}
+
+::: {#prp-sd-alternation}
+## Sixth chord and diminished seventh
+
+Read in order from $n$, the notes of $S_n$ alternate between the sixth chord
+$n + \{0,4,7,9\}$ and the diminished seventh chord $n + \{11,2,5,8\}$. Every note of $S_n$ is
+in exactly one of the two chords.
+:::
+
+::: {.proof}
+The notes in places $1,3,5,7$ of $(0,2,4,5,7,8,9,11)$ are $0,4,7,9$, and those in places
+$2,4,6,8$ are $2,5,8,11$, which is $11 + \{0,3,6,9\}$, a stack of minor thirds. The two sets
+are disjoint and together have eight elements, so they split $S_n$.
+:::
+
+For $n=0$ the sixth chord is C6, C E G A, and the diminished seventh is B D F A♭. Going up the
+scale the notes take turns: C (C6), D (B°7), E (C6), F (B°7), G (C6), A♭ (B°7), A (C6), B
+(B°7). This is what makes the scale useful to an improviser or an arranger. Every scale note
+belongs to one of two chords: the home chord, which is at rest, and the diminished chord,
+which leans back towards it. A line that moves by step therefore swings between rest and
+tension on every note, and Harris used the alternation to harmonise moving lines, giving each
+scale note the chord it belongs to. The added A♭ is what makes the alternation come out even:
+round the octave the major scale has seven notes, an odd number, so its notes cannot take turns
+between two chords all the way round.
+
+```{python}
+#| label: fig-sd-circles
+#| fig-cap: "C6 diminished, $S_0$. Left: the chromatic circle, with the C6 chord (orange) and the diminished seventh B D F A♭ (blue, a square). Right: the same notes on the circle of fifths, with each note's fifths coordinate $\\varphi(x)$. The orange arc is the window of C major, F C G D A E B. The added note A♭ is alone, opposite D."
+show(figures.sd_circles())
+```
+
+## Fifths coordinates {.unnumbered}
+
+::: {#prp-sd-fifths}
+## The seven-run plus one
+
+In fifths coordinates the sixth-diminished scale is the window of the major scale and one more
+coordinate:
+$$
+\varphi(S_n) \;=\; \{\,7n-1,\dots,7n+5\,\} \,\cup\, \{\,7n+8\,\}.
+$$
+The window leaves out the five coordinates $7n+6,\dots,7n+10$, and the added coordinate $7n+8$
+is the middle one: three places past the sharp end of the window, three places before its flat
+end, and six places, the most there can be, from the window's centre $7n+2$. The longest run of
+neighbours in $\varphi(S_n)$ has seven notes, not eight.
+:::
+
+::: {.proof}
+$\varphi(n+8) = 7n + 56 \equiv 7n+8$, and $\varphi(M_n)$ is the window above. The five
+coordinates outside the window are $7n+6,\dots,7n+10$, with $7n+8$ in the middle. Its
+distances are $(7n+8)-(7n+5) = 3$, $(7n-1)-(7n+8) = -9 \equiv 3$ and
+$(7n+8)-(7n+2) = 6$. Its two neighbours, $7n+7$ and $7n+9$, are not in $\varphi(S_n)$, so it
+cannot join the run of seven.
+:::
+
+For C the coordinates are $\{11,0,1,2,3,4,5\} \cup \{8\}$: F C G D A E B, then a gap of two,
+then A♭ at 8, then a gap of two back to F. The five notes the window leaves out are
+F♯ C♯ A♭ E♭ B♭, the black keys, which are themselves a pentatonic set ($P_6$, a window of
+five). The scale takes the middle one. Seen from the centre of C major, which in fifths
+coordinates is D, A♭ is the tritone: the one note as far round the circle as it is possible to
+go. So the extra note is not a near neighbour borrowed from the next key: it is the most
+distant note there is.
+
+Transposition is still translation. $S_{n+t} = S_n + t$, so
+$\varphi(S_{n+t}) = \varphi(S_n) + 7t$: changing key slides the whole pattern round the circle
+of fifths, window and lone note together. Because the lone note travels with the window, the
+questions of the first two parts (which notes are shared, and what a key change costs) still
+make sense. But the answers change, and @sec-sixth-diminished-keys shows how.
+
+## On the guitar {.unnumbered}
+
+@fig-sd-position shows C6 diminished between frets 7 and 11, around the C at fret 8 on the low
+E string. With eight notes to the octave, every string carries three or four of them. The
+orange notes are a C6 arpeggio and the blue ones a B°7 arpeggio, and they take turns along each
+string and across the strings, as @prp-sd-alternation says they must.
+
+```{python}
+#| label: fig-sd-position
+#| fig-cap: "C6 diminished, $S_0$, between frets 7 and 11 in standard tuning. Each dot shows its pitch class. Orange: the C6 chord, C E G A (0, 4, 7, 9). Blue: the diminished seventh B D F A♭ (11, 2, 5, 8)."
+show(figures.sd_position())
+```

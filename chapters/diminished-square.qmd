@@ -1,10 +1,143 @@
 # The diminished seventh as a square {#sec-diminished-square}
 
-*In progress: this chapter is planned but not yet written. The paragraph below says what it will cover.*
+```{python}
+#| include: false
+from fretboard import figures
+from fretboard.display import show
+```
 
-A diminished seventh chord is a stack of minor thirds, so its four notes are three semitones
-apart: B D F A♭ is 11, 2, 5, 8. On the chromatic circle these notes form a square, and because
-$\varphi$ multiplies by 7 they form a square on the circle of fifths as well. There are only
-three different diminished seventh chords, and this chapter will ask which sixth-diminished
-scales share each one. It then looks at what the square means for moving a sixth-diminished
-scale to a new key at the same spot.
+A diminished seventh chord is a stack of minor thirds. Each minor third is three semitones,
+and four of them make twelve, so the stack closes up on itself: B D F A♭ is 11, 2, 5, 8, and
+three more semitones from A♭ bring you back to B. On the chromatic circle its four notes are
+the corners of a square. This chapter works out what the square means: how many diminished
+sevenths there are, which sixth-diminished scales share each one, and why the cheapest way to
+change the key of a sixth-diminished scale is not a fifth but a minor third.
+
+## Three squares {.unnumbered}
+
+::: {#def-dim7}
+## Diminished seventh chords
+
+For $x \in \mathbb{Z}_{12}$ let
+$$
+D_x \;=\; x + \{0,3,6,9\}.
+$$
+B D F A♭ is $D_{11}$. By @prp-sd-alternation the diminished seventh inside $S_n$ is
+$D_{n+11}$.
+:::
+
+::: {#prp-dim-square}
+## Three squares
+
+(a) $D_{x+3} = D_x$: the chord is the same whichever of its four notes names it.
+
+(b) $y \in D_x$ if and only if $y \equiv x \pmod 3$. So there are exactly three diminished
+seventh chords, $D_0$, $D_1$ and $D_2$, and every pitch class is in exactly one of them.
+
+(c) $\varphi(D_x) = D_x$: in fifths coordinates each chord is the same four numbers, so it is
+again a square.
+:::
+
+::: {.proof}
+(a) $\{0,3,6,9\} + 3 = \{3,6,9,12\} \equiv \{0,3,6,9\}$.
+(b) $\{0,3,6,9\}$ is the set of multiples of 3 in $\mathbb{Z}_{12}$, and since 3 divides 12,
+$y - x$ is one of them exactly when $y \equiv x \pmod 3$. The three residues mod 3 give three
+chords, which split the twelve pitch classes into three sets of four.
+(c) $\varphi(x+3j) = 7x + 21j \equiv 7x + 9j$, and $9j$ runs through $0,9,6,3$, so
+$\varphi(D_x) = D_{7x}$. Finally $7x \equiv x \pmod 3$, because $7 \equiv 1$, so
+$D_{7x} = D_x$ by (b).
+:::
+
+So B D F A♭, D F A♭ B, F A♭ B D and A♭ B D F are one chord, which is why a diminished seventh
+can be named after any of its notes, and $D_{11} = D_2 = D_5 = D_8$. The other two are
+C E♭ F♯ A ($D_0$) and C♯ E G B♭ ($D_1$), @fig-squares. Part (c) is less obvious. On the circle
+of fifths B, D, F and A♭ sit at 5, 2, 11 and 8, the same four places they hold on the chromatic
+circle, so @fig-sd-circles shows the same blue square on both circles. No two of these notes are
+neighbours in either order. A diminished seventh is as spread out as four notes can be, by
+semitones and by fifths alike.
+
+```{python}
+#| label: fig-squares
+#| fig-cap: "The three diminished seventh chords on the chromatic circle: $D_0$ = C E♭ F♯ A (orange), $D_1$ = C♯ E G B♭ (blue) and $D_2$ = D F A♭ B (brown). Each is a square, and together they use every pitch class once."
+#| out-width: 60%
+show(figures.diminished_squares())
+```
+
+## Four scales on one square {.unnumbered}
+
+::: {#prp-dim-sharing}
+## Four scales share each diminished seventh
+
+The diminished seventh $D_{n+11}$ of $S_n$ lies inside $S_m$ if and only if
+$m \equiv n \pmod 3$. So each of the three chords lies inside exactly four of the twelve
+sixth-diminished scales, a minor third apart: $S_n$, $S_{n+3}$, $S_{n+6}$ and $S_{n+9}$.
+:::
+
+::: {.proof}
+If $m \equiv n \pmod 3$ then $D_{m+11} = D_{n+11}$ by @prp-dim-square, and this is the
+diminished seventh of $S_m$. If $m \not\equiv n$, then $D_{n+11}$ and $D_{m+11}$ are different
+chords and so disjoint, and $D_{n+11}$ would have to fit inside the other half of $S_m$, the
+sixth chord $m + \{0,4,7,9\}$. But the notes of that chord are $m, m+1, m+1, m$ mod 3, so at
+most two of them can lie in any one diminished seventh, not four.
+:::
+
+B D F A♭ lies inside C, E♭, F♯ and A sixth-diminished, and nowhere else. A diminished seventh
+can lead to any one of four sixth chords, C6, E♭6, F♯6 and A6. Seen from the scales, these four
+keys are the corners of a square too.
+
+## The cheap key change is the minor third {.unnumbered}
+
+For the pentatonic and the major scale the cheapest key change was the fifth: one note moves
+one semitone (@prp-cost). With eight notes the fifth stops being cheap, and the square says
+what replaces it.
+
+::: {#prp-sd-minor-third}
+## A minor third keeps the square
+
+Moving $S_n$ up a minor third, to $S_{n+3}$, keeps the diminished seventh and moves two notes
+of the sixth chord by one semitone each: $n+4$ down to $n+3$ and $n+9$ up to $n+10$. Moving it
+down a minor third, to $S_{n+9}$, moves $n$ up to $n+1$ and $n+7$ down to $n+6$. Either way
+the total motion is 2 semitones. Every other key change of $S_n$ costs at least 4.
+:::
+
+::: {.proof}
+By @prp-dim-sharing both scales contain $D_{n+11}$, so only the sixth chords differ. Up a minor
+third the new sixth chord is $(n+3) + \{0,4,7,9\} = n + \{3,7,10,0\}$. Against
+$n + \{0,4,7,9\}$, the notes $n$ and $n+7$ stay, $n+4$ becomes $n+3$ and $n+9$ becomes $n+10$.
+Down a minor third it is $n + \{9,1,4,6\}$: $n+4$ and $n+9$ stay, $n$ becomes $n+1$ and $n+7$
+becomes $n+6$. The scales are different, so at least one note moves, and by @prp-sd-shared
+in the next chapter at least two notes change in any key change, so 2 is the least motion
+possible. That every other key change needs 4 is a finite check: `cost.min_motion` tries all
+$8! = 40320$ ways of pairing the old notes with the new ones (@tbl-sd-cost).
+:::
+
+From C6 diminished to E♭6 diminished, E drops to E♭ and A rises to B♭, and the rest stays:
+the C6 chord C E G A becomes E♭6, E♭ G B♭ C, over the same B D F A♭. Compare the move up a
+fifth, to G6 diminished. That also changes only two notes: F and A♭ leave, F♯ and E♭ arrive.
+But they are the wrong two. F could rise one semitone to F♯, but then A♭ is five semitones from
+E♭; the cheapest pairing moves F down two to E♭ and A♭ down two to F♯, four semitones in all.
+The fifth breaks the square. G6 diminished is built on F♯ A C E♭, which is $D_0$, a different
+diminished seventh, and the whole of the diminished half of the scale has to be rebuilt.
+@fig-sd-moves shows both moves at the same frets.
+
+```{python}
+#| label: fig-sd-moves
+#| fig-cap: "Two key changes of C6 diminished at frets 7 to 11. White: notes in both scales. Grey: notes that leave. Blue: notes that arrive. Top, up a minor third to E♭6 diminished: E (4) drops to E♭ (3) and A (9) rises to B♭ (10), each one fret, and the diminished seventh stays. Bottom, up a fifth to G6 diminished: F (5) and A♭ (8) leave and F♯ (6) and E♭ (3) arrive, at least four semitones of motion."
+show(figures.sd_moves())
+```
+
+Going on round the square gives a cycle of four keys, each a minor third above the last:
+$$
+S_0 \to S_3 \to S_6 \to S_9 \to S_0,
+$$
+C, E♭, F♯, A and back to C, every step costing two semitones and keeping B D F A♭. The square
+is the tritone's home as well. $S_n$ and $S_{n+6}$, at opposite corners, share only the
+diminished seventh, and all four notes of the sixth chord move, each by one semitone: C, E, G,
+A become C♯, E♭, F♯, B♭. That costs 4, the same as the fifth, but four notes change by a
+semitone instead of two by a whole step. So for this scale the circle of fifths is not the
+right map of distance. The square is: keep the diminished seventh and move the sixth chord.
+That is the arithmetic behind the habit, common in jazz harmony, of treating one diminished
+seventh as the shared hinge of four keys.
+
+On the guitar the square has a simple form: slide any position of the scale three frets and you
+are at the next corner. @sec-sixth-diminished-keys works this out with the shapes at one spot.

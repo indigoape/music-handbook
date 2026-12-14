@@ -643,3 +643,153 @@ def all_fourths_neck(n: int = 0, hi: int = 17) -> str:
         bands=bands,
         label=f"{set_name(n)}, {NAMES[home]} minor pentatonic, all-fourths, frets 0 to {hi}",
     )
+
+
+# --- Part 3: the sixth-diminished scales ---------------------------------------------------------
+
+
+def _sd_parts(n: int, minor: bool) -> tuple[frozenset[int], frozenset[int]]:
+    """The two chords of the (minor) sixth-diminished scale on ``n``: sixth chord, diminished."""
+    six = pitch.minor_sixth_chord(n) if minor else pitch.sixth_chord(n)
+    return six, pitch.diminished_seventh(n + 11)
+
+
+def _sd_name(n: int, minor: bool) -> str:
+    return f"{NAMES[n % 12]}{'m' if minor else ''}6 diminished"
+
+
+def _pitch_circle(
+    fills: dict[int, str],
+    *,
+    fifths: bool,
+    title: str,
+    polygons: Sequence[tuple[Iterable[int], str]] = (),
+    arc: tuple[int, int] | None = None,
+) -> str:
+    """One circle of the twelve pitch classes, chromatic or in fifths order.
+
+    ``fills`` colours notes (others are drawn grey); each polygon joins its notes in circle order;
+    ``arc`` is ``(first coordinate, length)`` of a run of neighbours, drawn outside the circle.
+    """
+    size, r = 640, 220
+    cx, cy = size / 2, size / 2 + 20
+
+    def place(x: int) -> int:
+        return phi(x) if fifths else x % 12
+
+    def pt(i: float, rad: float) -> tuple[float, float]:
+        a = -math.pi / 2 + 2 * math.pi * i / 12
+        return cx + rad * math.cos(a), cy + rad * math.sin(a)
+
+    p = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size + 20}" '
+        f'width="{size}" height="{size + 20}" role="img" aria-label="{title}" '
+        f'font-family="{SANS}">',
+        f'<text x="{cx}" y="36" text-anchor="middle" font-size="28" font-weight="600" '
+        f'fill="#2E2822">{title}</text>',
+        f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="#D8CFBF" stroke-width="2"/>',
+    ]
+    if arc is not None:
+        start, length = arc
+        rad = r + 56
+        x0, y0 = pt(start - 0.42, rad)
+        x1, y1 = pt(start + length - 1 + 0.42, rad)
+        large = 1 if (length - 1 + 0.84) / 12 > 0.5 else 0
+        p.append(
+            f'<path d="M{x0:.1f} {y0:.1f} A{rad} {rad} 0 {large} 1 {x1:.1f} {y1:.1f}" '
+            f'fill="none" stroke="{PALETTE["root"]}" stroke-width="14" stroke-linecap="round" '
+            f'opacity=".55"/>'
+        )
+    for notes, colour in polygons:
+        corners = sorted(place(x) for x in notes)
+        points = " ".join(f"{px:.1f},{py:.1f}" for px, py in (pt(i, r) for i in corners))
+        p.append(
+            f'<polygon points="{points}" fill="{colour}" fill-opacity=".12" stroke="{colour}" '
+            f'stroke-width="4" stroke-linejoin="round"/>'
+        )
+    for x in range(12):
+        px, py = pt(place(x), r)
+        fill = fills.get(x, PALETTE["dim"])
+        text_col = PALETTE["dimText"] if x not in fills else "#1F1A15"
+        if fill in (PALETTE["shared"], PALETTE["band2"]):
+            text_col = "#FFFFFF"
+        p.append(
+            f'<circle cx="{px:.1f}" cy="{py:.1f}" r="34" fill="{fill}" stroke="#5A5046" '
+            f'stroke-width="2"/>'
+        )
+        p.append(
+            f'<text x="{px:.1f}" y="{py - 2:.1f}" text-anchor="middle" font-size="24" '
+            f'font-weight="700" fill="{text_col}">{NAMES[x]}</text>'
+        )
+        p.append(
+            f'<text x="{px:.1f}" y="{py + 22:.1f}" text-anchor="middle" font-size="18" '
+            f'fill="{text_col}" font-family="{MONO}">{place(x)}</text>'
+        )
+    p.append("</svg>")
+    return "".join(p)
+
+
+def sd_circles(n: int = 0, *, minor: bool = False) -> str:
+    """The sixth-diminished scale on ``n`` on the chromatic circle and the circle of fifths.
+
+    Orange: the (minor) sixth chord; blue: the diminished seventh, drawn as a square. The arc on
+    the circle of fifths marks the scale's longest run of neighbours (seven, or five if minor).
+    """
+    six, dim = _sd_parts(n, minor)
+    fills = {x: PALETTE["root"] for x in six} | {x: PALETTE["shared"] for x in dim}
+    polygons = [(six, PALETTE["root"]), (dim, PALETTE["shared"])]
+    # The window of P_{n+5} (minor) or of the major scale M_n.
+    arc = (phi(n + 5), 5) if minor else ((phi(n) - 1) % 12, 7)
+    name = _sd_name(n, minor)
+    left = _pitch_circle(fills, fifths=False, title=f"{name}: semitones", polygons=polygons)
+    right = _pitch_circle(fills, fifths=True, title=f"{name}: fifths", polygons=polygons, arc=arc)
+    return grid([(left, ""), (right, "")], columns=2)
+
+
+def diminished_squares() -> str:
+    """The three diminished seventh chords as three squares on the chromatic circle."""
+    colours = (PALETTE["root"], PALETTE["shared"], PALETTE["band2"])
+    chords = [(pitch.diminished_seventh(x), colours[x]) for x in range(3)]
+    fills = {y: colour for chord, colour in chords for y in chord}
+    return _pitch_circle(
+        fills, fifths=False, title="The three diminished sevenths", polygons=chords
+    )
+
+
+def sd_position(n: int = 0, lo: int = 7, hi: int = 11, *, minor: bool = False) -> str:
+    """The sixth-diminished scale on ``n`` over frets ``lo..hi``: sixth chord orange, dim blue."""
+    six, dim = _sd_parts(n, minor)
+    notes = []
+    for s in range(6):
+        for f in range(lo, hi + 1):
+            x = note_at(STANDARD, s, f)
+            if x in six:
+                notes.append((s, f, "root"))
+            elif x in dim:
+                notes.append((s, f, "shared"))
+    return fretboard(notes, lo, hi, label=f"{_sd_name(n, minor)}, frets {lo} to {hi}")
+
+
+def sd_moves(n: int = 0, moves: Sequence[int] = (3, 7), lo: int = 7, hi: int = 11) -> str:
+    """S_n against S_(n+t) for each ``t`` in ``moves``, at the same frets.
+
+    White: notes in both scales; grey: notes only in S_n; blue: notes only in S_(n+t).
+    """
+    old = pitch.sixth_diminished(n)
+    panels = []
+    for i, t in enumerate(moves):
+        new = pitch.sixth_diminished(n + t)
+        notes = []
+        for s in range(6):
+            for f in range(lo, hi + 1):
+                x = note_at(STANDARD, s, f)
+                if x in old and x in new:
+                    notes.append((s, f, "note"))
+                elif x in old:
+                    notes.append((s, f, "dim"))
+                elif x in new:
+                    notes.append((s, f, "shared"))
+        name = f"{_sd_name(n, False)} to {_sd_name(n + t, False)}"
+        board = fretboard(notes, lo, hi, label=name, fret_numbers=i == len(moves) - 1)
+        panels.append((board, f"{NAMES[n % 12]} to {NAMES[(n + t) % 12]}\n(+{t} semitones)"))
+    return grid(panels, label_left=True)

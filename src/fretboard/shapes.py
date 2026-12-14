@@ -14,7 +14,13 @@ from __future__ import annotations
 import itertools
 
 from .fifths import fifths_moved, phi
-from .pitch import MAJOR, relative_major, relative_minor
+from .pitch import (
+    MAJOR,
+    MINOR_SIXTH_DIMINISHED,
+    SIXTH_DIMINISHED,
+    relative_major,
+    relative_minor,
+)
 from .tuning import Tuning, open_offsets
 
 Position = tuple[int, int]
@@ -235,6 +241,19 @@ def m_shape_positions(n: int, shape: int, tun: Tuning) -> list[Position]:
 def m_key_change_fifths(i: int, j: int) -> int:
     """Fifths moved going from shape ``i`` to shape ``j`` of M_n at a spot: ``m_c(i) - m_c(j)``."""
     return m_c(i) - m_c(j)
+
+
+# --- Part 3: sixth-diminished shapes, named by the scale degree under the anchor -----------------
+
+
+def sd_keys_at_spot(anchor: int, *, minor: bool = False) -> list[tuple[int, int]]:
+    """The eight ``(degree d, key n)`` pairs of sixth-diminished scales containing ``anchor``.
+
+    Degrees ascending, ``n = anchor - d``; the degrees are those of the major sixth-diminished
+    scale (0, 2, 4, 5, 7, 8, 9, 11), or of the minor one (0, 2, 3, 5, 7, 8, 9, 11) if ``minor``.
+    """
+    degrees = MINOR_SIXTH_DIMINISHED if minor else SIXTH_DIMINISHED
+    return [(d, (anchor - d) % 12) for d in degrees]
 
 
 # --- Minor-root wrappers: key r is the minor home note, the set is P_{r+3} -----------------------

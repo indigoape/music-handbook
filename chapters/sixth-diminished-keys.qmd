@@ -1,10 +1,189 @@
 # Same place, new key with eight notes {#sec-sixth-diminished-keys}
 
-*In progress: this chapter is planned but not yet written. The paragraph below says what it will cover.*
+```{python}
+#| include: false
+from IPython.display import Markdown
 
-This chapter brings the method of the first part to the eight-note scale. It will define
-sixth-diminished shapes on the guitar by the note under the anchor, as @def-shapes does for the
-pentatonic, and work out the key change for each move between shapes, at one spot as in
-@prp-delta and with the anchor moved as in @sec-moving-anchor. It will count the shared and
-changed notes for each move with the arithmetic of @prp-cost, which now has to deal with eight
-notes rather than a window of five. It is the eight-note counterpart of @sec-five-shapes.
+from fretboard import figures, tables
+from fretboard.display import show
+```
+
+The first part of the book asked two questions of the pentatonic scale: what does a key change
+cost, and which keys can be played without moving the hand? This chapter asks them again of the
+sixth-diminished scale $S_n$ of @def-sd. The answers to the first question differ from the
+pentatonic ones in an instructive way. The answers to the second come out much as before, with
+eight keys at each spot instead of five.
+
+## Shared notes {.unnumbered}
+
+For the pentatonic scale, moving by $k$ fifths keeps $5-|k|$ notes (@prp-cost), and the major
+scale behaves the same way with $7-|k|$, because each scale is a window of neighbours on the
+circle of fifths and the two windows overlap by all but $|k|$ places. It would be natural to
+guess $8-|k|$ for the sixth-diminished scale. The guess is wrong.
+
+::: {#prp-sd-shared}
+## Shared notes of a key change
+
+Move $S_n$ by $k$ fifths, to $S_m$ with $m = n + 7k$ and $-6 \le k \le 6$. The two scales share
+$$
+8,\; 6,\; 5,\; 6,\; 5,\; 4,\; 4 \qquad \text{notes for } |k| = 0, 1, 2, 3, 4, 5, 6 .
+$$
+The rule behind these numbers is
+$$
+\text{shared} \;=\; w(k) \,+\, \begin{cases} 0, & |k| \le 2, \\ 2, & |k| \ge 3, \end{cases}
+$$
+where $w(k)$ is the number of notes the major scales $M_n$ and $M_m$ share: $7-|k|$ for
+$|k| \le 5$, and $2$ for the tritone. So for $k \ne 0$ at least two notes change, and the most
+two different scales can share is six, which happens for one fifth ($|k| = 1$) and for a minor
+third ($|k| = 3$).
+:::
+
+::: {.proof}
+$S_n$ is $M_n$ with $n+8$ added, so the notes the two scales share are the notes $M_n$ and $M_m$
+share, plus $n+8$ if it lies in $M_m$, plus $m+8$ if it lies in $M_n$. (The two added notes are
+different, since $m \ne n$.) In fifths coordinates $\varphi(m) = 7n + 49k \equiv 7n + k$, so
+the window of $M_m$ is the window of $M_n$ moved $k$ places:
+$\{7n+k-1,\dots,7n+k+5\}$. The added note of $S_n$ sits at $7n+8$ (@prp-sd-fifths), and it lies
+in this window when $8 \in \{k-1,\dots,k+5\}$ mod 12, that is, when $3 \le k \le 9$ mod 12, or
+$|k| \ge 3$. By symmetry the added note of $S_m$ lies in $M_n$ under the same condition. Adding
+$0$ or $2$ to the overlap $w(k)$ gives the list. That the major scales share $7-|k|$ notes for
+$|k| \le 5$ is the window argument of @prp-cost with seven in place of five; at the tritone
+the two windows overlap at both ends, in two places.
+:::
+
+The added note is the reason the rule breaks. It sits in the middle of the gap the window leaves,
+three fifths from either end, so a small move along the circle of fifths leaves it outside the
+other scale's window, while a move of three fifths or more carries each scale's window over the
+other's added note. That is why a minor third ($|k| = 3$) shares more notes than a whole step
+($|k| = 2$), something that never happens for a scale that is a single window. Counting shared
+notes, the cheapest moves are one fifth and one minor third, each with two notes changed.
+
+## Cost in semitones {.unnumbered}
+
+Counting changed notes is not the whole story, because a changed note can move one semitone or
+several. @tbl-sd-cost gives both counts for every key change, with the motion found by trying
+every way of pairing the eight old notes with the eight new ones.
+
+```{python}
+#| label: tbl-sd-cost
+#| tbl-cap: "Cost of moving C6 diminished, $S_0$, by $k$ fifths. \"Shared\" and \"changed\" count notes; \"motion\" is the smallest total number of semitones moved, found by trying every pairing of old and new notes. The signs $+k$ and $-k$ always agree."
+Markdown(tables.sd_cost())
+```
+
+Only the minor third costs 2 semitones. Every other key change costs 4, the fifth included: it
+changes as few notes as the minor third, but each of them moves a whole step
+(@prp-sd-minor-third). The circle of fifths, which measured distance exactly for the pentatonic
+and the major scale, measures it badly here. The right picture is the square of
+@sec-diminished-square: keep the diminished seventh and move the sixth chord.
+
+## Shapes at one spot {.unnumbered}
+
+Keep the hand where it is, with a note $p$ under the anchor, the lowest note of the shape on the
+low E string, as in @def-shapes. Each sixth-diminished scale that contains $p$ can be played
+there, and the scales differ in which degree of the scale lands on the anchor.
+
+::: {#def-sd-shapes}
+## Sixth-diminished shapes
+
+Shape $d$ of the sixth-diminished scale at anchor $p$ is the scale $S_n$ whose degree $d$ is the
+note $p$:
+$$
+n + d \equiv p, \qquad d \in \{0, 2, 4, 5, 7, 8, 9, 11\}.
+$$
+The shapes are named by the degree under the anchor: 1, 2, 3, 4, 5, ♭6, 6 and 7.
+:::
+
+So there are eight shapes at each spot, one for each note of the scale, as there were five for
+the pentatonic. @tbl-sd-keys lists them with the anchor on A, at fret 5 of the low E string.
+
+```{python}
+#| label: tbl-sd-keys
+#| tbl-cap: "The eight sixth-diminished keys with A ($p = 9$) under the anchor: the degree under the anchor, the key $n = p - d$, and its fifths coordinate $\\varphi(n)$."
+Markdown(tables.sd_keys_at_spot(9))
+```
+
+::: {#prp-sd-spot}
+## The keys at one spot
+
+(a) The eight keys at anchor $p$ have fifths coordinates
+$$
+\{\,\varphi(p)-5,\;\dots,\;\varphi(p)+1\,\} \,\cup\, \{\,\varphi(p)+4\,\}:
+$$
+again a run of seven neighbours and one more coordinate in the middle of the gap.
+
+(b) Moving from shape $d_i$ to shape $d_j$ at the same spot changes the key by $d_i - d_j$
+semitones. With the anchor moved $m$ frets as well, the change is $m + d_i - d_j$.
+:::
+
+::: {.proof}
+(a) $n = p - d$, so $\varphi(n) = \varphi(p) - \varphi(d)$, and the coordinates $\varphi(d)$ of
+the degrees are $\varphi(S_0) = \{-1,\dots,5\} \cup \{8\}$ by @prp-sd-fifths. Their negatives
+are $\{-5,\dots,1\} \cup \{-8\}$, and $-8 \equiv 4$.
+(b) From $n_i + d_i \equiv p$ and $n_j + d_j \equiv p + m$, subtract:
+$n_j - n_i \equiv m + d_i - d_j$. This is @prp-delta with eight shapes in place of five, and @sec-moving-anchor for the
+moved anchor.
+:::
+
+For A at the anchor the coordinates are $\{10, 11, 0, 1, 2, 3, 4\} \cup \{7\}$: B♭, F, C, G, D, A
+and E sixth-diminished in a row, and C♯ on its own. @tbl-sd-matrix gives every move between
+shapes, with the shared notes in brackets.
+
+```{python}
+#| label: tbl-sd-matrix
+#| tbl-cap: "Moving from shape $d_i$ (row) to shape $d_j$ (column) at one spot: the key goes up $d_i - d_j$ semitones; the number of shared notes is in brackets. The moves sharing six notes, the most possible, are in bold. Of these only the moves by 3 or 9 semitones, a minor third, cost 2 semitones."
+Markdown(tables.sd_shape_matrix())
+```
+
+Of the 28 pairs of shapes, twelve share six notes, but only six cost 2 semitones, and they are
+the six pairs a minor third apart: 1 and 6, 2 and 4, 2 and 7, 3 and 5, 4 and ♭6, ♭6 and 7. The
+other six bold pairs are a fifth apart, and cost 4. From shape 1 of A6 diminished to shape 6 at
+the same spot is up a minor third, to C6 diminished. @fig-sd-spot shows that move: the
+diminished seventh B D F A♭ stays where it is, C♯ drops to C and F♯ rises to G.
+
+```{python}
+#| label: fig-sd-spot
+#| fig-cap: "From A6 diminished to C6 diminished at frets 4 to 8, with A at the anchor. White: notes in both scales. Grey: notes that leave. Blue: notes that arrive. C♯ (1) drops to C (0) and F♯ (6) rises to G (7), one fret each, and the diminished seventh B D F A♭ stays."
+show(figures.sd_moves(9, (3,), 4, 8))
+```
+
+## Three frets along the neck {.unnumbered}
+
+Moving the anchor gives one more cheap move, and it is the easiest to play. Slide any shape three
+frets up or down: by @prp-sd-spot the key changes by $m = \pm 3$, a minor third, so the move costs
+2 semitones. On the neck the diminished seventh does not move at all. Since $D_{x+3} = D_x$ by
+@prp-dim-square, the frets that carry its four notes repeat every three frets, so wherever the
+old and the new position overlap, the blue notes are in the same places. Only the four notes of
+the sixth chord change, and two of them stay put as well. Guitarists know the first half of this
+already: a diminished seventh chord shape moved three frets is the same chord. The arithmetic adds
+the second half: the whole scale moved three frets is the next corner of the square.
+
+## Exercises {.unnumbered}
+
+::: {#exr-sd-spot}
+Put G under the anchor, at fret 3 of the low E string. Name the eight sixth-diminished keys you
+can play there, and check that their fifths coordinates are a run of seven and one more.
+:::
+
+::: {#exr-sd-cheap}
+You are playing shape 2 at some spot. Which shapes at the same spot are a 2-semitone move away,
+and in which direction does the key move?
+:::
+
+::: {#exr-sd-fifth}
+Explain, using @prp-sd-shared, why moving C6 diminished up a whole step to D6 diminished changes
+three notes, but moving it up a minor third to E♭6 diminished changes only two.
+:::
+
+## Answers {.unnumbered}
+
+**@exr-sd-spot.** $n = 7 - d$: G, F, E♭, D, C, B, B♭ and A♭ (degrees 1, 2, 3, 4, 5, ♭6, 6, 7).
+Their coordinates are $1, 11, 9, 2, 0, 5, 10, 8$, which is the run $8, 9, 10, 11, 0, 1, 2$ with
+$5$ alone, as @prp-sd-spot says with $\varphi(7) = 1$.
+
+**@exr-sd-cheap.** Shapes 4 and 7. Shape 2 to shape 4 is $2 - 5 = -3$, down a minor third; shape 2
+to shape 7 is $2 - 11 = -9 \equiv 3$, up a minor third.
+
+**@exr-sd-fifth.** A whole step is $k = 2$ fifths: the major scales share $7 - 2 = 5$ notes, and
+neither added note (A♭ for C, B♭ for D) lies in the other major scale, so 5 are shared and 3
+change. A minor third is $k = -3$: the major scales share 4 notes, and now each added note lies
+in the other scale (A♭ in E♭ major, B in C major), so 6 are shared and 2 change.

@@ -6,6 +6,34 @@ follows [Keep a Changelog](https://keepachangelog.com/) and the package uses
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-14
+
+### Added
+- Part 3, "Eight notes: the sixth-diminished scales", written in full: "The sixth-diminished
+  scale", "The diminished seventh as a square", "Same place, new key with eight notes" and "The
+  minor sixth-diminished scale", replacing their "In progress" notes, and the Afterword.
+- Definitions and propositions: `def-sd`, `prp-sd-alternation`, `prp-sd-fifths` (the major
+  sixth-diminished scale is the seven-run of $M_n$ plus $7n+8$); `def-dim7`, `prp-dim-square`,
+  `prp-dim-sharing`, `prp-sd-minor-third` (the minor third keeps the diminished seventh and
+  moves two notes a semitone each; every other key change costs at least 4); `prp-sd-shared`
+  (shared notes $8, 6, 5, 6, 5, 4, 4$ for $|k| = 0..6$: the major overlap plus both added notes
+  once $|k| \ge 3$), `def-sd-shapes`, `prp-sd-spot`; `def-msd`, `prp-msd`, `prp-msd-fifths`
+  (longest fifths run 5, the window of $P_{n+5}$), `prp-msd-square` (minor thirds and the
+  tritone cost 2). Exercises `exr-sd-spot`, `exr-sd-cheap`, `exr-sd-fifth`, `exr-msd-tritone`.
+- The Afterword surveys the scales by number of keys and longest run in fifths (whole-tone 2
+  keys, octatonic 3, harmonic minor longest run 4).
+- `fretboard`: `pitch.sixth_diminished`, `sixth_chord`, `diminished_seventh`,
+  `minor_sixth_diminished`, `harmonic_minor`, `whole_tone`, `octatonic` and friends;
+  `fifths.longest_run`; `shapes.sd_keys_at_spot`; part 3 figures and tables
+  (`tables.sd_cost`, `sd_keys_at_spot`, `sd_shape_matrix`, `scale_families`). Tests in
+  `tests/test_sixth_diminished.py` and `tests/test_part3_text.py`.
+
+### Fixed
+- Three claims of the part 3 stubs were false and are not made: the minor sixth-diminished
+  scale is not a seven-run plus one in fifths; shared notes are not $8 - |k|$; the cheap key
+  change is the minor third, not the fifth.
+- `fretboard.__version__` matches the package version again (it had stayed at 1.2.0).
+
 ## [1.3.0] - 2026-12-14
 
 ### Added

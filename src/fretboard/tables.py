@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from . import cost, shapes, walk
+from . import cost, fifths, pitch, shapes, walk
 from .fifths import phi, semitones_for_fifths
 from .figures import NAMES, key_fifths, key_name, spell
 from .pitch import (
@@ -243,4 +243,107 @@ def major_circle_walk(n: int = 0, shape: int = 1, steps: int = 7) -> str:
         _row(["shape", *(str(s.shape) for s in stops)]),
         _row(["anchor fret", *frets]),
     ]
+    return "\n".join(rows)
+
+
+# --- Part 3: the sixth-diminished scales ---------------------------------------------------------
+
+_SD_INTERVALS = {
+    0: "unison",
+    1: "up a fifth / up a fourth",
+    2: "up / down a whole step",
+    3: "down / up a minor third",
+    4: "up / down a major third",
+    5: "down / up a semitone",
+    6: "tritone",
+}
+_DEGREE_NAMES = {0: "1", 2: "2", 3: "♭3", 4: "3", 5: "4", 7: "5", 8: "♭6", 9: "6", 11: "7"}
+
+
+def _sd_scale(minor: bool):
+    return pitch.minor_sixth_diminished if minor else pitch.sixth_diminished
+
+
+def sd_cost(*, minor: bool = False) -> str:
+    """Cost of moving the (minor) sixth-diminished scale on C by k fifths, |k| = 0..6.
+
+    Shared and changed notes, and the smallest total semitone motion (``cost.min_motion``), for
+    +k and -k; the two signs agree, which the table checks rather than assumes.
+    """
+    scale = _sd_scale(minor)
+    rows = ["| $k$ | interval | from C | shared | changed | motion |", "|--:|:--|:--|:-:|:-:|:-:|"]
+    for k in range(7):
+        ends = (k, -k) if 0 < k < 6 else (k,)
+        stats = set()
+        for e in ends:
+            other = scale(semitones_for_fifths(e))
+            shared = cost.shared_notes(scale(0), other)
+            stats.add((shared, 8 - shared, cost.min_motion(scale(0), other)))
+        if len(stats) != 1:
+            raise AssertionError(f"+{k} and -{k} fifths cost differently")
+        ((shared, changed, motion),) = stats
+        sign = "\\pm" if 0 < k < 6 else ""
+        to = " / ".join(NAMES[semitones_for_fifths(e)] for e in ends)
+        rows.append(
+            f"| ${sign}{k}$ | {_SD_INTERVALS[k]} | {to} | {shared} | {changed} | {motion} |"
+        )
+    return "\n".join(rows)
+
+
+def sd_keys_at_spot(anchor: int = 9, *, minor: bool = False) -> str:
+    """The eight (minor) sixth-diminished keys at one anchor: degree, key and fifths coordinate."""
+    rows = [
+        "| degree $d$ under the anchor | key $n = p - d$ | scale | $\\varphi(n)$ |",
+        "|:-:|:-:|:--|:-:|",
+    ]
+    for d, n in shapes.sd_keys_at_spot(anchor, minor=minor):
+        name = f"{NAMES[n]}{'m' if minor else ''}6 diminished"
+        rows.append(f"| {_DEGREE_NAMES[d]} ($d={d}$) | ${n}$ | {name} | ${phi(n)}$ |")
+    return "\n".join(rows)
+
+
+def sd_shape_matrix(*, minor: bool = False) -> str:
+    """Shapes d_i -> d_j at one spot: key change d_i - d_j semitones, shared notes in brackets.
+
+    Moves that share six notes, the most possible, are in bold.
+    """
+    scale = _sd_scale(minor)
+    degrees = [d for d, _ in shapes.sd_keys_at_spot(0, minor=minor)]
+    head = "| from \\\\ to | " + " | ".join(_DEGREE_NAMES[d] for d in degrees) + " |"
+    rows = [head, "|:-:|" + ":-:|" * len(degrees)]
+    for di in degrees:
+        cells = []
+        for dj in degrees:
+            if di == dj:
+                cells.append("$\\cdot$")
+                continue
+            t = (di - dj) % 12
+            shared = cost.shared_notes(scale(0), scale(t))
+            cell = f"{t} ({shared})"
+            cells.append(f"**{cell}**" if shared == 6 else cell)
+        rows.append(f"| **{_DEGREE_NAMES[di]}** | " + " | ".join(cells) + " |")
+    return "\n".join(rows)
+
+
+def scale_families() -> str:
+    """The Afterword's survey: each scale's steps, size, number of keys and longest fifths run."""
+    families = (
+        ("pentatonic $P_n$", pitch.pentatonic),
+        ("major $M_n$", pitch.major_scale),
+        ("natural minor", lambda n: pitch.major_scale(n + 3)),
+        ("sixth-diminished $S_n$", pitch.sixth_diminished),
+        ("minor sixth-diminished", pitch.minor_sixth_diminished),
+        ("harmonic minor", pitch.harmonic_minor),
+        ("whole-tone", pitch.whole_tone),
+        ("octatonic", pitch.octatonic),
+    )
+    rows = [
+        "| scale | pitch classes for $n = 0$ | notes | different keys | longest run in fifths |",
+        "|:--|:--|:-:|:-:|:-:|",
+    ]
+    for name, scale in families:
+        notes = scale(0)
+        steps = ", ".join(str(x) for x in sorted(notes))
+        keys = len({scale(n) for n in range(12)})
+        rows.append(f"| {name} | {steps} | {len(notes)} | {keys} | {fifths.longest_run(notes)} |")
     return "\n".join(rows)

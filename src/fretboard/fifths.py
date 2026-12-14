@@ -42,3 +42,22 @@ def run_start(notes: Iterable[int]) -> int | None:
         if all((s + j) % 12 in values for j in range(len(values))):
             return s
     return None
+
+
+def longest_run(notes: Iterable[int]) -> int:
+    """Length of the longest block of neighbouring coordinates (cyclic, mod 12) in ``phi_set``.
+
+    A scale is a run of neighbours on the circle of fifths iff ``longest_run(scale) == len(scale)``.
+    """
+    coords = phi_set(notes)
+    if len(coords) == 12:
+        return 12
+    best = 0
+    for start in coords:
+        if (start - 1) % 12 in coords:
+            continue
+        length = 0
+        while (start + length) % 12 in coords:
+            length += 1
+        best = max(best, length)
+    return best
