@@ -15,6 +15,7 @@ FIGURES = [
     figures.chain,
     figures.circle,
     figures.staircase,
+    figures.moved_anchor,
     figures.standard_vs_all_fourths,
     figures.all_fourths_shapes,
     figures.all_fourths_neck,
